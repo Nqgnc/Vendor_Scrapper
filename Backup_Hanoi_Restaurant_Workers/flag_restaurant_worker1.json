@@ -1,0 +1,20 @@
+{
+  "worker_id": "1",
+  "current_step": "step_1_collect_links",
+  "step_1": {
+    "last_query_index": 596,
+    "last_query_text": "quán bia hơi phường Nghĩa Tân Cầu Giấy Hà Nội",
+    "total_queries": 5120,
+    "total_links_collected": 6389,
+    "completed": false
+  },
+  "step_2": {
+    "last_link_index": -1,
+    "last_link_url": "",
+    "total_links": 0,
+    "total_saved_records": 0,
+    "completed": false
+  },
+  "processed_keys": [],
+  "updated_at": "2026-11-18 15:53:13"
+}
