@@ -1174,192 +1174,345 @@ def scrape_google_maps_multi(queries, max_results=5000, output_file="data_restau
 # ==================== KHU VỰC KHỞI CHẠY SCRIPT ====================
 def build_full_query_list(exclude_areas=None):
     """
-    Xây dựng danh sách query tìm kiếm ẩm thực & nhà hàng cho toàn bộ:
-    1. Tỉnh Khánh Hòa: TP. Nha Trang, TP. Cam Ranh, TX. Ninh Hòa, H. Cam Lâm, H. Diên Khánh,
-       H. Vạn Ninh, H. Khánh Vĩnh, H. Khánh Sơn, H. đảo Trường Sa.
-    2. Tỉnh Ninh Thuận: TP. Phan Rang – Tháp Chàm, H. Ninh Hải, H. Ninh Phước, H. Ninh Sơn,
-       H. Thuận Nam, H. Thuận Bắc, H. Bác Ái.
-    Tất cả các query đều được neo địa lý bằng 'Khánh Hòa', 'Nha Trang', 'Ninh Thuận', 'Phan Rang' để tránh nhảy map.
+    Xây dựng danh sách query tìm kiếm ẩm thực & nhà hàng cho toàn bộ khu vực:
+    1. Thành phố Hải Phòng: TP. Thủy Nguyên, 8 Quận (Hải An, An Dương, Dương Kinh, Đồ Sơn, Hồng Bàng, Kiến An, Lê Chân, Ngô Quyền)
+       và 6 Huyện (Cát Hải, Tiên Lãng, Vĩnh Bảo, An Lão, Kiến Thụy, Bạch Long Vĩ) - gồm các đơn vị trước/sau sáp nhập.
+    2. Tỉnh Hải Dương: TP. Hải Dương, TP. Chí Linh, TX. Kinh Môn và 9 Huyện (Ninh Giang, Thanh Miện, Nam Sách, Kim Thành,
+       Cẩm Giàng, Tứ Kỳ, Bình Giang, Thanh Hà, Gia Lộc) - gồm các đơn vị trước/sau sáp nhập.
+    Tất cả các query đều được neo (anchor) địa lý bằng 'Hải Phòng' hoặc 'Hải Dương' để tránh nhảy map.
     exclude_areas: tập hợp tên khu vực muốn BỎ QUA.
     """
     exclude_areas = set(exclude_areas or [])
 
-    # ==================== 1. KHU VỰC TỈNH KHÁNH HÒA ====================
-    khanhhoa_areas = [
-        # --- Địa danh du lịch, vịnh đảo & biểu tượng nổi tiếng Khánh Hòa ---
-        "Khánh Hòa", "Tỉnh Khánh Hòa", "Nha Trang", "TP Nha Trang Khánh Hòa", "Thành phố Nha Trang",
-        "Bãi Dài Cam Ranh Khánh Hòa", "Bán đảo Cam Ranh Khánh Hòa", "Vinpearl Nha Trang",
-        "Vịnh Ninh Vân Khánh Hòa", "Đảo Hòn Tre Nha Trang", "Đảo Hòn Mun Nha Trang",
-        "Đảo Bình Ba Cam Ranh", "Đảo Bình Hưng Cam Ranh", "Bình Lập Cam Ranh",
-        "Tháp Bà Ponagar Nha Trang", "Chợ Đầm Nha Trang", "Hòn Chồng Nha Trang",
-        "Biển Dốc Lết Ninh Hòa", "Vịnh Vân Phong Khánh Hòa", "Mũi Đôi Vạn Ninh", "Sân bay Cam Ranh",
+    # ==================== 1. KHU VỰC THÀNH PHỐ HẢI PHÒNG ====================
+    haiphong_areas = [
+        # --- Địa danh tổng quan, du lịch & biểu tượng nổi tiếng Hải Phòng ---
+        "Hải Phòng", "TP Hải Phòng", "Thành phố Hải Phòng", "Trung tâm Hải Phòng",
+        "Đảo Cát Bà Hải Phòng", "Vịnh Lan Hạ Hải Phòng", "Biển Đồ Sơn Hải Phòng",
+        "Hòn Dấu Đồ Sơn Hải Phòng", "Khu du lịch Đồi Rồng Đồ Sơn Hải Phòng",
+        "Nhà hát lớn Hải Phòng", "Phố đi bộ Tam Bạc Hải Phòng", "Chợ Sắt Hải Phòng",
+        "Chợ Cố Đạo Hải Phòng", "Chợ Lương Văn Can Hải Phòng", "Chợ Đổ Hải Phòng",
+        "Aeon Mall Hải Phòng Lê Chân", "Vinhomes Imperia Hải Phòng", "Vinhomes Marina Hải Phòng",
+        "Vinhomes Royal Island Vũ Yên Hải Phòng", "Sân bay Cát Bi Hải Phòng", "Ga Hải Phòng",
 
-        # --- Thành phố Nha Trang (tất cả 14 phường và 8 xã trước/sau sáp nhập) ---
-        "phường Lộc Thọ Nha Trang", "phường Tân Lập Nha Trang", "phường Phước Tiến Nha Trang",
-        "phường Phước Hòa Nha Trang", "phường Vạn Thạnh Nha Trang", "phường Vạn Thắng Nha Trang",
-        "phường Xương Huân Nha Trang", "phường Phương Sài Nha Trang", "phường Phương Sơn Nha Trang",
-        "phường Vĩnh Thọ Nha Trang", "phường Vĩnh Phước Nha Trang", "phường Ngọc Hiệp Nha Trang",
-        "phường Phước Tân Nha Trang", "phường Phước Hải Nha Trang", "phường Vĩnh Hải Nha Trang",
-        "phường Vĩnh Hòa Nha Trang", "phường Vĩnh Nguyên Nha Trang", "phường Vĩnh Trường Nha Trang",
-        "xã Phước Đồng Nha Trang", "xã Vĩnh Phương Nha Trang", "xã Vĩnh Thạnh Nha Trang",
-        "xã Vĩnh Trung Nha Trang", "xã Vĩnh Hiệp Nha Trang", "xã Vĩnh Ngọc Nha Trang",
-        "xã Vĩnh Thái Nha Trang", "xã Vĩnh Lương Nha Trang",
+        # --- Thành phố Thủy Nguyên (17 phường và 4 xã trước/sau sáp nhập) ---
+        "Thành phố Thủy Nguyên Hải Phòng", "TP Thủy Nguyên Hải Phòng", "Thủy Nguyên Hải Phòng",
+        "phường Thủy Đường Thủy Nguyên Hải Phòng", "phường Hoa Động Thủy Nguyên Hải Phòng",
+        "phường Thiên Hương Thủy Nguyên Hải Phòng", "phường Quảng Thanh Thủy Nguyên Hải Phòng",
+        "phường Hòa Bình Thủy Nguyên Hải Phòng", "phường An Lư Thủy Nguyên Hải Phòng",
+        "phường Phạm Ngũ Lão Thủy Nguyên Hải Phòng", "phường Lập Lễ Thủy Nguyên Hải Phòng",
+        "phường Tam Hưng Thủy Nguyên Hải Phòng", "phường Minh Đức Thủy Nguyên Hải Phòng",
+        "phường Dương Quan Thủy Nguyên Hải Phòng", "phường Hoàng Lâm Thủy Nguyên Hải Phòng",
+        "phường Lê Hồng Phong Thủy Nguyên Hải Phòng", "phường Trần Hưng Đạo Thủy Nguyên Hải Phòng",
+        "phường Lưu Kiếm Thủy Nguyên Hải Phòng", "phường Thủy Hà Thủy Nguyên Hải Phòng",
+        "phường Nam Triệu Giang Thủy Nguyên Hải Phòng",
+        "xã Bạch Đằng Thủy Nguyên Hải Phòng", "xã Liên Xuân Thủy Nguyên Hải Phòng",
+        "xã Ninh Sơn Thủy Nguyên Hải Phòng", "xã Quang Trung Thủy Nguyên Hải Phòng",
+        # Tên gọi trước sáp nhập tại Thủy Nguyên thường còn trên Maps:
+        "thị trấn Núi Đèo Thủy Nguyên Hải Phòng", "thị trấn Minh Đức Thủy Nguyên Hải Phòng",
+        "xã Thủy Sơn Thủy Nguyên Hải Phòng", "xã Tân Dương Thủy Nguyên Hải Phòng",
+        "xã Đông Sơn Thủy Nguyên Hải Phòng", "xã Phả Lễ Thủy Nguyên Hải Phòng",
+        "xã Ngũ Lão Thủy Nguyên Hải Phòng", "xã Thủy Triều Thủy Nguyên Hải Phòng",
 
-        # --- Thành phố Cam Ranh (9 phường, 6 xã) ---
-        "Thành phố Cam Ranh Khánh Hòa", "TP Cam Ranh Khánh Hòa", "Cam Ranh Khánh Hòa",
-        "phường Ba Ngòi Cam Ranh Khánh Hòa", "phường Cam Linh Cam Ranh Khánh Hòa",
-        "phường Cam Lộc Cam Ranh Khánh Hòa", "phường Cam Lợi Cam Ranh Khánh Hòa",
-        "phường Cam Nghĩa Cam Ranh Khánh Hòa", "phường Cam Phú Cam Ranh Khánh Hòa",
-        "phường Cam Phúc Nam Cam Ranh Khánh Hòa", "phường Cam Phúc Bắc Cam Ranh Khánh Hòa",
-        "phường Cam Thuận Cam Ranh Khánh Hòa", "xã Cam Bình Cam Ranh Khánh Hòa",
-        "xã Cam Lập Cam Ranh Khánh Hòa", "xã Cam Phước Đông Cam Ranh Khánh Hòa",
-        "xã Cam Thành Nam Cam Ranh Khánh Hòa", "xã Cam Thịnh Đông Cam Ranh Khánh Hòa",
-        "xã Cam Thịnh Tây Cam Ranh Khánh Hòa",
+        # --- Quận Hải An (các phường trước/sau sáp nhập) ---
+        "Quận Hải An Hải Phòng", "Hải An Hải Phòng",
+        "phường Cát Bi Hải An Hải Phòng", "phường Đằng Hải Hải An Hải Phòng",
+        "phường Đằng Lâm Hải An Hải Phòng", "phường Đông Hải 1 Hải An Hải Phòng",
+        "phường Đông Hải 2 Hải An Hải Phòng", "phường Nam Hải Hải An Hải Phòng",
+        "phường Thành Tô Hải An Hải Phòng", "phường Tràng Cát Hải An Hải Phòng",
 
-        # --- Thị xã Ninh Hòa (7 phường, 19 xã) ---
-        "Thị xã Ninh Hòa Khánh Hòa", "TX Ninh Hòa Khánh Hòa", "Ninh Hòa Khánh Hòa",
-        "phường Ninh Đa Ninh Hòa Khánh Hòa", "phường Ninh Diêm Ninh Hòa Khánh Hòa",
-        "phường Ninh Giang Ninh Hòa Khánh Hòa", "phường Ninh Hà Ninh Hòa Khánh Hòa",
-        "phường Ninh Hải Ninh Hòa Khánh Hòa", "phường Ninh Hiệp Ninh Hòa Khánh Hòa",
-        "phường Ninh Thủy Ninh Hòa Khánh Hòa", "xã Ninh An Ninh Hòa Khánh Hòa",
-        "xã Ninh Bình Ninh Hòa Khánh Hòa", "xã Ninh Đông Ninh Hòa Khánh Hòa",
-        "xã Ninh Hưng Ninh Hòa Khánh Hòa", "xã Ninh Ích Ninh Hòa Khánh Hòa",
-        "xã Ninh Lộc Ninh Hòa Khánh Hòa", "xã Ninh Phú Ninh Hòa Khánh Hòa",
-        "xã Ninh Phụng Ninh Hòa Khánh Hòa", "xã Ninh Quang Ninh Hòa Khánh Hòa",
-        "xã Ninh Sim Ninh Hòa Khánh Hòa", "xã Ninh Sơn Ninh Hòa Khánh Hòa",
-        "xã Ninh Tân Ninh Hòa Khánh Hòa", "xã Ninh Tây Ninh Hòa Khánh Hòa",
-        "xã Ninh Thân Ninh Hòa Khánh Hòa", "xã Ninh Thọ Ninh Hòa Khánh Hòa",
-        "xã Ninh Thượng Ninh Hòa Khánh Hòa", "xã Ninh Trung Ninh Hòa Khánh Hòa",
-        "xã Ninh Vân Ninh Hòa Khánh Hòa", "xã Ninh Xuân Ninh Hòa Khánh Hòa",
+        # --- Quận An Dương (10 phường sau sáp nhập & tên cũ) ---
+        "Quận An Dương Hải Phòng", "An Dương Hải Phòng",
+        "phường Lê Lợi An Dương Hải Phòng", "phường Đồng Thái An Dương Hải Phòng",
+        "phường An Đồng An Dương Hải Phòng", "phường An Hải An Dương Hải Phòng",
+        "phường An Hòa An Dương Hải Phòng", "phường Hồng Thái An Dương Hải Phòng",
+        "phường Hồng Phong An Dương Hải Phòng", "phường Lê Thiện An Dương Hải Phòng",
+        "phường Nam Sơn An Dương Hải Phòng", "phường Tân Tiến An Dương Hải Phòng",
+        "thị trấn An Dương Hải Phòng", "xã Đặng Cương An Dương Hải Phòng",
+        "xã Quốc Tuấn An Dương Hải Phòng", "xã Bắc Sơn An Dương Hải Phòng",
 
-        # --- Huyện Cam Lâm (1 thị trấn, 13 xã) ---
-        "Huyện Cam Lâm Khánh Hòa", "Cam Lâm Khánh Hòa",
-        "thị trấn Cam Đức Cam Lâm Khánh Hòa", "xã Cam An Bắc Cam Lâm Khánh Hòa",
-        "xã Cam An Nam Cam Lâm Khánh Hòa", "xã Cam Hải Đông Cam Lâm Khánh Hòa",
-        "xã Cam Hải Tây Cam Lâm Khánh Hòa", "xã Cam Hiệp Bắc Cam Lâm Khánh Hòa",
-        "xã Cam Hiệp Nam Cam Lâm Khánh Hòa", "xã Cam Hòa Cam Lâm Khánh Hòa",
-        "xã Cam Phước Tây Cam Lâm Khánh Hòa", "xã Cam Tân Cam Lâm Khánh Hòa",
-        "xã Cam Thành Bắc Cam Lâm Khánh Hòa", "xã Sơn Tân Cam Lâm Khánh Hòa",
-        "xã Suối Cát Cam Lâm Khánh Hòa", "xã Suối Tân Cam Lâm Khánh Hòa",
+        # --- Quận Dương Kinh (6 phường) ---
+        "Quận Dương Kinh Hải Phòng", "Dương Kinh Hải Phòng",
+        "phường Anh Dũng Dương Kinh Hải Phòng", "phường Đa Phúc Dương Kinh Hải Phòng",
+        "phường Hải Thành Dương Kinh Hải Phòng", "phường Hòa Nghĩa Dương Kinh Hải Phòng",
+        "phường Hưng Đạo Dương Kinh Hải Phòng", "phường Tân Thành Dương Kinh Hải Phòng",
 
-        # --- Huyện Diên Khánh (1 thị trấn, 16 xã) ---
-        "Huyện Diên Khánh Khánh Hòa", "Diên Khánh Khánh Hòa",
-        "thị trấn Diên Khánh Diên Khánh Khánh Hòa", "xã Bình Lộc Diên Khánh Khánh Hòa",
-        "xã Diên An Diên Khánh Khánh Hòa", "xã Diên Điền Diên Khánh Khánh Hòa",
-        "xã Diên Đồng Diên Khánh Khánh Hòa", "xã Diên Hòa Diên Khánh Khánh Hòa",
-        "xã Diên Lạc Diên Khánh Khánh Hòa", "xã Diên Lâm Diên Khánh Khánh Hòa",
-        "xã Diên Phước Diên Khánh Khánh Hòa", "xã Diên Sơn Diên Khánh Khánh Hòa",
-        "xã Diên Tân Diên Khánh Khánh Hòa", "xã Diên Thạnh Diên Khánh Khánh Hòa",
-        "xã Diên Thọ Diên Khánh Khánh Hòa", "xã Diên Toàn Diên Khánh Khánh Hòa",
-        "xã Diên Xuân Diên Khánh Khánh Hòa", "xã Suối Hiệp Diên Khánh Khánh Hòa",
-        "xã Suối Tiên Diên Khánh Khánh Hòa",
+        # --- Quận Đồ Sơn (6 phường) ---
+        "Quận Đồ Sơn Hải Phòng", "Đồ Sơn Hải Phòng",
+        "phường Bàng La Đồ Sơn Hải Phòng", "phường Hải Sơn Đồ Sơn Hải Phòng",
+        "phường Hợp Đức Đồ Sơn Hải Phòng", "phường Minh Đức Đồ Sơn Hải Phòng",
+        "phường Ngọc Xuyên Đồ Sơn Hải Phòng", "phường Vạn Hương Đồ Sơn Hải Phòng",
 
-        # --- Huyện Vạn Ninh (1 thị trấn, 12 xã) ---
-        "Huyện Vạn Ninh Khánh Hòa", "Vạn Ninh Khánh Hòa",
-        "thị trấn Vạn Giã Vạn Ninh Khánh Hòa", "xã Đại Lãnh Vạn Ninh Khánh Hòa",
-        "xã Vạn Bình Vạn Ninh Khánh Hòa", "xã Vạn Hưng Vạn Ninh Khánh Hòa",
-        "xã Vạn Khánh Vạn Ninh Khánh Hòa", "xã Vạn Long Vạn Ninh Khánh Hòa",
-        "xã Vạn Lương Vạn Ninh Khánh Hòa", "xã Vạn Phú Vạn Ninh Khánh Hòa",
-        "xã Vạn Phước Vạn Ninh Khánh Hòa", "xã Vạn Thắng Vạn Ninh Khánh Hòa",
-        "xã Vạn Thạnh Vạn Ninh Khánh Hòa", "xã Vạn Thọ Vạn Ninh Khánh Hòa",
-        "xã Xuân Sơn Vạn Ninh Khánh Hòa",
+        # --- Quận Hồng Bàng (các phường trước/sau sáp nhập, gồm An Hồng, An Hưng, Đại Bản) ---
+        "Quận Hồng Bàng Hải Phòng", "Hồng Bàng Hải Phòng",
+        "phường Hoàng Văn Thụ Hồng Bàng Hải Phòng", "phường Minh Khai Hồng Bàng Hải Phòng",
+        "phường Phan Bội Châu Hồng Bàng Hải Phòng", "phường Thượng Lý Hồng Bàng Hải Phòng",
+        "phường Sở Dầu Hồng Bàng Hải Phòng", "phường Hùng Vương Hồng Bàng Hải Phòng",
+        "phường Quán Toan Hồng Bàng Hải Phòng", "phường An Hồng Hồng Bàng Hải Phòng",
+        "phường An Hưng Hồng Bàng Hải Phòng", "phường Đại Bản Hồng Bàng Hải Phòng",
+        "phường Quang Trung Hồng Bàng Hải Phòng", "phường Hạ Lý Hồng Bàng Hải Phòng",
+        "phường Trại Chuối Hồng Bàng Hải Phòng",
 
-        # --- Huyện Khánh Vĩnh (1 thị trấn, 13 xã) ---
-        "Huyện Khánh Vĩnh Khánh Hòa", "Khánh Vĩnh Khánh Hòa",
-        "thị trấn Khánh Vĩnh Khánh Vĩnh Khánh Hòa", "xã Cầu Bà Khánh Vĩnh Khánh Hòa",
-        "xã Giang Ly Khánh Vĩnh Khánh Hòa", "xã Khánh Bình Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Đông Khánh Vĩnh Khánh Hòa", "xã Khánh Hiệp Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Nam Khánh Vĩnh Khánh Hòa", "xã Khánh Phú Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Thành Khánh Vĩnh Khánh Hòa", "xã Khánh Thượng Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Trung Khánh Vĩnh Khánh Hòa", "xã Liên Sang Khánh Vĩnh Khánh Hòa",
-        "xã Sơn Thái Khánh Vĩnh Khánh Hòa", "xã Sông Cầu Khánh Vĩnh Khánh Hòa",
+        # --- Quận Kiến An (các phường trước/sau sáp nhập) ---
+        "Quận Kiến An Hải Phòng", "Kiến An Hải Phòng",
+        "phường Bắc Sơn Kiến An Hải Phòng", "phường Đồng Hòa Kiến An Hải Phòng",
+        "phường Lãm Hà Kiến An Hải Phòng", "phường Nam Sơn Kiến An Hải Phòng",
+        "phường Ngọc Sơn Kiến An Hải Phòng", "phường Trần Thành Ngọ Kiến An Hải Phòng",
+        "phường Văn Đẩu Kiến An Hải Phòng", "phường Bắc Hà Kiến An Hải Phòng",
+        "phường Quán Trữ Kiến An Hải Phòng", "phường Phù Liễn Kiến An Hải Phòng",
+        "phường Tràng Minh Kiến An Hải Phòng",
 
-        # --- Huyện Khánh Sơn (1 thị trấn, 7 xã) ---
-        "Huyện Khánh Sơn Khánh Hòa", "Khánh Sơn Khánh Hòa",
-        "thị trấn Tô Hạp Khánh Sơn Khánh Hòa", "xã Ba Cụm Bắc Khánh Sơn Khánh Hòa",
-        "xã Ba Cụm Nam Khánh Sơn Khánh Hòa", "xã Sơn Bình Khánh Sơn Khánh Hòa",
-        "xã Sơn Hiệp Khánh Sơn Khánh Hòa", "xã Sơn Lâm Khánh Sơn Khánh Hòa",
-        "xã Sơn Trung Khánh Sơn Khánh Hòa", "xã Thành Sơn Khánh Sơn Khánh Hòa",
+        # --- Quận Lê Chân (các phường trước/sau sáp nhập) ---
+        "Quận Lê Chân Hải Phòng", "Lê Chân Hải Phòng",
+        "phường An Biên Lê Chân Hải Phòng", "phường An Dương Lê Chân Hải Phòng",
+        "phường Cát Dài Lê Chân Hải Phòng", "phường Đông Hải Lê Chân Hải Phòng",
+        "phường Dư Hàng Lê Chân Hải Phòng", "phường Dư Hàng Kênh Lê Chân Hải Phòng",
+        "phường Hàng Kênh Lê Chân Hải Phòng", "phường Hồ Nam Lê Chân Hải Phòng",
+        "phường Kênh Dương Lê Chân Hải Phòng", "phường Lam Sơn Lê Chân Hải Phòng",
+        "phường Nghĩa Xá Lê Chân Hải Phòng", "phường Niệm Nghĩa Lê Chân Hải Phòng",
+        "phường Trại Cau Lê Chân Hải Phòng", "phường Trần Nguyên Hãn Lê Chân Hải Phòng",
+        "phường Vĩnh Niệm Lê Chân Hải Phòng",
 
-        # --- Huyện đảo Trường Sa ---
-        "Huyện đảo Trường Sa Khánh Hòa", "thị trấn Trường Sa Khánh Hòa"
+        # --- Quận Ngô Quyền (các phường trước/sau sáp nhập) ---
+        "Quận Ngô Quyền Hải Phòng", "Ngô Quyền Hải Phòng",
+        "phường Cầu Đất Ngô Quyền Hải Phòng", "phường Cầu Tre Ngô Quyền Hải Phòng",
+        "phường Đằng Giang Ngô Quyền Hải Phòng", "phường Đông Khê Ngô Quyền Hải Phòng",
+        "phường Đổng Quốc Bình Ngô Quyền Hải Phòng", "phường Gia Viên Ngô Quyền Hải Phòng",
+        "phường Lạc Viên Ngô Quyền Hải Phòng", "phường Lạch Tray Ngô Quyền Hải Phòng",
+        "phường Lê Lợi Ngô Quyền Hải Phòng", "phường Máy Chai Ngô Quyền Hải Phòng",
+        "phường Máy Tơ Ngô Quyền Hải Phòng", "phường Vạn Mỹ Ngô Quyền Hải Phòng",
+
+        # --- Huyện Cát Hải (2 thị trấn, 10 xã) ---
+        "Huyện Cát Hải Hải Phòng", "Cát Hải Hải Phòng",
+        "thị trấn Cát Bà Cát Hải Hải Phòng", "thị trấn Cát Hải Cát Hải Hải Phòng",
+        "xã Đồng Bài Cát Hải Hải Phòng", "xã Gia Luận Cát Hải Hải Phòng",
+        "xã Hiền Hào Cát Hải Hải Phòng", "xã Hoàng Châu Cát Hải Hải Phòng",
+        "xã Nghĩa Lộ Cát Hải Hải Phòng", "xã Phù Long Cát Hải Hải Phòng",
+        "xã Trân Châu Cát Hải Hải Phòng", "xã Văn Phong Cát Hải Hải Phòng",
+        "xã Việt Hải Cát Hải Hải Phòng", "xã Xuân Đám Cát Hải Hải Phòng",
+
+        # --- Huyện Tiên Lãng (1 thị trấn, 18 xã trước/sau sáp nhập) ---
+        "Huyện Tiên Lãng Hải Phòng", "Tiên Lãng Hải Phòng",
+        "thị trấn Tiên Lãng Tiên Lãng Hải Phòng", "xã Bắc Hưng Tiên Lãng Hải Phòng",
+        "xã Bạch Đằng Tiên Lãng Hải Phòng", "xã Cấp Tiến Tiên Lãng Hải Phòng",
+        "xã Đại Thắng Tiên Lãng Hải Phòng", "xã Đoàn Lập Tiên Lãng Hải Phòng",
+        "xã Đông Hưng Tiên Lãng Hải Phòng", "xã Hùng Thắng Tiên Lãng Hải Phòng",
+        "xã Khởi Nghĩa Tiên Lãng Hải Phòng", "xã Kiến Thiết Tiên Lãng Hải Phòng",
+        "xã Nam Hưng Tiên Lãng Hải Phòng", "xã Quang Phục Tiên Lãng Hải Phòng",
+        "xã Quyết Tiến Tiên Lãng Hải Phòng", "xã Tân Minh Tiên Lãng Hải Phòng",
+        "xã Tây Hưng Tiên Lãng Hải Phòng", "xã Tiên Cường Tiên Lãng Hải Phòng",
+        "xã Tiên Minh Tiên Lãng Hải Phòng", "xã Tiên Thắng Tiên Lãng Hải Phòng",
+        "xã Tiên Thanh Tiên Lãng Hải Phòng", "xã Tự Cường Tiên Lãng Hải Phòng",
+        "xã Vinh Quang Tiên Lãng Hải Phòng",
+
+        # --- Huyện Vĩnh Bảo (1 thị trấn, 19 xã trước/sau sáp nhập) ---
+        "Huyện Vĩnh Bảo Hải Phòng", "Vĩnh Bảo Hải Phòng",
+        "thị trấn Vĩnh Bảo Vĩnh Bảo Hải Phòng", "xã An Hòa Vĩnh Bảo Hải Phòng",
+        "xã Cao Minh Vĩnh Bảo Hải Phòng", "xã Dũng Tiến Vĩnh Bảo Hải Phòng",
+        "xã Giang Biên Vĩnh Bảo Hải Phòng", "xã Hiệp Hòa Vĩnh Bảo Hải Phòng",
+        "xã Hòa Bình Vĩnh Bảo Hải Phòng", "xã Hùng Tiến Vĩnh Bảo Hải Phòng",
+        "xã Liên Am Vĩnh Bảo Hải Phòng", "xã Lý Học Vĩnh Bảo Hải Phòng",
+        "xã Tam Cường Vĩnh Bảo Hải Phòng", "xã Tam Đa Vĩnh Bảo Hải Phòng",
+        "xã Tân Hưng Vĩnh Bảo Hải Phòng", "xã Tân Liên Vĩnh Bảo Hải Phòng",
+        "xã Thắng Thủy Vĩnh Bảo Hải Phòng", "xã Tiền Phong Vĩnh Bảo Hải Phòng",
+        "xã Trấn Dương Vĩnh Bảo Hải Phòng", "xã Trung Lập Vĩnh Bảo Hải Phòng",
+        "xã Việt Tiến Vĩnh Bảo Hải Phòng", "xã Vĩnh An Vĩnh Bảo Hải Phòng",
+        "xã Vĩnh Hải Vĩnh Bảo Hải Phòng", "xã Vĩnh Hưng Vĩnh Bảo Hải Phòng",
+
+        # --- Huyện An Lão (2 thị trấn, 15 xã) ---
+        "Huyện An Lão Hải Phòng", "An Lão Hải Phòng",
+        "thị trấn An Lão An Lão Hải Phòng", "thị trấn Trường Sơn An Lão Hải Phòng",
+        "xã An Thái An Lão Hải Phòng", "xã An Thắng An Lão Hải Phòng",
+        "xã An Thọ An Lão Hải Phòng", "xã An Tiến An Lão Hải Phòng",
+        "xã Bát Trang An Lão Hải Phòng", "xã Chiến Thắng An Lão Hải Phòng",
+        "xã Mỹ Đức An Lão Hải Phòng", "xã Quang Hưng An Lão Hải Phòng",
+        "xã Quang Trung An Lão Hải Phòng", "xã Quốc Tuấn An Lão Hải Phòng",
+        "xã Tân Dân An Lão Hải Phòng", "xã Tân Viên An Lão Hải Phòng",
+        "xã Thái Sơn An Lão Hải Phòng", "xã Trường Thành An Lão Hải Phòng",
+        "xã Trường Thọ An Lão Hải Phòng",
+
+        # --- Huyện Kiến Thụy (1 thị trấn, 15 xã trước/sau sáp nhập) ---
+        "Huyện Kiến Thụy Hải Phòng", "Kiến Thụy Hải Phòng",
+        "thị trấn Núi Đối Kiến Thụy Hải Phòng", "xã Đại Đồng Kiến Thụy Hải Phòng",
+        "xã Đại Hà Kiến Thụy Hải Phòng", "xã Đại Hợp Kiến Thụy Hải Phòng",
+        "xã Đoàn Xá Kiến Thụy Hải Phòng", "xã Đông Phương Kiến Thụy Hải Phòng",
+        "xã Du Lễ Kiến Thụy Hải Phòng", "xã Hữu Bằng Kiến Thụy Hải Phòng",
+        "xã Kiến Quốc Kiến Thụy Hải Phòng", "xã Kiến Hưng Kiến Thụy Hải Phòng",
+        "xã Minh Tân Kiến Thụy Hải Phòng", "xã Ngũ Đoan Kiến Thụy Hải Phòng",
+        "xã Ngũ Phúc Kiến Thụy Hải Phòng", "xã Tân Phong Kiến Thụy Hải Phòng",
+        "xã Tân Trào Kiến Thụy Hải Phòng", "xã Thanh Sơn Kiến Thụy Hải Phòng",
+        "xã Thuận Thiên Kiến Thụy Hải Phòng", "xã Tú Sơn Kiến Thụy Hải Phòng",
+
+        # --- Huyện Bạch Long Vĩ ---
+        "Huyện Bạch Long Vĩ Hải Phòng", "Đảo Bạch Long Vĩ Hải Phòng"
     ]
 
-    # ==================== 2. KHU VỰC TỈNH NINH THUẬN ====================
-    ninhthuan_areas = [
-        # --- Địa danh tổng quan, vịnh biển & di tích nổi tiếng Ninh Thuận ---
-        "Ninh Thuận", "Tỉnh Ninh Thuận", "Phan Rang", "TP Phan Rang Tháp Chàm Ninh Thuận",
-        "Vịnh Vĩnh Hy Ninh Thuận", "Hang Rái Ninh Thuận", "Biển Ninh Chữ Ninh Thuận",
-        "Biển Cà Ná Ninh Thuận", "Biển Bình Tiên Ninh Thuận", "Tháp Po Klong Garai Ninh Thuận",
-        "Đồi cát Nam Cương Ninh Thuận", "Mũi Dinh Ninh Thuận", "Vườn quốc gia Núi Chúa Ninh Thuận",
-        "Vườn nho Ba Mọi Ninh Thuận", "Làng gốm Bàu Trúc Ninh Thuận",
+    # ==================== 2. KHU VỰC TỈNH HẢI DƯƠNG ====================
+    haiduong_areas = [
+        # --- Địa danh tổng quan & du lịch nổi tiếng Hải Dương ---
+        "Hải Dương", "Tỉnh Hải Dương", "TP Hải Dương", "Thành phố Hải Dương",
+        "Khu di tích Côn Sơn Kiếp Bạc Hải Dương", "Đảo Cò Chi Lăng Nam Hải Dương",
+        "Văn miếu Mao Điền Hải Dương", "Đền Tranh Ninh Giang Hải Dương",
 
-        # --- Thành phố Phan Rang – Tháp Chàm (12 phường, 1 xã) ---
-        "Thành phố Phan Rang Tháp Chàm Ninh Thuận", "Phan Rang Tháp Chàm Ninh Thuận",
-        "phường Bảo An Phan Rang Ninh Thuận", "phường Đài Sơn Phan Rang Ninh Thuận",
-        "phường Đạo Long Phan Rang Ninh Thuận", "phường Đô Vinh Phan Rang Ninh Thuận",
-        "phường Đông Hải Phan Rang Ninh Thuận", "phường Kinh Dinh Phan Rang Ninh Thuận",
-        "phường Mỹ Bình Phan Rang Ninh Thuận", "phường Mỹ Đông Phan Rang Ninh Thuận",
-        "phường Mỹ Hải Phan Rang Ninh Thuận", "phường Mỹ Hương Phan Rang Ninh Thuận",
-        "phường Phủ Hà Phan Rang Ninh Thuận", "phường Phước Mỹ Phan Rang Ninh Thuận",
-        "phường Tấn Tài Phan Rang Ninh Thuận", "phường Thanh Sơn Phan Rang Ninh Thuận",
-        "xã Thành Hải Phan Rang Ninh Thuận",
+        # --- Thành phố Hải Dương (18 phường, 6 xã trước/sau sáp nhập) ---
+        "Thành phố Hải Dương Hải Dương", "Trung tâm TP Hải Dương",
+        "phường Ái Quốc TP Hải Dương", "phường Bình Hàn TP Hải Dương",
+        "phường Cẩm Thượng TP Hải Dương", "phường Hải Tân TP Hải Dương",
+        "phường Lê Thanh Nghị TP Hải Dương", "phường Nam Đồng TP Hải Dương",
+        "phường Ngọc Châu TP Hải Dương", "phường Nguyễn Trãi TP Hải Dương",
+        "phường Nhị Châu TP Hải Dương", "phường Phạm Ngũ Lão TP Hải Dương",
+        "phường Quang Trung TP Hải Dương", "phường Tân Bình TP Hải Dương",
+        "phường Tân Hưng TP Hải Dương", "phường Thạch Khôi TP Hải Dương",
+        "phường Thanh Bình TP Hải Dương", "phường Trần Hưng Đạo TP Hải Dương",
+        "phường Trần Phú TP Hải Dương", "phường Tứ Minh TP Hải Dương",
+        "phường Việt Hòa TP Hải Dương",
+        "xã An Thượng TP Hải Dương", "xã Gia Xuyên TP Hải Dương",
+        "xã Liên Hồng TP Hải Dương", "xã Ngọc Sơn TP Hải Dương",
+        "xã Quyết Thắng TP Hải Dương", "xã Tiền Tiến TP Hải Dương",
 
-        # --- Huyện Ninh Hải (1 thị trấn, 8 xã) ---
-        "Huyện Ninh Hải Ninh Thuận", "Ninh Hải Ninh Thuận",
-        "thị trấn Khánh Hải Ninh Hải Ninh Thuận", "xã Hộ Hải Ninh Hải Ninh Thuận",
-        "xã Nhơn Hải Ninh Hải Ninh Thuận", "xã Phương Hải Ninh Hải Ninh Thuận",
-        "xã Tân Hải Ninh Hải Ninh Thuận", "xã Thanh Hải Ninh Hải Ninh Thuận",
-        "xã Tri Hải Ninh Hải Ninh Thuận", "xã Vĩnh Hải Ninh Hải Ninh Thuận",
-        "xã Xuân Hải Ninh Hải Ninh Thuận",
+        # --- Thành phố Chí Linh (14 phường, 5 xã) ---
+        "Thành phố Chí Linh Hải Dương", "TP Chí Linh Hải Dương", "Chí Linh Hải Dương",
+        "phường An Lạc Chí Linh Hải Dương", "phường Bến Tắm Chí Linh Hải Dương",
+        "phường Chí Minh Chí Linh Hải Dương", "phường Cổ Thành Chí Linh Hải Dương",
+        "phường Cộng Hòa Chí Linh Hải Dương", "phường Đồng Lạc Chí Linh Hải Dương",
+        "phường Hoàng Tân Chí Linh Hải Dương", "phường Hoàng Tiến Chí Linh Hải Dương",
+        "phường Phả Lại Chí Linh Hải Dương", "phường Sao Đỏ Chí Linh Hải Dương",
+        "phường Tân Dân Chí Linh Hải Dương", "phường Thái Học Chí Linh Hải Dương",
+        "phường Văn An Chí Linh Hải Dương", "phường Văn Đức Chí Linh Hải Dương",
+        "xã Bắc An Chí Linh Hải Dương", "xã Hoàng Hoa Thám Chí Linh Hải Dương",
+        "xã Hưng Đạo Chí Linh Hải Dương", "xã Lê Lợi Chí Linh Hải Dương",
+        "xã Nhân Huệ Chí Linh Hải Dương",
 
-        # --- Huyện Ninh Phước (1 thị trấn, 8 xã) ---
-        "Huyện Ninh Phước Ninh Thuận", "Ninh Phước Ninh Thuận",
-        "thị trấn Phước Dân Ninh Phước Ninh Thuận", "xã An Hải Ninh Phước Ninh Thuận",
-        "xã Phước Hải Ninh Phước Ninh Thuận", "xã Phước Hậu Ninh Phước Ninh Thuận",
-        "xã Phước Hữu Ninh Phước Ninh Thuận", "xã Phước Nam Ninh Phước Ninh Thuận",
-        "xã Phước Sơn Ninh Phước Ninh Thuận", "xã Phước Thái Ninh Phước Ninh Thuận",
-        "xã Phước Thuận Ninh Phước Ninh Thuận", "xã Phước Vinh Ninh Phước Ninh Thuận",
+        # --- Thị xã Kinh Môn (14 phường, 8 xã) ---
+        "Thị xã Kinh Môn Hải Dương", "TX Kinh Môn Hải Dương", "Kinh Môn Hải Dương",
+        "phường An Lưu Kinh Môn Hải Dương", "phường An Phụ Kinh Môn Hải Dương",
+        "phường An Sinh Kinh Môn Hải Dương", "phường Duy Tân Kinh Môn Hải Dương",
+        "phường Hiến Thành Kinh Môn Hải Dương", "phường Hiệp An Kinh Môn Hải Dương",
+        "phường Hiệp Sơn Kinh Môn Hải Dương", "phường Long Xuyên Kinh Môn Hải Dương",
+        "phường Minh Tân Kinh Môn Hải Dương", "phường Phạm Thái Kinh Môn Hải Dương",
+        "phường Phú Thứ Kinh Môn Hải Dương", "phường Tân Dân Kinh Môn Hải Dương",
+        "phường Thái Thịnh Kinh Môn Hải Dương", "phường Thất Hùng Kinh Môn Hải Dương",
+        "xã Bạch Đằng Kinh Môn Hải Dương", "xã Hiệp Hòa Kinh Môn Hải Dương",
+        "xã Lạc Long Kinh Môn Hải Dương", "xã Lê Ninh Kinh Môn Hải Dương",
+        "xã Minh Hòa Kinh Môn Hải Dương", "xã Quang Thành Kinh Môn Hải Dương",
+        "xã Thăng Long Kinh Môn Hải Dương", "xã Thượng Quận Kinh Môn Hải Dương",
 
-        # --- Huyện Ninh Sơn (1 thị trấn, 7 xã) ---
-        "Huyện Ninh Sơn Ninh Thuận", "Ninh Sơn Ninh Thuận",
-        "thị trấn Tân Sơn Ninh Sơn Ninh Thuận", "xã Hòa Sơn Ninh Sơn Ninh Thuận",
-        "xã Lâm Sơn Ninh Sơn Ninh Thuận", "xã Lương Sơn Ninh Sơn Ninh Thuận",
-        "xã Ma Nới Ninh Sơn Ninh Thuận", "xã Mỹ Sơn Ninh Sơn Ninh Thuận",
-        "xã Nhơn Sơn Ninh Sơn Ninh Thuận", "xã Quảng Sơn Ninh Sơn Ninh Thuận",
+        # --- Huyện Ninh Giang (1 thị trấn, 15 xã trước/sau sáp nhập) ---
+        "Huyện Ninh Giang Hải Dương", "Ninh Giang Hải Dương",
+        "thị trấn Ninh Giang Ninh Giang Hải Dương", "xã An Đức Ninh Giang Hải Dương",
+        "xã Bình Xuyên Ninh Giang Hải Dương", "xã Đông Xuyên Ninh Giang Hải Dương",
+        "xã Đức Phúc Ninh Giang Hải Dương", "xã Hiệp Lực Ninh Giang Hải Dương",
+        "xã Hồng Dụ Ninh Giang Hải Dương", "xã Hồng Phong Ninh Giang Hải Dương",
+        "xã Hưng Long Ninh Giang Hải Dương", "xã Kiến Phúc Ninh Giang Hải Dương",
+        "xã Nghĩa An Ninh Giang Hải Dương", "xã Ninh Hải Ninh Giang Hải Dương",
+        "xã Tân Hương Ninh Giang Hải Dương", "xã Tân Phong Ninh Giang Hải Dương",
+        "xã Tân Quang Ninh Giang Hải Dương", "xã Ứng Hòe Ninh Giang Hải Dương",
+        "xã Văn Hội Ninh Giang Hải Dương", "xã Vĩnh Hòa Ninh Giang Hải Dương",
 
-        # --- Huyện Thuận Nam (8 xã) ---
-        "Huyện Thuận Nam Ninh Thuận", "Thuận Nam Ninh Thuận",
-        "xã Cà Ná Thuận Nam Ninh Thuận", "xã Phước Diêm Thuận Nam Ninh Thuận",
-        "xã Phước Dinh Thuận Nam Ninh Thuận", "xã Phước Hà Thuận Nam Ninh Thuận",
-        "xã Phước Minh Thuận Nam Ninh Thuận", "xã Phước Nam Thuận Nam Ninh Thuận",
-        "xã Phước Ninh Thuận Nam Ninh Thuận", "xã Phước Chiến Thuận Nam Ninh Thuận",
+        # --- Huyện Thanh Miện (1 thị trấn, 16 xã) ---
+        "Huyện Thanh Miện Hải Dương", "Thanh Miện Hải Dương",
+        "thị trấn Thanh Miện Thanh Miện Hải Dương", "xã Cao Thắng Thanh Miện Hải Dương",
+        "xã Chi Lăng Bắc Thanh Miện Hải Dương", "xã Chi Lăng Nam Thanh Miện Hải Dương",
+        "xã Đoàn Kết Thanh Miện Hải Dương", "xã Đoàn Tùng Thanh Miện Hải Dương",
+        "xã Hồng Phong Thanh Miện Hải Dương", "xã Hồng Quang Thanh Miện Hải Dương",
+        "xã Lam Sơn Thanh Miện Hải Dương", "xã Lê Hồng Thanh Miện Hải Dương",
+        "xã Ngô Quyền Thanh Miện Hải Dương", "xã Ngũ Hùng Thanh Miện Hải Dương",
+        "xã Phạm Kha Thanh Miện Hải Dương", "xã Tân Trào Thanh Miện Hải Dương",
+        "xã Thanh Giang Thanh Miện Hải Dương", "xã Thanh Tùng Thanh Miện Hải Dương",
+        "xã Tứ Cường Thanh Miện Hải Dương",
 
-        # --- Huyện Thuận Bắc (6 xã) ---
-        "Huyện Thuận Bắc Ninh Thuận", "Thuận Bắc Ninh Thuận",
-        "xã Bắc Phong Thuận Bắc Ninh Thuận", "xã Bắc Sơn Thuận Bắc Ninh Thuận",
-        "xã Công Hải Thuận Bắc Ninh Thuận", "xã Lợi Hải Thuận Bắc Ninh Thuận",
-        "xã Phước Chiến Thuận Bắc Ninh Thuận", "xã Phước Kháng Thuận Bắc Ninh Thuận",
+        # --- Huyện Nam Sách (1 thị trấn, 14 xã trước/sau sáp nhập) ---
+        "Huyện Nam Sách Hải Dương", "Nam Sách Hải Dương",
+        "thị trấn Nam Sách Nam Sách Hải Dương", "xã An Bình Nam Sách Hải Dương",
+        "xã An Phú Nam Sách Hải Dương", "xã An Sơn Nam Sách Hải Dương",
+        "xã Cộng Hòa Nam Sách Hải Dương", "xã Đồng Lạc Nam Sách Hải Dương",
+        "xã Hiệp Cát Nam Sách Hải Dương", "xã Hồng Phong Nam Sách Hải Dương",
+        "xã Hợp Tiến Nam Sách Hải Dương", "xã Minh Tân Nam Sách Hải Dương",
+        "xã Nam Hưng Nam Sách Hải Dương", "xã Nam Tân Nam Sách Hải Dương",
+        "xã Phú Điền Nam Sách Hải Dương", "xã Quốc Tuấn Nam Sách Hải Dương",
+        "xã Thái Tân Nam Sách Hải Dương", "xã Trần Phú Nam Sách Hải Dương",
 
-        # --- Huyện Bác Ái (9 xã) ---
-        "Huyện Bác Ái Ninh Thuận", "Bác Ái Ninh Thuận",
-        "xã Phước Bình Bác Ái Ninh Thuận", "xã Phước Chính Bác Ái Ninh Thuận",
-        "xã Phước Đại Bác Ái Ninh Thuận", "xã Phước Hòa Bác Ái Ninh Thuận",
-        "xã Phước Tân Bác Ái Ninh Thuận", "xã Phước Thắng Bác Ái Ninh Thuận",
-        "xã Phước Thành Bác Ái Ninh Thuận", "xã Phước Tiến Bác Ái Ninh Thuận",
-        "xã Phước Trung Bác Ái Ninh Thuận"
+        # --- Huyện Kim Thành (1 thị trấn, 13 xã trước/sau sáp nhập) ---
+        "Huyện Kim Thành Hải Dương", "Kim Thành Hải Dương",
+        "thị trấn Phú Thái Kim Thành Hải Dương", "xã Bình Dân Kim Thành Hải Dương",
+        "xã Cổ Dũng Kim Thành Hải Dương", "xã Đại Đức Kim Thành Hải Dương",
+        "xã Đồng Cẩm Kim Thành Hải Dương", "xã Hòa Bình Kim Thành Hải Dương",
+        "xã Kim Anh Kim Thành Hải Dương", "xã Kim Đính Kim Thành Hải Dương",
+        "xã Kim Liên Kim Thành Hải Dương", "xã Kim Tân Kim Thành Hải Dương",
+        "xã Kim Xuyên Kim Thành Hải Dương", "xã Lai Khê Kim Thành Hải Dương",
+        "xã Ngũ Phúc Kim Thành Hải Dương", "xã Tam Kỳ Kim Thành Hải Dương",
+        "xã Tuấn Việt Kim Thành Hải Dương", "xã Vũ Dũng Kim Thành Hải Dương",
+
+        # --- Huyện Cẩm Giàng (2 thị trấn, 13 xã trước/sau sáp nhập) ---
+        "Huyện Cẩm Giàng Hải Dương", "Cẩm Giàng Hải Dương",
+        "thị trấn Lai Cách Cẩm Giàng Hải Dương", "thị trấn Cẩm Giang Cẩm Giàng Hải Dương",
+        "xã Cẩm Đoài Cẩm Giàng Hải Dương", "xã Cẩm Đông Cẩm Giàng Hải Dương",
+        "xã Cẩm Hoàng Cẩm Giàng Hải Dương", "xã Cẩm Hưng Cẩm Giàng Hải Dương",
+        "xã Cẩm Vũ Cẩm Giàng Hải Dương", "xã Cao An Cẩm Giàng Hải Dương",
+        "xã Định Sơn Cẩm Giàng Hải Dương", "xã Đức Chính Cẩm Giàng Hải Dương",
+        "xã Lương Điền Cẩm Giàng Hải Dương", "xã Ngọc Liên Cẩm Giàng Hải Dương",
+        "xã Phúc Điền Cẩm Giàng Hải Dương", "xã Tân Trường Cẩm Giàng Hải Dương",
+        "xã Thạch Lỗi Cẩm Giàng Hải Dương",
+
+        # --- Huyện Tứ Kỳ (1 thị trấn, 19 xã trước/sau sáp nhập) ---
+        "Huyện Tứ Kỳ Hải Dương", "Tứ Kỳ Hải Dương",
+        "thị trấn Tứ Kỳ Tứ Kỳ Hải Dương", "xã An Thanh Tứ Kỳ Hải Dương",
+        "xã Bình Lãng Tứ Kỳ Hải Dương", "xã Chí Minh Tứ Kỳ Hải Dương",
+        "xã Đại Hợp Tứ Kỳ Hải Dương", "xã Đại Sơn Tứ Kỳ Hải Dương",
+        "xã Dân An Tứ Kỳ Hải Dương", "xã Hà Kỳ Tứ Kỳ Hải Dương",
+        "xã Hà Thanh Tứ Kỳ Hải Dương", "xã Hưng Đạo Tứ Kỳ Hải Dương",
+        "xã Kỳ Sơn Tứ Kỳ Hải Dương", "xã Lạc Phượng Tứ Kỳ Hải Dương",
+        "xã Minh Đức Tứ Kỳ Hải Dương", "xã Ngọc Kỳ Tứ Kỳ Hải Dương",
+        "xã Nguyên Giáp Tứ Kỳ Hải Dương", "xã Quang Khải Tứ Kỳ Hải Dương",
+        "xã Quang Phục Tứ Kỳ Hải Dương", "xã Quang Trung Tứ Kỳ Hải Dương",
+        "xã Tân Kỳ Tứ Kỳ Hải Dương", "xã Tiên Động Tứ Kỳ Hải Dương",
+        "xã Văn Tố Tứ Kỳ Hải Dương",
+
+        # --- Huyện Bình Giang (1 thị trấn, 14 xã trước/sau sáp nhập) ---
+        "Huyện Bình Giang Hải Dương", "Bình Giang Hải Dương",
+        "thị trấn Kẻ Sặt Bình Giang Hải Dương", "xã Bình Minh Bình Giang Hải Dương",
+        "xã Bình Xuyên Bình Giang Hải Dương", "xã Cổ Bì Bình Giang Hải Dương",
+        "xã Hồng Khê Bình Giang Hải Dương", "xã Hùng Thắng Bình Giang Hải Dương",
+        "xã Long Xuyên Bình Giang Hải Dương", "xã Nhân Quyền Bình Giang Hải Dương",
+        "xã Tân Hồng Bình Giang Hải Dương", "xã Tân Việt Bình Giang Hải Dương",
+        "xã Thái Dương Bình Giang Hải Dương", "xã Thái Học Bình Giang Hải Dương",
+        "xã Thái Hòa Bình Giang Hải Dương", "xã Thúc Kháng Bình Giang Hải Dương",
+        "xã Vĩnh Hồng Bình Giang Hải Dương", "xã Vĩnh Hưng Bình Giang Hải Dương",
+
+        # --- Huyện Thanh Hà (1 thị trấn, 15 xã trước/sau sáp nhập) ---
+        "Huyện Thanh Hà Hải Dương", "Thanh Hà Hải Dương",
+        "thị trấn Thanh Hà Thanh Hà Hải Dương", "xã An Phượng Thanh Hà Hải Dương",
+        "xã Cẩm Chế Thanh Hà Hải Dương", "xã Hồng Lạc Thanh Hà Hải Dương",
+        "xã Liên Mạc Thanh Hà Hải Dương", "xã Tân An Thanh Hà Hải Dương",
+        "xã Tân Việt Thanh Hà Hải Dương", "xã Thanh An Thanh Hà Hải Dương",
+        "xã Thanh Hải Thanh Hà Hải Dương", "xã Thanh Hồng Thanh Hà Hải Dương",
+        "xã Thanh Lang Thanh Hà Hải Dương", "xã Thanh Quang Thanh Hà Hải Dương",
+        "xã Thanh Sơn Thanh Hà Hải Dương", "xã Thanh Tân Thanh Hà Hải Dương",
+        "xã Thanh Xuân Thanh Hà Hải Dương", "xã Vĩnh Cường Thanh Hà Hải Dương",
+
+        # --- Huyện Gia Lộc (1 thị trấn, 13 xã trước/sau sáp nhập) ---
+        "Huyện Gia Lộc Hải Dương", "Gia Lộc Hải Dương",
+        "thị trấn Gia Lộc Gia Lộc Hải Dương", "xã Đoàn Thượng Gia Lộc Hải Dương",
+        "xã Đồng Quang Gia Lộc Hải Dương", "xã Đức Xương Gia Lộc Hải Dương",
+        "xã Gia Khánh Gia Lộc Hải Dương", "xã Gia Tiến Gia Lộc Hải Dương",
+        "xã Gia Phúc Gia Lộc Hải Dương", "xã Hoàng Diệu Gia Lộc Hải Dương",
+        "xã Hồng Hưng Gia Lộc Hải Dương", "9router999xã Lê Lợi Gia Lộc Hải Dương",
+        "xã Nhật Quang Gia Lộc Hải Dương", "xã Phạm Trấn Gia Lộc Hải Dương",
+        "xã Quang Đức Gia Lộc Hải Dương", "xã Thống Kênh Gia Lộc Hải Dương",
+        "xã Thống Nhất Gia Lộc Hải Dương", "xã Toàn Thắng Gia Lộc Hải Dương",
+        "xã Yết Kiêu Gia Lộc Hải Dương"
     ]
 
     queries = []
 
-    # Danh sách tổng hợp toàn bộ địa bàn Khánh Hòa & Ninh Thuận
-    fnb_target_areas = khanhhoa_areas + ninhthuan_areas
+    # Danh sách tổng hợp toàn bộ địa bàn Hải Phòng & Hải Dương
+    fnb_target_areas = haiphong_areas + haiduong_areas
 
-    # Mở rộng toàn diện 35 phân khúc từ khóa F&B (Đặc sản biển, Truyền thống, Fast Food & Món Âu)
+    # Mở rộng toàn diện 34 phân khúc từ khóa F&B (Đặc sản Đất Cảng - Xứ Đông, Truyền thống, Fast Food & Món Âu)
     for area in fnb_target_areas:
         if area not in exclude_areas:
             queries.extend([
-                # 1. Ẩm thực truyền thống, quán nhậu & gia đình
+                # 1. Ẩm thực truyền thống, quán nhậu & đặc sản Đất Cảng - Xứ Đông
                 f"nhà hàng {area}",
                 f"quán ăn {area}",
                 f"quán cơm {area}",
@@ -1369,14 +1522,13 @@ def build_full_query_list(exclude_areas=None):
                 f"quán ốc {area}",
                 f"quán lẩu nướng {area}",
                 f"quán bún phở {area}",
-                f"quán bún chả cá {area}",
-                f"quán nem nướng {area}",
-                f"quán bánh xèo {area}",
-                f"quán bánh căn {area}",
-                # 2. Đặc sản biển & Ăn uống giải trí
+                f"quán bánh đa cua {area}",
+                f"quán bún cá cay {area}",
+                f"quán lẩu cua đồng {area}",
+                f"quán chả rươi {area}",
+                # 2. Hải sản, đồ uống & tiệc cưới
                 f"nhà hàng hải sản {area}",
                 f"quán hải sản {area}",
-                f"hải sản bờ kè {area}",
                 f"quán trà sữa {area}",
                 f"quán cafe {area}",
                 f"quán ăn vặt {area}",
@@ -1391,7 +1543,7 @@ def build_full_query_list(exclude_areas=None):
                 f"gà rán {area}",
                 f"fast food {area}",
                 f"tiệm bánh mì {area}",
-                # 4. Món Âu (Western Cuisine & Bistro cho khách du lịch quốc tế)
+                # 4. Món Âu (Western Cuisine & Bistro)
                 f"steak {area}",
                 f"bít tết {area}",
                 f"nhà hàng ý {area}",
