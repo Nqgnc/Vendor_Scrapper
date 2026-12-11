@@ -37,4 +37,14 @@ Các file sau còn nguyên trên VM và trong snapshot. Nhóm dữ liệu, check
 
 ## Tiếp nhận
 
-Đọc AGENTS.md và HANDOVER/CURRENT_PROGRESS.md, sau đó dùng HANDOVER/ENVIRONMENT_SETUP.md. Mốc tiếp theo là 02N, chờ giao nhiệm vụ. Lấy SHA checkpoint từ commit có tiêu đề chính xác `checkpoint: Vendor_Scrapper upgrade through Task 02M`. Trạng thái tại thời điểm lập checkpoint là chờ push và đối chứng remote.
+Đọc AGENTS.md và HANDOVER/CURRENT_PROGRESS.md, sau đó dùng HANDOVER/ENVIRONMENT_SETUP.md. Mốc tiếp theo là 02N, chờ giao nhiệm vụ.
+
+## Xác minh trên GitHub
+
+Checkpoint `58f174429fcf471179c355ff703e106ec9d7bd21` đã được push fast-forward và fetch lại từ refs/heads/Ngot. Git ghi nhận **500 file thay đổi** so với commit nền, gồm 430 thêm, 60 rút khỏi cây Git, 9 sửa và 1 đổi tên. Cây checkpoint có 440 file. Tệp rút khỏi Git còn trong snapshot nếu có mặt trên working tree trước bàn giao. Commit tài liệu tiếp sau checkpoint ghi kết quả xác minh và bổ sung hướng dẫn chạy hồi quy.
+
+- Clone độc lập từ GitHub tại `/workspace/Vendor_Scrapper_POST_02M.o9ttwC/checkout` xác nhận manifest 9.310 query khớp byte đối chứng và SHA-256 `05dcfebfbd68505b83fa5c025075230096cdcb2636581d4c3c3102cf231cb699`.
+- Fixture trong Git chạy với 4 Worker và trạng thái DONE, 16 query COMPLETED, 18 ACCEPTED, 1 DUPLICATE_VERIFIED, 18 dòng JSON xuất cuối.
+- Lượt hồi quy đầu thiếu đầu vào riêng của hai bài 01D và migration. Sau khi cấp bộ đầu vào theo ENVIRONMENT_SETUP.md, **72/72 bài đạt trong 45,292 s**. Log nằm ở `regression-final.log` cạnh snapshot.
+- SHA-256 của tổng 14.711 nhà hàng trước và sau là `3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a`. Đã so sánh toàn bộ file ngoài .git có từ trước với snapshot. Chỉ .gitignore thay đổi để loại dữ liệu riêng; source nghiệp vụ, dữ liệu và checkpoint giữ nguyên byte.
+- Sau push checkpoint, remote main vẫn ở `30f083ec3daa7328f959b1933bc78d10038d8602`. Bản ghi remote trước và sau nằm cạnh snapshot. Dùng `git ls-remote --heads origin` để xác nhận trạng thái hiện hành.
