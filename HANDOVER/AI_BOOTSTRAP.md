@@ -8,3 +8,5 @@ Từ gốc repo, dùng `git status --short --branch`, `git remote get-url origin
 2. Đọc [mục tiêu](PROJECT_OBJECTIVES.md), [quyết định](TECHNICAL_DECISIONS.md), [giới hạn](KNOWN_ISSUES.md) và [ngữ cảnh kế tiếp](NEXT_TASK_CONTEXT.md). Mở báo cáo gốc của Task liên quan.
 3. Kiểm kê đầu vào theo [thiết lập môi trường](ENVIRONMENT_SETUP.md). Bản clone có thể thiếu dữ liệu lịch sử và trạng thái vận hành.
 4. Thực hiện theo [quy trình](TASK_WORKFLOW.md) và [mẫu báo cáo](REPORT_TEMPLATE.md). Ghi chênh lệch hoặc thiếu bằng chứng vào báo cáo bàn giao.
+
+Nếu được giao vai trò quản lý kỹ thuật (TPM), tiếp tục với [hồ sơ tiếp nhận TPM](TECHNICAL_MANAGER_BOOTSTRAP.md).
