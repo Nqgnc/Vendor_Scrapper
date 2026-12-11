@@ -1,0 +1,7 @@
+# Mục tiêu nghiệp vụ và chiến thuật Worker
+
+Đơn vị nghiệm thu là **mỗi query nguyên văn cùng toàn bộ URL địa điểm Maps trả về và có thể truy cập hợp lệ**. Giữ nguyên thứ tự 9.310 query. Trong khi tìm kiếm, ghi mọi URL và quan hệ với query, kể cả URL đã thấy ở query khác. Chỉ áp dụng lọc ngành ở giai đoạn chi tiết. Không đặt quota tùy tiện cho số link. Khi chạm giới hạn kỹ thuật mà thiếu bằng chứng kết thúc, giữ query chưa hoàn thành. Khi Maps hạn chế truy cập, tạm dừng toàn phiên. [Chuẩn nghiệp vụ](../upgrade_tasks/TASK_01B1_BUSINESS_LOGIC.md) · [Quy tắc cuộn](../upgrade_tasks/TASK_02G_GOOGLE_MAPS_SEARCH_SCROLL.md)
+
+Bốn Worker chạy song song theo phân hoạch cố định. Mỗi Worker hoàn tất tìm link của **toàn bộ query được giao cho chính mình** trước khi mở chi tiết. Worker khác có thể tiếp tục tìm kiếm. Giữ quan hệ nguồn khi nhiều query cùng trả về một Place, phân biệt chi nhánh, giữ việc chưa giải quyết qua timeout hoặc gián đoạn. Tăng tốc bằng tái sử dụng kết quả đã xác minh và bỏ lượt xử lý thừa; đối soát độ đầy đủ và chính xác sau mọi tối ưu. [Quan hệ nguồn](../upgrade_tasks/TASK_02H_QUERY_LINK_PLACE_RELATIONSHIP.md) · [Điều phối](../upgrade_tasks/TASK_02L_WORKER_ORCHESTRATION.md)
+
+JSON có đúng 12 trường. `stt` là số nguyên tự đánh số. Sáu chuỗi nghiệp vụ là `title`, `cuisineType`, `phone`, `address`, `url`, `website`. Lấy website trực tiếp từ Maps. Năm chuỗi `email`, `totalScore`, `facebook`, `instagram`, `source` để rỗng. Thứ tự khóa và chuẩn dữ liệu được kiểm tra ở [Task 02K](../upgrade_tasks/TASK_02K_DATA_EXTRACTION_JSON.md).

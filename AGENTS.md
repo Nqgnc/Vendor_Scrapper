@@ -1,5 +1,7 @@
-# Tiếp nhận Vendor_Scrapper
+# Quy tắc chung cho AI làm việc trên Vendor_Scrapper
 
-Đọc HANDOVER/CURRENT_PROGRESS.md, HANDOVER/KNOWN_ISSUES.md và báo cáo Task 02M trước khi thay đổi mã. Nguồn nghiệp vụ là upgrade_tasks/TASK_01B1_BUSINESS_LOGIC.md. Nguồn kiến trúc là upgrade_tasks/TASK_02_UPGRADE_ARCHITECTURE.md và các báo cáo triển khai theo thứ tự.
+Bắt đầu từ [hồ sơ tiếp nhận](HANDOVER/AI_BOOTSTRAP.md). Dùng [registry](HANDOVER/TASK_REGISTRY.json) để xác định Task và báo cáo gần nhất; [quy trình](HANDOVER/TASK_WORKFLOW.md) quy định snapshot, kiểm thử và quyền chuyển trạng thái. Các quy tắc áp dụng cho mọi công cụ AI làm việc trong repo này.
 
-Giữ nguyên thứ tự query, hợp đồng JSON và đường chạy JSON cũ. Dùng phiên SQLite riêng và fixture offline để kiểm thử. Khôi phục cả bộ dữ liệu, checkpoint và link từ bản sao đã xác minh nếu cần kiểm tra lịch sử. Chỉ bắt đầu Task 02N khi được giao.
+- Xác minh repo, nhánh phân biệt hoa thường `Ngot`, HEAD, remote và thay đổi cục bộ. Giữ nguyên công việc của người khác. Khi baseline hoặc quyền thực hiện chưa rõ, ghi nhận chênh lệch và hỏi chủ dự án trước phần việc bị ảnh hưởng.
+- Theo [mục tiêu nghiệp vụ](HANDOVER/PROJECT_OBJECTIVES.md), giữ đường chạy JSON cũ và tách dữ liệu thử khỏi dữ liệu gốc. Đối chiếu kết luận với source, báo cáo hoặc bằng chứng truy xuất được.
+- Chỉ thực hiện Task được giao. Sau báo cáo, ghi AWAITING_REVIEW và dừng. Quyền nghiệm thu, cho phép commit/push và giao Task tiếp theo thuộc chủ dự án.

@@ -13,3 +13,5 @@ trial=$(mktemp -d)
 ```
 
 Khi Resume, giữ nguyên session, fixture, số Worker và tên output, đổi --new thành --resume. Đọc status.json trong session. Để chạy đủ 72 bài, cấp bản sao riêng đã kiểm tra checksum của data/data_restaurants.json, upgrade_tasks/evidence_02j/labels.json, upgrade_tasks/evidence_01d/events.jsonl và upgrade_tasks/evidence_01d/links_workers/links_restaurant_worker1.json đúng vị trí trong checkout thử. Đặt snapshot Vendor_Scrapper_backup_02j/restored cạnh thư mục checkout để tái hiện kiểm thử migration, rồi chạy `"$py" -m unittest discover -s tests -v`. Harness benchmark ghép cặp còn cần snapshot sau 02L. Với đường chạy JSON cũ, khôi phục đồng bộ data/ và các thư mục runtime/ theo docs/van_hanh.md trước khi dùng tiến độ cũ.
+
+Dữ liệu lịch sử, runtime, checkpoint, link và một số đầu vào hồi quy được cấp riêng ngoài Git. Kiểm tra quyền truy cập snapshot và checksum trước khi dùng. [Danh mục file lưu riêng](../upgrade_tasks/HANDOVER_GITHUB_POST_02M.md) · [Hướng dẫn vận hành JSON](../docs/van_hanh.md)

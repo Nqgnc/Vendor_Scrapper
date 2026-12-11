@@ -1,0 +1,160 @@
+{
+  "baseline": "bb4adb4fa0ab1f5d8e8ed72f2b94eddcbdb822aa",
+  "roadmap_ids": [
+    "02",
+    "02A",
+    "02B",
+    "02C",
+    "02D",
+    "02E",
+    "02F",
+    "02G",
+    "02H",
+    "02I",
+    "02J",
+    "02K",
+    "02L",
+    "02M",
+    "02N",
+    "02O",
+    "02P",
+    "02Q",
+    "02R",
+    "02S",
+    "02T",
+    "02U"
+  ],
+  "accepted": 14,
+  "planned": 8,
+  "next_task": "02N",
+  "internal_file_links_checked": 509,
+  "governance_links_checked": 74,
+  "governance_broken": 0,
+  "historical_targets_outside_published_tree": [
+    [
+      "upgrade_tasks/TASK_01A_DATA_INTEGRITY.md",
+      "../run_backfill_cuisine.py#L169"
+    ],
+    [
+      "upgrade_tasks/TASK_01A_DATA_INTEGRITY.md",
+      "../run_backfill_cuisine.py#L110"
+    ],
+    [
+      "upgrade_tasks/TASK_01A_DATA_INTEGRITY.md",
+      "../run_backfill_cuisine.py#L158"
+    ],
+    [
+      "upgrade_tasks/TASK_01B_DATA_QUALITY.md",
+      "../clean_data.py#L278"
+    ],
+    [
+      "upgrade_tasks/TASK_01B_DATA_QUALITY.md",
+      "../location_filter.py#L152"
+    ],
+    [
+      "upgrade_tasks/TASK_01B_DATA_QUALITY.md",
+      "../location_filter.py#L225"
+    ],
+    [
+      "upgrade_tasks/TASK_01B_DATA_QUALITY.md",
+      "../clean_data.py#L163"
+    ],
+    [
+      "upgrade_tasks/TASK_01D_GOOGLE_MAPS_VALIDATION.md",
+      "evidence_01d/events.jsonl"
+    ],
+    [
+      "upgrade_tasks/TASK_01D_GOOGLE_MAPS_VALIDATION.md",
+      "evidence_01d/worker.log"
+    ],
+    [
+      "upgrade_tasks/TASK_01D_GOOGLE_MAPS_VALIDATION.md",
+      "evidence_01d/events.jsonl"
+    ],
+    [
+      "upgrade_tasks/TASK_01D_GOOGLE_MAPS_VALIDATION.md",
+      "evidence_01d/links_workers/links_restaurant_worker1.json"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../clean_data.py#L278"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../location_filter.py#L152"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../web_classify.py#L60"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../location_filter.py#L140"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../clean_data.py#L122"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../backfill_cuisine_type.py#L103"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../run_backfill_cuisine.py#L79"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../clean_bad_cuisines.py#L8"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../merge_scraped_into_data.py#L67"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../build_queries_excluding.py#L21"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../build_fnb_analysis.py#L13"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../web_classify.py#L70"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../location_filter.py#L225"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../build_fnb_analysis.py#L13"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../clean_data.py#L47"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../clean_data.py#L54"
+    ],
+    [
+      "upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md",
+      "../build_fnb_analysis.py#L7"
+    ],
+    [
+      "upgrade_tasks/TASK_02J_FILTER_DEDUPLICATION.md",
+      "evidence_02j/labels.json"
+    ],
+    [
+      "upgrade_tasks/TASK_02J_FILTER_DEDUPLICATION.md",
+      "evidence_02j/scores.json"
+    ]
+  ],
+  "protected_original_files_verified": 459,
+  "queries": 9310,
+  "query_sha256": "05dcfebfbd68505b83fa5c025075230096cdcb2636581d4c3c3102cf231cb699",
+  "historical_rows": 14711,
+  "scope": "Đích file nội bộ trong cây Git; URL ngoài và số dòng lịch sử chưa xác minh."
+}
