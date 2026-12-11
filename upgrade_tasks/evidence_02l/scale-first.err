@@ -1,0 +1,92 @@
+Process SpawnProcess-2:
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 35, in model_worker
+    c.worker(database,part,fixture,*args)
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 138, in worker
+    state=maps_access.discover(db,context,lease,limits)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 29, in discover
+    return publish(db,lease,[url(i%4655,i//4655)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/tests/test_recovery.py", line 24, in publish
+    return q.search_batch(db,lease,urls,"DISCOVERED",dict(query=lease.query,verified=True,reason="feed-end",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/query_queue.py", line 281, in search_batch
+    with transaction(db):
+         ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/run_store.py", line 35, in transaction
+    db.execute("BEGIN IMMEDIATE")
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 38, in execute
+    return self.db.execute(sql, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 35, in model_worker
+    c.worker(database,part,fixture,*args)
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 138, in worker
+    state=maps_access.discover(db,context,lease,limits)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 29, in discover
+    return publish(db,lease,[url(i%4655,i//4655)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/tests/test_recovery.py", line 24, in publish
+    return q.search_batch(db,lease,urls,"DISCOVERED",dict(query=lease.query,verified=True,reason="feed-end",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/query_queue.py", line 281, in search_batch
+    with transaction(db):
+         ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/run_store.py", line 35, in transaction
+    db.execute("BEGIN IMMEDIATE")
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 38, in execute
+    return self.db.execute(sql, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 35, in model_worker
+    c.worker(database,part,fixture,*args)
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 138, in worker
+    state=maps_access.discover(db,context,lease,limits)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 29, in discover
+    return publish(db,lease,[url(i%4655,i//4655)])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/tests/test_recovery.py", line 24, in publish
+    return q.search_batch(db,lease,urls,"DISCOVERED",dict(query=lease.query,verified=True,reason="feed-end",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/query_queue.py", line 281, in search_batch
+    with transaction(db):
+         ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/run_store.py", line 35, in transaction
+    db.execute("BEGIN IMMEDIATE")
+  File "/workspace/Vendor_Scrapper/restaurant/coordinator.py", line 38, in execute
+    return self.db.execute(sql, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+Traceback (most recent call last):
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02l/scale.py", line 43, in <module>
+    assert rc==0,(d/"session/status.json").read_text()
+           ^^^^^
+AssertionError: {"state":"PROCESS_ERROR","output":"/tmp/tmpj9s8_l00/out.json","workers":{"3":{"part":3,"pid":29558,"browser_pid":0,"state":"done","timeline":[["query",1796959078.9442585],["link",1796959081.6944938],["done",1796959083.5111914]],"seconds":{"browser":2.660000063769985e-05,"query":2.6552926099939214,"link":1.8165430460003336,"lock":0.024414735987193126},"counts":{"queries":2327,"search_DISCOVERED":2327,"ACCEPTED":2327},"elapsed":4.570168116999412}},"exports":[],"query_states":{"COMPLETED":2327,"DISCOVERED":589,"PENDING":6391,"RUNNING":3},"link_states":{"ACCEPTED":2327,"PENDING":589},"exit_codes":[1,1,1,0]}

@@ -1,0 +1,97 @@
+Snapshot trước bàn giao; .git chỉ ghi nhận ở cấp thư mục.
+./
+.git/
+Backup_Hanoi_Restaurant_Workers/
+  flag_restaurant_worker1.json
+  flag_restaurant_worker2.json
+  links_restaurant_worker1.json
+  links_restaurant_worker2.json
+Danh_sach_Khach_san.xlsx
+Flag_Worker/
+  flag_restaurant_worker1.json
+  flag_restaurant_worker2.json
+  flag_worker2.json
+Folder_ThamKhao/
+  Nhà hàng Hà Nội Tổng 9000+ dữ liệu.xlsx
+Json_for_restaurant/
+  all_categories.json
+  category_analysis.json
+  excluded_categories.json
+  fnb_query_coverage.json
+  fnb_search_queries.json
+MENU_CHAY.bat
+README.md
+__pycache__/
+  build_queries_excluding.cpython-310.pyc
+  build_queries_excluding.cpython-312.pyc
+  clean_bad_cuisines.cpython-314.pyc
+  email_harvester_v3.cpython-314.pyc
+  fetch_bn_decree.cpython-312.pyc
+  location_filter.cpython-310.pyc
+  location_filter.cpython-312.pyc
+  location_filter.cpython-314.pyc
+  login_account.cpython-310.pyc
+  map_scraper_hanoi_spa.cpython-310.pyc
+  map_scraper_hanoi_spa.cpython-312.pyc
+  map_scraper_hanoi_spa.cpython-314.pyc
+  map_scraper_restaurant.cpython-310.pyc
+  map_scraper_restaurant.cpython-312.pyc
+  new_query_def.cpython-312.pyc
+  run.cpython-310.pyc
+  run.cpython-312.pyc
+  run.cpython-314.pyc
+  scratch_check.cpython-312.pyc
+  test_build_queries.cpython-312.pyc
+  test_thanhhoa.cpython-312.pyc
+  web_classify.cpython-310.pyc
+  web_classify.cpython-312.pyc
+  web_classify.cpython-314.pyc
+backfill_cuisine_type.py
+build_fnb_analysis.py
+build_queries_excluding.py
+clean_bad_cuisines.py
+clean_data.py
+crawl_data/
+  data-scraper-restaurant-1.json.merged
+  data-scraper-restaurant-2.json.merged
+crawl_data2.json.merged
+data.json
+data.json.backup
+data.json.bak_before_merge
+data1.json
+data_removed_locations.json
+data_restaurants.json
+email_harvester_v3.py
+export_excel.py
+links_workers/
+  links_restaurant_worker1.json
+  links_restaurant_worker2.json
+location_filter.py
+login_account.py
+map_scraper_hanoi_spa.py
+map_scraper_hanoi_spa.py.hb_vp_pt.bak
+map_scraper_restaurant.py
+map_scraper_restaurant.py.bak
+map_scraper_restaurant.py.before_update_from_downloads.bak
+merge_scraped_into_data.py
+run.py
+run_backfill_cuisine.py
+thong_ke.py
+upgrade_tasks/
+  TASK_01A_DATA_INTEGRITY.md
+  TASK_01B1_BUSINESS_LOGIC.md
+  TASK_01B_DATA_QUALITY.md
+  TASK_01C_VM_ENVIRONMENT.md
+  TASK_01D_GOOGLE_MAPS_VALIDATION.md
+  TASK_01_CODE_UNDERSTANDING.md
+  TASK_02_UPGRADE_ARCHITECTURE.md
+  evidence_01d/
+    Flag_Worker/
+    crawl_data/
+    events.jsonl
+    links_workers/
+      links_restaurant_worker1.json
+    probe.py
+    query.json
+    worker.log
+web_classify.py

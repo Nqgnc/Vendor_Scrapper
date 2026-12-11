@@ -1,0 +1,11 @@
+L healthy {'elapsed': {'n': 5, 'median': 9.8063, 'low': 9.4951, 'high': 10.1065}, 'cpu': {'n': 5, 'median': 14.39, 'low': 14.13, 'high': 15.19}, 'rss': {'n': 5, 'median': 1544.8906, 'low': 1534.4727, 'high': 1565.8828}, 'zombies': {'n': 5, 'median': 8, 'low': 8, 'high': 8}, 'lock_s': {'n': 5, 'median': 0.0685, 'low': 0.0665, 'high': 0.1053}, 'revisits': {'n': 5, 'median': 0, 'low': 0, 'high': 0}}
+M healthy {'elapsed': {'n': 5, 'median': 9.8481, 'low': 9.7809, 'high': 10.0005}, 'cpu': {'n': 5, 'median': 14.42, 'low': 13.87, 'high': 14.83}, 'rss': {'n': 5, 'median': 1564.2539, 'low': 1535.4297, 'high': 1570.9805}, 'zombies': {'n': 5, 'median': 0, 'low': 0, 'high': 0}, 'lock_s': {'n': 5, 'median': 0.1019, 'low': 0.0547, 'high': 0.1333}, 'revisits': {'n': 5, 'median': 0, 'low': 0, 'high': 0}}
+paired percent {'n': 5, 'median': 0.8645, 'low': -3.2216, 'high': 3.7176}
+L after {'elapsed': {'n': 5, 'median': 13.5144, 'low': 13.134, 'high': 13.6696}, 'cpu': {'n': 5, 'median': 15.05, 'low': 14.88, 'high': 15.73}, 'rss': {'n': 5, 'median': 1202.8672, 'low': 1190.9297, 'high': 1213.6445}, 'zombies': {'n': 5, 'median': 11, 'low': 11, 'high': 11}, 'lock_s': {'n': 5, 'median': 0.0397, 'low': 0.0326, 'high': 0.0556}, 'revisits': {'n': 5, 'median': 0, 'low': 0, 'high': 0}}
+phase 1 {'n': 5, 'median': 9.4857, 'low': 9.1792, 'high': 9.6191}
+gap {'n': 5, 'median': 9.165, 'low': 8.9192, 'high': 9.4121}
+M after {'elapsed': {'n': 5, 'median': 9.7401, 'low': 9.4459, 'high': 10.1005}, 'cpu': {'n': 5, 'median': 15.15, 'low': 14.34, 'high': 15.6}, 'rss': {'n': 5, 'median': 1545.4688, 'low': 1531.9922, 'high': 1577.4805}, 'zombies': {'n': 5, 'median': 0, 'low': 0, 'high': 0}, 'lock_s': {'n': 5, 'median': 0.086, 'low': 0.0823, 'high': 0.1179}, 'revisits': {'n': 5, 'median': 0, 'low': 0, 'high': 0}}
+phase 1 {'n': 5, 'median': 9.7401, 'low': 9.4459, 'high': 10.1005}
+gap {'n': 5, 'median': 1.1297, 'low': 1.0631, 'high': 1.2873}
+detect+cleanup {'n': 5, 'median': 0.0972, 'low': 0.0954, 'high': 0.1289}
+paired percent {'n': 5, 'median': -27.928, 'low': -30.899, 'high': -24.825}

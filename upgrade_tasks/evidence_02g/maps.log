@@ -1,0 +1,38 @@
+test_G01_G02_G08 (__main__.SearchTests.test_G01_G02_G08) ... list DISCOVERED feed-end samples 5 urls 4
+ok
+test_G01_mismatch (__main__.SearchTests.test_G01_mismatch) ... mismatch INCOMPLETE query mismatch samples 1 urls 0
+ok
+test_G03 (__main__.SearchTests.test_G03) ... single DISCOVERED single-place samples 5 urls 1
+ok
+test_G04_empty (__main__.SearchTests.test_G04_empty) ... empty DISCOVERED explicit-empty samples 12 urls 0
+ok
+test_G04_loading (__main__.SearchTests.test_G04_loading) ... loading INCOMPLETE technical limit samples 17 urls 0
+ok
+test_G05_G06_G07 (__main__.SearchTests.test_G05_G06_G07) ... late DISCOVERED feed-end samples 16 urls 4
+ok
+test_G09 (__main__.SearchTests.test_G09) ... vanish INCOMPLETE feed disappeared samples 7 urls 4
+ok
+test_G10_429 (__main__.SearchTests.test_G10_429) ... 429 RESTRICTED HTTP 429 www.google.com/maps/fixture-rpc samples 2 urls 4
+ok
+test_G10_captcha (__main__.SearchTests.test_G10_captcha) ... captcha RESTRICTED Verify you are human samples 1 urls 4
+ok
+test_G10_limited (__main__.SearchTests.test_G10_limited) ... limited RESTRICTED limited view of Google Maps samples 1 urls 23
+ok
+test_G10_other_active_worker (__main__.SearchTests.test_G10_other_active_worker) ... ok
+test_G11_browser_failure (__main__.SearchTests.test_G11_browser_failure) ... ok
+test_G11_max (__main__.SearchTests.test_G11_max) ... noend INCOMPLETE technical limit samples 1 urls 4
+ok
+test_G11_network (__main__.SearchTests.test_G11_network) ... network INCOMPLETE net::ERR_FAILED samples 2 urls 4
+ok
+test_G12 (__main__.SearchTests.test_G12) ... ok
+test_G12_write_failure (__main__.SearchTests.test_G12_write_failure) ... ok
+test_G13 (__main__.SearchTests.test_G13) ... ok
+test_G14 (__main__.SearchTests.test_G14) ... workers 1 query-link pairs 1
+workers 2 query-link pairs 2
+ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 8.006s
+
+OK
+workers 4 query-link pairs 4

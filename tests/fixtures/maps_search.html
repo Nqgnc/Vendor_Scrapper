@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><input id="searchboxinput"><main></main>
+<style>[role=feed]{height:120px;overflow:auto}a{display:block}</style>
+<script>
+const config = FIXTURE_CONFIG;
+const main = document.querySelector('main');
+const query = new URL(location.href).searchParams.get('query');
+document.querySelector('input').value = config.mode === 'mismatch' ? query+' X' : query;
+const add = (parent, tag, text, props={}) => {
+  const n = Object.assign(document.createElement(tag),props);
+  n.textContent=text; parent.appendChild(n); return n;
+};
+const feed=() => add(main,'div','',{role:'feed'});
+const links=(f,urls) => urls.forEach(url=>add(f,'a','Card',{href:url}));
+const end=f=>add(f,'p',"You've reached the end of the list");
+const urls=config.urls;
+if (config.mode==='single') {
+  history.replaceState(null,'',urls[0]); add(main,'h1','Fixture'); add(main,'button','Address').dataset.itemId='address';
+} else if (config.mode==='empty') {
+  const busy=add(main,'div','Loading',{role:'progressbar'});
+  setTimeout(()=>{busy.remove();add(main,'div','No results found',{role:'status'})},280);
+} else if (config.mode==='loading') {
+  add(main,'div','Loading',{role:'progressbar'});
+} else {
+  const f=feed();
+  if (config.mode==='late') {
+    links(f,[urls[0]]);
+    const pad=add(f,'div','Scroll to load'); pad.style.height='250px';
+    f.addEventListener('scroll',()=>setTimeout(()=>{
+      f.replaceChildren();links(f,[urls[1]]);
+      const a=add(f,'a','Virtual',{href:urls[2]}); a.href=urls[3]; a.remove();
+      end(f);
+    },420),{once:true});
+  } else {
+    links(f,urls);
+    if (config.mode==='vanish') setTimeout(()=>f.remove(),220);
+    if (config.mode==='429') fetch('/maps/fixture-rpc');
+    if (!['noend','vanish','crash','network'].includes(config.mode)) end(f);
+    if (config.mode==='network') fetch('/maps/fixture-rpc').catch(()=>{});
+    if (config.mode==='limited') add(main,'div',"You're seeing a limited view of Google Maps");
+    if (config.mode==='captcha') add(main,'div','Verify you are human');
+  }
+}
+</script>

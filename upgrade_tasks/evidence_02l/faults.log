@@ -1,0 +1,11 @@
+search DONE new searches 2 previous resolved URLs 0
+boundary DONE new searches 0 previous resolved URLs 0
+detail DONE new searches 0 previous resolved URLs 1
+retry DONE new searches 1 previous resolved URLs 0
+unpublished DONE new searches 0 previous resolved URLs 6
+blocked INCOMPLETE [0, 0]
+detail-timeout INCOMPLETE [0, 0]
+restricted RESTRICTED [0, 0]
+publisher EXPORT_ERROR [1, 0]
+shared DONE [0, 0]
+kill PROCESS_ERROR [-9, 0]

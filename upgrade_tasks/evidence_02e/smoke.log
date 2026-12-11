@@ -1,0 +1,70 @@
+CMD ('run.py', '--hotel') EXIT 2
+CMD ('run.py', '--type=hotel', '--restaurant') EXIT 2
+CMD ('run.py', '--type', 'hotel', '--type', 'restaurant') EXIT 2
+CMD ('run.py', '--harvest', '--restaurant') EXIT 2
+CMD ('export_excel.py', 'hotel') EXIT 1
+CMD ('map_scraper_hanoi_spa.py',) EXIT 1
+CMD ('email_harvester_v3.py',) EXIT 1
+CMD ('run.py', '--scrape') EXIT 2
+CMD ('run.py', '--restaurant', '--no-auth') EXIT 1
+CMD ('run.py', '--restaurant', '--no-auth') EXIT 1
+CMD ('run.py', '--help') EXIT 0
+CMD ('-c', 'import run, restaurant.maps_scraper, map_scraper_restaurant, tools.thong_ke, tools.export_excel, tools.login_account') EXIT 0
+CMD ('run.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth', '--max-results', '1') EXIT 0
+[*] Đã nạp 9310 query từ '/tmp/tmp_00di0gu/project/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/tmp_00di0gu/project/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 9310
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/9310] Đang quét: nhà hàng Khánh Hòa
+  Số liên kết mới: 1/1
+  [Lưu] Đã lưu toàn bộ 1 links vào '/tmp/tmp_00di0gu/project/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (1 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 1 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/1] Đang crawl: https://www.google.com/maps/place/Test/?query_place_id=TEST01...
+  [1/1] #1: Nhà hàng Test [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 1 địa điểm
+  Tổng trong '/tmp/tmp_00di0gu/project/runtime/crawl_data/data-scraper-restaurant-1.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/tmp_00di0gu/project/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/tmp_00di0gu/project/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/tmp_00di0gu/project/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/tmp_00di0gu/project/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 9310
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/tmp_00di0gu/project/runtime/map_queries_restaurant_1.json -> /tmp/tmp_00di0gu/project/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[04:38:34] Worker 1: Đang chạy
+[04:38:49] Worker 1: Xong (Exit:0)
+Đã đối soát 1 bản ghi NHÀ HÀNG: /tmp/tmp_00di0gu/project/data/data_restaurants.json
+
+CMD ('run.py', '--type', 'restaurant', '--workers', '1', '--no-auth', '--max-results', '1') EXIT 0
+CMD ('export_excel.py', 'restaurant') EXIT 0
+CMD ('thong_ke.py',) EXIT 0
+CMD ('-m', 'tools.thong_ke') EXIT 0
+CMD ('-m', 'tools.export_excel', 'restaurant') EXIT 0
+CMD ('-c', 'from config import paths; import run, thong_ke, export_excel, login_account; assert paths.output_path("data_restaurants.json")==str(paths.MASTER); assert paths.output_path("crawl_data/w1.json")==str(paths.WORKERS/"w1.json"); assert callable(run.merge_scraper_results) and callable(export_excel.export_json_to_excel)') EXIT 0
+PASS: CLI retirement, imports, real subprocess + offline Chromium, two routed documents, 12 fields, merge/resume, Excel and statistics.

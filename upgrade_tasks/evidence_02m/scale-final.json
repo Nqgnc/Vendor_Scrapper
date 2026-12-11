@@ -1,0 +1,279 @@
+{
+  "partitions": [
+    2328,
+    2328,
+    2327,
+    2327
+  ],
+  "queries": 9310,
+  "places": 4655,
+  "status": {
+    "state": "DONE",
+    "output": "/tmp/tmp61odiyz8/out.json",
+    "workers": {
+      "0": {
+        "part": 0,
+        "pid": 115285,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796961486.7553272
+          ],
+          [
+            "link",
+            1796961496.3640647
+          ],
+          [
+            "done",
+            1796961504.58222
+          ]
+        ],
+        "last_search_at": 1796961496.3638904,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 2.3085000066203065e-05,
+          "query": 9.415152092004064,
+          "link": 8.218001065999488,
+          "lock": 11.30144579213993
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "ACCEPTED": 2326,
+          "DUPLICATE_VERIFIED": 2
+        },
+        "elapsed": 17.8287020810003
+      },
+      "1": {
+        "part": 1,
+        "pid": 115287,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796961486.9901109
+          ],
+          [
+            "link",
+            1796961496.6230276
+          ],
+          [
+            "done",
+            1796961504.8311157
+          ]
+        ],
+        "last_search_at": 1796961496.6228957,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 3.678600114653818e-05,
+          "query": 9.435060757035899,
+          "link": 8.207960706999074,
+          "lock": 11.08620983396031
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "DUPLICATE_VERIFIED": 1502,
+          "ACCEPTED": 826
+        },
+        "elapsed": 17.897578741998586
+      },
+      "2": {
+        "part": 2,
+        "pid": 115291,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796961487.49029
+          ],
+          [
+            "link",
+            1796961498.1901035
+          ],
+          [
+            "done",
+            1796961504.9699585
+          ]
+        ],
+        "last_search_at": 1796961498.1899505,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 3.4332000723225065e-05,
+          "query": 10.514128776931102,
+          "link": 6.779712437999478,
+          "lock": 10.83375449299092
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "DUPLICATE_VERIFIED": 1487,
+          "ACCEPTED": 840
+        },
+        "elapsed": 17.536642212000515
+      },
+      "3": {
+        "part": 3,
+        "pid": 115293,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796961487.6532528
+          ],
+          [
+            "link",
+            1796961498.5489712
+          ],
+          [
+            "done",
+            1796961504.9909327
+          ]
+        ],
+        "last_search_at": 1796961498.5488267,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 3.191799987689592e-05,
+          "query": 10.703584591998151,
+          "link": 6.441828077999162,
+          "lock": 10.856085597009951
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "DUPLICATE_VERIFIED": 1664,
+          "ACCEPTED": 663
+        },
+        "elapsed": 17.359537116000865
+      }
+    },
+    "exports": [
+      {
+        "kind": "FINAL",
+        "rows": 4655,
+        "sha256": "dcd354d7df17fa579d707a6d4a78845bf9b868388f6d631fe412cc01960f22da",
+        "seconds": 0.09219451399985701
+      }
+    ],
+    "recovery": [
+      {
+        "part": 0,
+        "event": "launch",
+        "at": 1796961486.747265,
+        "pid": 115285,
+        "generation": "db1e3858a643400fb1abbe83bbe33859"
+      },
+      {
+        "part": 1,
+        "event": "launch",
+        "at": 1796961486.9260526,
+        "pid": 115287,
+        "generation": "85c6bb9ced5247d0939d29d55ef5b5b9"
+      },
+      {
+        "part": 2,
+        "event": "launch",
+        "at": 1796961487.4264057,
+        "pid": 115291,
+        "generation": "a44b25d5b073469985d9f9d866ec1680"
+      },
+      {
+        "part": 3,
+        "event": "launch",
+        "at": 1796961487.623323,
+        "pid": 115293,
+        "generation": "864385b33be14693b87804af63ed1772"
+      },
+      {
+        "part": 0,
+        "event": "retired",
+        "at": 1796961504.6698277,
+        "reason": "exit",
+        "detected": 1796961504.5828128,
+        "activity": {
+          "stage": "closing",
+          "at": 9673.513860782,
+          "deadline": 9688.513860782,
+          "task": null,
+          "token": null,
+          "browser": 0
+        },
+        "heartbeat": 9673.191880672,
+        "delay": null,
+        "code": 0
+      },
+      {
+        "part": 1,
+        "event": "retired",
+        "at": 1796961504.968478,
+        "reason": "exit",
+        "detected": 1796961504.8316958,
+        "activity": {
+          "stage": "closing",
+          "at": 9673.762757085,
+          "deadline": 9688.762757085,
+          "task": null,
+          "token": null,
+          "browser": 0
+        },
+        "heartbeat": 9673.371850874,
+        "delay": null,
+        "code": 0
+      },
+      {
+        "part": 2,
+        "event": "retired",
+        "at": 1796961505.0377162,
+        "reason": "exit",
+        "detected": 1796961504.970546,
+        "activity": {
+          "stage": "closing",
+          "at": 9673.901600484,
+          "deadline": 9688.901600484,
+          "task": null,
+          "token": null,
+          "browser": 0
+        },
+        "heartbeat": 9673.871832203,
+        "delay": null,
+        "code": 0
+      },
+      {
+        "part": 3,
+        "event": "retired",
+        "at": 1796961505.0604565,
+        "reason": "exit",
+        "detected": 1796961505.0378392,
+        "activity": {
+          "stage": "closing",
+          "at": 9673.922574911,
+          "deadline": 9688.922574911,
+          "task": null,
+          "token": null,
+          "browser": 0
+        },
+        "heartbeat": 9673.567513169,
+        "delay": null,
+        "code": 0
+      }
+    ],
+    "query_states": {
+      "COMPLETED": 9310
+    },
+    "link_states": {
+      "ACCEPTED": 4655,
+      "DUPLICATE_VERIFIED": 4655
+    },
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

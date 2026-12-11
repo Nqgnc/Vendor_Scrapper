@@ -1,0 +1,7 @@
+
+--- FIXTURE (/tmp/tmpyq34nqyp/mock.json) ---
+  * Tong so dia diem: 1
+  * Co so dien thoai: 0 (0.0%)
+  * Co Website:       0 (0.0%)
+[OK] Da xuat thanh cong 1 ban ghi sang: /tmp/tmpyq34nqyp/mock.xlsx
+PASS 5/5, retained module objects and original sys.path

@@ -1,0 +1,168 @@
+{
+  "state": "DONE",
+  "output": "/tmp/tmpzg48r9sr/out.json",
+  "workers": {
+    "1": {
+      "part": 1,
+      "pid": 38243,
+      "browser_pid": 38282,
+      "state": "done",
+      "timeline": [
+        [
+          "query",
+          1796959320.9355128
+        ],
+        [
+          "link",
+          1796959322.4157894
+        ],
+        [
+          "done",
+          1796959322.8313193
+        ]
+      ],
+      "last_search_at": 1796959322.4155643,
+      "first_detail_at": 1796959322.476753,
+      "seconds": {
+        "browser": 0.5296417579993431,
+        "query": 0.9497825699991154,
+        "link": 0.41543072599961306,
+        "lock": 0.0008995959960884647
+      },
+      "counts": {
+        "navigation": 10,
+        "queries": 4,
+        "search_DISCOVERED": 4,
+        "ACCEPTED": 6,
+        "DUPLICATE_VERIFIED": 1
+      },
+      "elapsed": 1.9479700930005492
+    },
+    "2": {
+      "part": 2,
+      "pid": 38244,
+      "browser_pid": 38287,
+      "state": "done",
+      "timeline": [
+        [
+          "query",
+          1796959320.9391618
+        ],
+        [
+          "link",
+          1796959322.5138876
+        ],
+        [
+          "done",
+          1796959322.8442895
+        ]
+      ],
+      "last_search_at": 1796959322.5136483,
+      "first_detail_at": 1796959322.5948997,
+      "seconds": {
+        "browser": 0.5939237960001265,
+        "query": 0.9801930069997979,
+        "link": 0.33030463000068266,
+        "lock": 0.0007331619990509353
+      },
+      "counts": {
+        "navigation": 8,
+        "queries": 4,
+        "search_DISCOVERED": 4,
+        "ACCEPTED": 4
+      },
+      "elapsed": 1.9496134909995817
+    },
+    "0": {
+      "part": 0,
+      "pid": 38242,
+      "browser_pid": 38338,
+      "state": "done",
+      "timeline": [
+        [
+          "query",
+          1796959320.935982
+        ],
+        [
+          "link",
+          1796959322.5668213
+        ],
+        [
+          "done",
+          1796959322.8880067
+        ]
+      ],
+      "last_search_at": 1796959322.566557,
+      "first_detail_at": 1796959322.6421115,
+      "seconds": {
+        "browser": 0.6333095139998477,
+        "query": 0.9969750580003165,
+        "link": 0.32109127400053694,
+        "lock": 0.005497102999470371
+      },
+      "counts": {
+        "navigation": 8,
+        "queries": 4,
+        "search_DISCOVERED": 4,
+        "ACCEPTED": 4
+      },
+      "elapsed": 1.989903778999178
+    },
+    "3": {
+      "part": 3,
+      "pid": 38245,
+      "browser_pid": 38315,
+      "state": "done",
+      "timeline": [
+        [
+          "query",
+          1796959320.9653804
+        ],
+        [
+          "link",
+          1796959323.5751295
+        ],
+        [
+          "done",
+          1796959323.8179255
+        ]
+      ],
+      "last_search_at": 1796959323.5749598,
+      "first_detail_at": 1796959323.6130376,
+      "seconds": {
+        "browser": 0.5869569510005022,
+        "query": 2.0223441460002505,
+        "link": 0.24270369199984998,
+        "lock": 0.0032927019992712303
+      },
+      "counts": {
+        "navigation": 8,
+        "queries": 4,
+        "search_DISCOVERED": 4,
+        "ACCEPTED": 4
+      },
+      "elapsed": 2.894784537000305
+    }
+  },
+  "exports": [
+    {
+      "kind": "FINAL",
+      "rows": 18,
+      "sha256": "6d595defc83494cf0bc2d745ab0a1ad4086e37e35f57fa59f05119cc00510408",
+      "seconds": 0.0036861549997411203
+    }
+  ],
+  "query_states": {
+    "COMPLETED": 16
+  },
+  "link_states": {
+    "ACCEPTED": 18,
+    "DUPLICATE_VERIFIED": 1
+  },
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ]
+}

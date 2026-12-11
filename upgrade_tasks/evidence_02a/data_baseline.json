@@ -1,0 +1,430 @@
+{
+  "method": "SHA-256 raw bytes; distinct nonempty map_scraper_restaurant.extract_unique_key(url); null = không áp dụng/chưa đo. So sánh payload bỏ riêng stt.",
+  "files": [
+    {
+      "path": "Backup_Hanoi_Restaurant_Workers/flag_restaurant_worker1.json",
+      "bytes": 492,
+      "sha256": "688e9d0095457bc8bd8170b95bfda9a4a8e6548b7da23acdfce2229907e2be3c",
+      "json_valid": true,
+      "records": 1,
+      "distinct_place_keys": 0,
+      "kind": "checkpoint",
+      "processed_count": 0,
+      "state": "step_1_collect_links",
+      "step_1": {
+        "last_query_index": 596,
+        "total_queries": 5120,
+        "total_links_collected": 6389,
+        "completed": false
+      },
+      "step_2": {
+        "last_link_index": -1,
+        "total_links": 0,
+        "total_saved_records": 0,
+        "completed": false
+      }
+    },
+    {
+      "path": "Backup_Hanoi_Restaurant_Workers/flag_restaurant_worker2.json",
+      "bytes": 488,
+      "sha256": "4d43d6d9348fd08bc040f17bbf096656cc6ad8096c6325ad732b77aba90c3e57",
+      "json_valid": true,
+      "records": 1,
+      "distinct_place_keys": 0,
+      "kind": "checkpoint",
+      "processed_count": 0,
+      "state": "step_1_collect_links",
+      "step_1": {
+        "last_query_index": 926,
+        "total_queries": 5120,
+        "total_links_collected": 4045,
+        "completed": false
+      },
+      "step_2": {
+        "last_link_index": -1,
+        "total_links": 0,
+        "total_saved_records": 0,
+        "completed": false
+      }
+    },
+    {
+      "path": "Backup_Hanoi_Restaurant_Workers/links_restaurant_worker1.json",
+      "bytes": 1760664,
+      "sha256": "79a8b6033a57e9a05bcf99f7a2558b222bd3170fdb83810cd8f4d9396ef4326a",
+      "json_valid": true,
+      "records": 6380,
+      "distinct_place_keys": 6380,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "Backup_Hanoi_Restaurant_Workers/links_restaurant_worker2.json",
+      "bytes": 1114166,
+      "sha256": "cf6cadd122e0591a93acfcc4006a140a3e842b6c33f5da90b5dda4dfa5a21db7",
+      "json_valid": true,
+      "records": 4038,
+      "distinct_place_keys": 4038,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "Danh_sach_Khach_san.xlsx",
+      "bytes": 704419,
+      "sha256": "ea8a10a06c37ddc05d8d9a8e225c1ddc4ff1b55e6b100dfec0934dac516bebfb",
+      "json_valid": null,
+      "records": null,
+      "distinct_place_keys": null
+    },
+    {
+      "path": "Flag_Worker/flag_restaurant_worker1.json",
+      "bytes": 421003,
+      "sha256": "9bade136f712e02588f3f1079f87a0c34868ca7d0376ebcf8b39d02096a7f798",
+      "json_valid": true,
+      "records": 1,
+      "distinct_place_keys": 9354,
+      "kind": "checkpoint",
+      "processed_count": 9354,
+      "state": "completed",
+      "step_1": {
+        "last_query_index": 4654,
+        "total_queries": 4655,
+        "total_links_collected": 9997,
+        "completed": true
+      },
+      "step_2": {
+        "last_link_index": 9996,
+        "total_links": 9997,
+        "total_saved_records": 324,
+        "completed": true
+      }
+    },
+    {
+      "path": "Flag_Worker/flag_restaurant_worker2.json",
+      "bytes": 359129,
+      "sha256": "e458b461456f3be592c7b933309d646e1052b68e15626213d6a0b5df4363e223",
+      "json_valid": true,
+      "records": 1,
+      "distinct_place_keys": 7976,
+      "kind": "checkpoint",
+      "processed_count": 7976,
+      "state": "completed",
+      "step_1": {
+        "last_query_index": 4654,
+        "total_queries": 4655,
+        "total_links_collected": 10075,
+        "completed": true
+      },
+      "step_2": {
+        "last_link_index": 10074,
+        "total_links": 10075,
+        "total_saved_records": 0,
+        "completed": true
+      }
+    },
+    {
+      "path": "Flag_Worker/flag_worker2.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "json_valid": false,
+      "records": null,
+      "distinct_place_keys": null,
+      "error": "empty"
+    },
+    {
+      "path": "Folder_ThamKhao/Nhà hàng Hà Nội Tổng 9000+ dữ liệu.xlsx",
+      "bytes": 12464332,
+      "sha256": "34f0440e9bc8d8a6e17ce302a06d13952b0ca9ccffb5120829a43a4deb6bffe2",
+      "json_valid": null,
+      "records": null,
+      "distinct_place_keys": null
+    },
+    {
+      "path": "Json_for_restaurant/all_categories.json",
+      "bytes": 5683,
+      "sha256": "9b849611f69dbd8de5229c96c78ef92c07ce1168b6321c393951ea058d435abc",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 214
+    },
+    {
+      "path": "Json_for_restaurant/category_analysis.json",
+      "bytes": 107158,
+      "sha256": "ec8437cc4b6d9ce42f068dc089f9eb2a1f2bdc6982ec773c968913bfd81de285",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 2
+    },
+    {
+      "path": "Json_for_restaurant/excluded_categories.json",
+      "bytes": 30353,
+      "sha256": "e83b969448d996aec995f481cfee49d4f74acf8a9bfdda0ab2b0ff8167b1c586",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 2
+    },
+    {
+      "path": "Json_for_restaurant/fnb_query_coverage.json",
+      "bytes": 4339,
+      "sha256": "13eb0082d64263c5aa004c1b4c8c9d253011892654bd6365ebd467e48970dccc",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 4
+    },
+    {
+      "path": "Json_for_restaurant/fnb_search_queries.json",
+      "bytes": 19966,
+      "sha256": "1acd65e79de01bfe5b733c96d1066be61cd2248c54fada7d443c6260e94912c4",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 2
+    },
+    {
+      "path": "crawl_data/data-scraper-restaurant-1.json.merged",
+      "bytes": 191245,
+      "sha256": "c0bcf0f909b8e43910171978ed9b85f975ada5762df346e41a86c54b09592b7f",
+      "json_valid": true,
+      "records": 324,
+      "distinct_place_keys": 324,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "crawl_data/data-scraper-restaurant-2.json.merged",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "json_valid": true,
+      "records": 0,
+      "distinct_place_keys": 0,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "crawl_data2.json.merged",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "json_valid": true,
+      "records": 0,
+      "distinct_place_keys": 0,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data.json",
+      "bytes": 2438136,
+      "sha256": "c68d15f7e45aab4be9a128d1989672b0a4dae7db3c312374bb63a7df3d7781cf",
+      "json_valid": true,
+      "records": 3921,
+      "distinct_place_keys": 3921,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data.json.backup",
+      "bytes": 1517679,
+      "sha256": "d746401b9fd76f3f6c46e2623bcb8b35e70a55399a764ffab9d70c3db7e5d741",
+      "json_valid": true,
+      "records": 2354,
+      "distinct_place_keys": 2354,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data.json.bak_before_merge",
+      "bytes": 2140830,
+      "sha256": "2217e77ab48416d32ea132bc7268afdd0fd6d0bdd0dd7f5c89c11bccfd5a1908",
+      "json_valid": true,
+      "records": 3331,
+      "distinct_place_keys": 3331,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data1.json",
+      "bytes": 4396063,
+      "sha256": "64c04154cf4e7969d1236fcc80691d1d7e15a3e6d51d7cf77232af5f515a468a",
+      "json_valid": true,
+      "records": 6945,
+      "distinct_place_keys": 6945,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data_removed_locations.json",
+      "bytes": 1698121,
+      "sha256": "b2ec04c4dab9d72ef4cf07ea77084f139b0db4440013b2f947da9d76022d7bf4",
+      "json_valid": true,
+      "records": 2442,
+      "distinct_place_keys": 2442,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "data_restaurants.json",
+      "bytes": 9144027,
+      "sha256": "3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a",
+      "json_valid": true,
+      "records": 14711,
+      "distinct_place_keys": 14711,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "links_workers/links_restaurant_worker1.json",
+      "bytes": 2763591,
+      "sha256": "9fe04f8108a3d7e64c463c4cb20b3093cbd0e042cec4a319c86c8b2e8dffe992",
+      "json_valid": true,
+      "records": 9997,
+      "distinct_place_keys": 9997,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "links_workers/links_restaurant_worker2.json",
+      "bytes": 2782326,
+      "sha256": "2e7a7f2771add407baecdd28b438933cc50a16994ce1a0000cf12547c4763380",
+      "json_valid": true,
+      "records": 10075,
+      "distinct_place_keys": 10075,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "upgrade_tasks/evidence_01d/events.jsonl",
+      "bytes": 131153,
+      "sha256": "8bd6ca0ecfba92d88b9c350d4150fd426b97dbade5a38b745649aa8092ccdcd6",
+      "json_valid": false,
+      "records": null,
+      "distinct_place_keys": null,
+      "error": "invalid JSON"
+    },
+    {
+      "path": "upgrade_tasks/evidence_01d/links_workers/links_restaurant_worker1.json",
+      "bytes": 5858,
+      "sha256": "c5c4d8bd29ecb127296a3d98b8b3a8181c2ffe730191b328b99cbabb19021949",
+      "json_valid": true,
+      "records": 22,
+      "distinct_place_keys": 22,
+      "missing_keys": 0,
+      "repeat_keys_extra": 0,
+      "keys_with_variant_payload": 0
+    },
+    {
+      "path": "upgrade_tasks/evidence_01d/query.json",
+      "bytes": 51,
+      "sha256": "0c8fca70faa7aae55709d983ba9c36465b52fc3ef9d436f2244d9503d583e939",
+      "json_valid": true,
+      "records": null,
+      "distinct_place_keys": null,
+      "kind": "reference/query",
+      "entries": 1
+    }
+  ],
+  "comparisons": {
+    "Backup_Hanoi_Restaurant_Workers/flag_restaurant_worker1.json": {
+      "keys_in_restaurant_master": 0,
+      "keys_outside_restaurant_master": 0
+    },
+    "Backup_Hanoi_Restaurant_Workers/flag_restaurant_worker2.json": {
+      "keys_in_restaurant_master": 0,
+      "keys_outside_restaurant_master": 0
+    },
+    "Backup_Hanoi_Restaurant_Workers/links_restaurant_worker1.json": {
+      "keys_in_restaurant_master": 355,
+      "keys_outside_restaurant_master": 6025
+    },
+    "Backup_Hanoi_Restaurant_Workers/links_restaurant_worker2.json": {
+      "keys_in_restaurant_master": 465,
+      "keys_outside_restaurant_master": 3573
+    },
+    "Flag_Worker/flag_restaurant_worker1.json": {
+      "keys_in_restaurant_master": 8274,
+      "keys_outside_restaurant_master": 1080
+    },
+    "Flag_Worker/flag_restaurant_worker2.json": {
+      "keys_in_restaurant_master": 6658,
+      "keys_outside_restaurant_master": 1318
+    },
+    "crawl_data/data-scraper-restaurant-1.json.merged": {
+      "keys_in_restaurant_master": 324,
+      "keys_outside_restaurant_master": 0,
+      "common_keys_with_different_payload_excluding_stt": 0
+    },
+    "crawl_data/data-scraper-restaurant-2.json.merged": {
+      "keys_in_restaurant_master": 0,
+      "keys_outside_restaurant_master": 0,
+      "common_keys_with_different_payload_excluding_stt": 0
+    },
+    "crawl_data2.json.merged": {
+      "keys_in_restaurant_master": 0,
+      "keys_outside_restaurant_master": 0
+    },
+    "data.json": {
+      "keys_in_restaurant_master": 1,
+      "keys_outside_restaurant_master": 3920
+    },
+    "data.json.backup": {
+      "keys_in_restaurant_master": 0,
+      "keys_outside_restaurant_master": 2354
+    },
+    "data.json.bak_before_merge": {
+      "keys_in_restaurant_master": 2,
+      "keys_outside_restaurant_master": 3329
+    },
+    "data1.json": {
+      "keys_in_restaurant_master": 1,
+      "keys_outside_restaurant_master": 6944
+    },
+    "data_removed_locations.json": {
+      "keys_in_restaurant_master": 2,
+      "keys_outside_restaurant_master": 2440
+    },
+    "data_restaurants.json": {
+      "keys_in_restaurant_master": 14711,
+      "keys_outside_restaurant_master": 0
+    },
+    "links_workers/links_restaurant_worker1.json": {
+      "keys_in_restaurant_master": 8917,
+      "keys_outside_restaurant_master": 1080
+    },
+    "links_workers/links_restaurant_worker2.json": {
+      "keys_in_restaurant_master": 8757,
+      "keys_outside_restaurant_master": 1318
+    },
+    "upgrade_tasks/evidence_01d/links_workers/links_restaurant_worker1.json": {
+      "keys_in_restaurant_master": 22,
+      "keys_outside_restaurant_master": 0
+    },
+    "worker_1": {
+      "flag_only": 0,
+      "links_only": 643
+    },
+    "worker_2": {
+      "flag_only": 0,
+      "links_only": 2099
+    },
+    "shared_keys_between_worker_link_files": 3194
+  }
+}

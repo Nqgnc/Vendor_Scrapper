@@ -1,0 +1,106 @@
+test_K01_to_K10 (test_detail.Details.test_K01_to_K10) ... ok
+test_K11_K12_K13 (test_detail.Details.test_K11_K12_K13) ... ok
+test_K14 (test_detail.Details.test_K14) ... ok
+test_publisher_snapshot_and_binding (test_detail.Details.test_publisher_snapshot_and_binding) ... ok
+test_restriction_and_required_field_retry (test_detail.Details.test_restriction_and_required_field_retry) ... ok
+test_H01_H13_migrate_real_search (test_link_store.Relationships.test_H01_H13_migrate_real_search) ... ok
+test_H01_migration_rollback (test_link_store.Relationships.test_H01_migration_rollback) ... ok
+test_H02_to_H11 (test_link_store.Relationships.test_H02_to_H11) ... ok
+test_H06_two_places_and_restore (test_link_store.Relationships.test_H06_two_places_and_restore) ... ok
+test_H08_H10_H12 (test_link_store.Relationships.test_H08_H10_H12) ... ok
+test_H08_four_processes_one_url (test_link_store.Relationships.test_H08_four_processes_one_url) ... ok
+test_H09_H10_chained_commit (test_link_store.Relationships.test_H09_H10_chained_commit) ... ok
+test_H11_incomplete_search_and_rollback (test_link_store.Relationships.test_H11_incomplete_search_and_rollback) ... ok
+test_H14 (test_link_store.Relationships.test_H14) ... ok
+test_G01_G02_G08 (test_maps_access.SearchTests.test_G01_G02_G08) ... list DISCOVERED feed-end samples 5 urls 4
+ok
+test_G01_mismatch (test_maps_access.SearchTests.test_G01_mismatch) ... mismatch INCOMPLETE query mismatch samples 1 urls 0
+ok
+test_G03 (test_maps_access.SearchTests.test_G03) ... single DISCOVERED single-place samples 5 urls 1
+ok
+test_G04_empty (test_maps_access.SearchTests.test_G04_empty) ... empty DISCOVERED explicit-empty samples 13 urls 0
+ok
+test_G04_loading (test_maps_access.SearchTests.test_G04_loading) ... loading INCOMPLETE technical limit samples 17 urls 0
+ok
+test_G05_G06_G07 (test_maps_access.SearchTests.test_G05_G06_G07) ... late DISCOVERED feed-end samples 15 urls 4
+ok
+test_G09 (test_maps_access.SearchTests.test_G09) ... vanish INCOMPLETE feed disappeared samples 7 urls 4
+ok
+test_G10_429 (test_maps_access.SearchTests.test_G10_429) ... 429 RESTRICTED HTTP 429 www.google.com/maps/fixture-rpc samples 1 urls 4
+ok
+test_G10_captcha (test_maps_access.SearchTests.test_G10_captcha) ... captcha RESTRICTED Verify you are human samples 1 urls 4
+ok
+test_G10_limited (test_maps_access.SearchTests.test_G10_limited) ... limited RESTRICTED limited view of Google Maps samples 1 urls 23
+ok
+test_G10_other_active_worker (test_maps_access.SearchTests.test_G10_other_active_worker) ... ok
+test_G11_browser_failure (test_maps_access.SearchTests.test_G11_browser_failure) ... ok
+test_G11_max (test_maps_access.SearchTests.test_G11_max) ... noend INCOMPLETE technical limit samples 1 urls 4
+ok
+test_G11_navigation_timeout (test_maps_access.SearchTests.test_G11_navigation_timeout) ... ok
+test_G11_network (test_maps_access.SearchTests.test_G11_network) ... network INCOMPLETE net::ERR_FAILED samples 2 urls 4
+ok
+test_G12 (test_maps_access.SearchTests.test_G12) ... ok
+test_G12_renewal (test_maps_access.SearchTests.test_G12_renewal) ... ok
+test_G12_write_failure (test_maps_access.SearchTests.test_G12_write_failure) ... ok
+test_G13 (test_maps_access.SearchTests.test_G13) ... ok
+test_G14 (test_maps_access.SearchTests.test_G14) ... workers 1 query-link pairs 1
+workers 2 query-link pairs 2
+ok
+test_J01_to_J07_gold (test_quality.Quality.test_J01_to_J07_gold) ... ok
+test_J08_J09_identifiers (test_quality.Quality.test_J08_J09_identifiers) ... ok
+test_J10_J11_J12_J14_relations (test_quality.Quality.test_J10_J11_J12_J14_relations) ... ok
+test_J10_unproven_and_technical (test_quality.Quality.test_J10_unproven_and_technical) ... ok
+test_J13_race (test_quality.Quality.test_J13_race) ... workers 4 query-link pairs 4
+ok
+test_copy_migration (test_quality.Quality.test_copy_migration) ... ok
+test_F05_F06_F08 (test_query_queue.QueueTests.test_F05_F06_F08) ... ok
+test_F10_F11 (test_query_queue.QueueTests.test_F10_F11) ... ok
+test_F13_historical_copy (test_query_queue.QueueTests.test_F13_historical_copy) ... ok
+test_full_manifest_F01_F02_F03_F04_F07_F09_F12 (test_query_queue.QueueTests.test_full_manifest_F01_F02_F03_F04_F07_F09_F12) ... v1/v2/restore history digest 48c6a95538fc6e2e70e573befb612ec930b62009428cb022b281e22a462cea9a
+workers 1 {'COMPLETED': 350, 'PENDING': 8960}
+workers 2 {'COMPLETED': 1050, 'PENDING': 8260}
+workers 4 {'COMPLETED': 2450, 'PENDING': 6860}
+workers 1 {'COMPLETED': 9310}
+ok
+test_resume_before_last_lease_expires (test_query_queue.QueueTests.test_resume_before_last_lease_expires) ... ID sets equal; claims 9311 reclaimed ID 41add5af5332a071055d87343bbf13f50e8c28a495530866bb4b4be82fbcf443 owners 9 set digest 15b3613d085b5334abf0a2ffc969ef0ed10b4da5b9ea98cdd5bfa4056b53a1e0
+ok
+test_I01 (test_recovery.Recovery.test_I01) ... ok
+test_I02_I07_chromium (test_recovery.Recovery.test_I02_I07_chromium) ... ok
+test_I03_I11_detail (test_recovery.Recovery.test_I03_I11_detail) ... ok
+test_I04_I05_I06_I13 (test_recovery.Recovery.test_I04_I05_I06_I13) ... ok
+test_I08 (test_recovery.Recovery.test_I08) ... ok
+test_I08_I09_stale_cached_write (test_recovery.Recovery.test_I08_I09_stale_cached_write) ... ok
+test_I09_I10 (test_recovery.Recovery.test_I09_I10) ... ok
+test_I12_I14 (test_recovery.Recovery.test_I12_I14) ... ok
+test_detail_restriction_decision (test_recovery.Recovery.test_detail_restriction_decision) ... ok
+test_manifest_and_migrate_copy (test_recovery.Recovery.test_manifest_and_migrate_copy) ... ok
+test_persistent_crash_budget (test_recovery.Recovery.test_persistent_crash_budget) ... ok
+test_restricted_chromium_v5 (test_recovery.Recovery.test_restricted_chromium_v5) ... ok
+test_retained_full_payload (test_recovery.Recovery.test_retained_full_payload) ... ok
+test_shared_url_retry (test_recovery.Recovery.test_shared_url_retry) ... ok
+test_total_deadline (test_recovery.Recovery.test_total_deadline) ... ok
+test_E01_invalid_master (test_storage_integrity.StorageTests.test_E01_invalid_master) ... ok
+test_E02_invalid_worker (test_storage_integrity.StorageTests.test_E02_invalid_worker) ... ok
+test_E03_concurrent_merge (test_storage_integrity.StorageTests.test_E03_concurrent_merge) ... Đã đối soát 3 bản ghi ĐỊA ĐIỂM: /tmp/tmpgizbqrdt/master.json
+Đã đối soát 4 bản ghi ĐỊA ĐIỂM: /tmp/tmpgizbqrdt/master.json
+Đã đối soát 5 bản ghi ĐỊA ĐIỂM: /tmp/tmpgizbqrdt/master.json
+Đã đối soát 6 bản ghi ĐỊA ĐIỂM: /tmp/tmpgizbqrdt/master.json
+ok
+test_E04_crash_at_replace (test_storage_integrity.StorageTests.test_E04_crash_at_replace) ... ok
+test_E05_commit_boundary (test_storage_integrity.StorageTests.test_E05_commit_boundary) ... Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmptlsrzzo8/master.json
+ok
+test_E06_rollback_and_constraints (test_storage_integrity.StorageTests.test_E06_rollback_and_constraints) ... ok
+test_E07_concurrent_writes (test_storage_integrity.StorageTests.test_E07_concurrent_writes) ... ok
+test_E08_restore (test_storage_integrity.StorageTests.test_E08_restore) ... ok
+test_E09_source_identity (test_storage_integrity.StorageTests.test_E09_source_identity) ... ok
+test_E10_session_binding (test_storage_integrity.StorageTests.test_E10_session_binding) ... ok
+test_E11_space_lock_and_write (test_storage_integrity.StorageTests.test_E11_space_lock_and_write) ... ok
+test_E12_replay (test_storage_integrity.StorageTests.test_E12_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 72 tests in 44.588s
+
+OK
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpzlbea2hg/master.json
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpuer7jpn3/master.json
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpuer7jpn3/master.json

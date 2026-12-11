@@ -1,0 +1,1336 @@
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth'] cwd root
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/4] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/4] Đang quét: Q2
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [3/4] Đang quét: Q3
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [4/4] Đang quét: Q4
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (4 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/4] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/4] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+  [2/4] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/4] #2: Nhà hàng Q2 [Restaurant] - 0912345678
+  [3/4] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [3/4] #3: Nhà hàng Q3 [Restaurant] - 0912345678
+  [4/4] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [4/4] #4: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 4 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:40] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:41] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Đang chạy
+[06:51:42] Worker 1: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '2', '--no-auth'] cwd root
+[*] Đã nạp 2 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 2
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/2] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/2] Đang quét: Q2
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 2 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (2 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 2 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/2] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/2] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+  [2/2] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/2] #2: Nhà hàng Q2 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 2 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 2 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 2 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 2)
+  Tổng số queries Bước 1: 2
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/2] Đang quét: Q4
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/2] Đang quét: Q3
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 2 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json'
+
+  [Flag_Worker] ✅ Worker 2: Đã hoàn tất Bước 1 (2 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 2)
+  Tổng links: 2 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/2] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [1/2] #1: Nhà hàng Q4 [Restaurant] - 0912345678
+  [2/2] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [2/2] #2: Nhà hàng Q3 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 2 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json': 2 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker2.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 2 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+    - Worker 2 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:42] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Đang chạy | Worker 2: Đang chạy
+[06:51:43] Worker 1: Xong (Exit:0) | Worker 2: Đang chạy
+[06:51:44] Worker 1: Xong (Exit:0) | Worker 2: Đang chạy
+[06:51:44] Worker 1: Xong (Exit:0) | Worker 2: Đang chạy
+[06:51:44] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '4', '--no-auth'] cwd root
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/1] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 1 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (1 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 1 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/1] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/1] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 1 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 2)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/1] Đang quét: Q2
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 1 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json'
+
+  [Flag_Worker] ✅ Worker 2: Đã hoàn tất Bước 1 (1 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 2)
+  Tổng links: 1 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/1] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [1/1] #1: Nhà hàng Q2 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 1 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker2.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_3.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 3)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/1] Đang quét: Q3
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 1 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker3.json'
+
+  [Flag_Worker] ✅ Worker 3: Đã hoàn tất Bước 1 (1 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 3)
+  Tổng links: 1 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/1] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [1/1] #1: Nhà hàng Q3 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 1 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-3.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker3.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker3.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_4.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 4)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/1] Đang quét: Q4
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 1 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker4.json'
+
+  [Flag_Worker] ✅ Worker 4: Đã hoàn tất Bước 1 (1 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 4)
+  Tổng links: 1 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/1] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [1/1] #1: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 1 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-4.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker4.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker4.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 4 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+    - Worker 2 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json
+    - Worker 3 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_3.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-3.json
+    - Worker 4 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_4.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-4.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:44] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Xong (Exit:0) | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:45] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Xong (Exit:0) | Worker 4: Đang chạy
+[06:51:45] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Xong (Exit:0) | Worker 4: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '4', '--no-auth'] cwd root
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 1 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 2)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 1 | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 2: Bước 1 đã hoàn tất (1 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 2)
+  Tổng links: 1 | Bắt đầu từ link: #2
+  Đã ghi nhận: 1 keys đã xử lý | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 2: Phục hồi Bước 2 từ link #2/1 (Bỏ qua 1 links trước đó)
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 0 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker2.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker2.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 1 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 1 | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 1: Bước 1 đã hoàn tất (1 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 1 | Bắt đầu từ link: #2
+  Đã ghi nhận: 1 keys đã xử lý | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 1: Phục hồi Bước 2 từ link #2/1 (Bỏ qua 1 links trước đó)
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 0 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_3.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 1 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker3.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 3)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 1 | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 3: Bước 1 đã hoàn tất (1 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 3)
+  Tổng links: 1 | Bắt đầu từ link: #2
+  Đã ghi nhận: 1 keys đã xử lý | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 3: Phục hồi Bước 2 từ link #2/1 (Bỏ qua 1 links trước đó)
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 0 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-3.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker3.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker3.json vẫn được giữ lại theo yêu cầu.
+============================================================
+[*] Đã nạp 1 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_4.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 1 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker4.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 4)
+  Tổng số queries Bước 1: 1
+  Tổng links hiện có: 1 | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 4: Bước 1 đã hoàn tất (1 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 4)
+  Tổng links: 1 | Bắt đầu từ link: #2
+  Đã ghi nhận: 1 keys đã xử lý | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 4: Phục hồi Bước 2 từ link #2/1 (Bỏ qua 1 links trước đó)
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 0 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-4.json': 1 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker4.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker4.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 4 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+    - Worker 2 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_2.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-2.json
+    - Worker 3 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_3.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-3.json
+    - Worker 4 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_4.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-4.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Đang chạy | Worker 2: Đang chạy | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Đang chạy | Worker 4: Đang chạy
+[06:51:46] Worker 1: Xong (Exit:0) | Worker 2: Xong (Exit:0) | Worker 3: Xong (Exit:0) | Worker 4: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--restaurant', '--no-auth', '--workers', '4', '--output', '/tmp/02D regression 1d778r37/project with spaces/new total.json'] cwd root
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/new total.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+Traceback (most recent call last):
+  File "/tmp/02D regression 1d778r37/project with spaces/driver.py", line 13, in <module>
+    run.main()
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 243, in main
+    run_scrape("restaurant", args.workers, args.show, 100000 if args.max_results is None else args.max_results, args.output, use_auth=not args.no_auth)
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 80, in run_scrape
+    return _run(num_workers, show_browser, max_results, custom_output, use_auth)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 110, in _run
+    bind(paths.RUNTIME / "session.json", manifest, has_state)
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/storage_io.py", line 105, in bind
+    raise ValueError(f"Cấu hình checkpoint không khớp ({path}); kiểm tra output, query và worker.")
+ValueError: Cấu hình checkpoint không khớp (/tmp/02D regression 1d778r37/project with spaces/runtime/session.json); kiểm tra output, query và worker.
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--restaurant', '--no-auth', '--workers', '1'] cwd root
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+Traceback (most recent call last):
+  File "/tmp/02D regression 1d778r37/project with spaces/driver.py", line 13, in <module>
+    run.main()
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 243, in main
+    run_scrape("restaurant", args.workers, args.show, 100000 if args.max_results is None else args.max_results, args.output, use_auth=not args.no_auth)
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 80, in run_scrape
+    return _run(num_workers, show_browser, max_results, custom_output, use_auth)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/orchestrator.py", line 110, in _run
+    bind(paths.RUNTIME / "session.json", manifest, has_state)
+  File "/tmp/02D regression 1d778r37/project with spaces/restaurant/storage_io.py", line 105, in bind
+    raise ValueError(f"Cấu hình checkpoint không khớp ({path}); kiểm tra output, query và worker.")
+ValueError: Cấu hình checkpoint không khớp (/tmp/02D regression 1d778r37/project with spaces/runtime/session.json); kiểm tra output, query và worker.
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth'] cwd root
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/4] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/4] Đang quét: Q2
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [3/4] Đang quét: Q3
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [4/4] Đang quét: Q4
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (4 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/4] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/4] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+  [2/4] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/4] #2: Nhà hàng Q2 [Restaurant] - 0912345678
+  [3/4] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [3/4] #3: Nhà hàng Q3 [Restaurant] - 0912345678
+  [4/4] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [4/4] #4: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 4 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:47] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:48] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Đang chạy
+[06:51:49] Worker 1: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py', '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json', '/tmp/02D regression 1d778r37/project with spaces/fixture queries.json', '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json', '100000', '--no-auth'] cwd root
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/fixture queries.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 2 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 2 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 1: Phục hồi Bước 1 từ query #3/4: 'Q3'
+  (Đã hoàn thành 2 query trước đó, query gần nhất: '')
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [3/4] Đang quét: Q3
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [4/4] Đang quét: Q4
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (4 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/4] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+
+[!] Ctrl+C! Đang hoàn thành thao tác hiện tại và lưu dữ liệu... (nhấn lần nữa để thoát ngay)
+  [1/4] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+
+  [!] Dừng crawl do Ctrl+C. Đã thu thập 1 kết quả.
+  [Lưu] Đã lưu 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+============================================================
+  [!] ĐÃ LƯU DỮ LIỆU & CỜ SAU KHI NGẮT (Ctrl+C)
+  Cờ lưu tại: '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  Kết quả đã crawl: 1 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 1 địa điểm
+  Links còn lại: 4 (lưu tại '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json')
+  ➜ Chạy lại để tiếp tục từ vị trí cờ đã lưu!
+============================================================
+CMD ['/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py', '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json', '/tmp/02D regression 1d778r37/project with spaces/fixture queries.json', '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json', '100000', '--no-auth'] cwd root
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/fixture queries.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 4 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 4 | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 1: Bước 1 đã hoàn tất (4 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #2
+  Đã ghi nhận: 1 keys đã xử lý | Đã lưu: 1 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 1: Phục hồi Bước 2 từ link #2/4 (Bỏ qua 1 links trước đó)
+  [2/4] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/4] #1: Nhà hàng Q2 [Restaurant] - 0912345678
+  [3/4] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [3/4] #2: Nhà hàng Q3 [Restaurant] - 0912345678
+  [4/4] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [4/4] #3: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 3 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth'] cwd root
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+[*] Đã khôi phục 4 links từ phiên trước trong '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'.
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 4 | Đã lưu: 4 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+  [Flag_Worker] Cờ Worker 1: Bước 1 đã hoàn tất (4 links) → Bỏ qua thu thập, crawl chi tiết ngay!
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #5
+  Đã ghi nhận: 4 keys đã xử lý | Đã lưu: 4 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [Flag_Worker] 🚩 Cờ Worker 1: Phục hồi Bước 2 từ link #5/4 (Bỏ qua 4 links trước đó)
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 0 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/data/data_restaurants.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth', '--output', '/tmp/02D regression 1d778r37/project with spaces/absolute fresh.json'] cwd external
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/4] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/4] Đang quét: Q2
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [3/4] Đang quét: Q3
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [4/4] Đang quét: Q4
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (4 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/4] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/4] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+  [2/4] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/4] #2: Nhà hàng Q2 [Restaurant] - 0912345678
+  [3/4] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [3/4] #3: Nhà hàng Q3 [Restaurant] - 0912345678
+  [4/4] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [4/4] #4: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 4 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/absolute fresh.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:52] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:53] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Đang chạy
+[06:51:54] Worker 1: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/absolute fresh.json
+CMD ['/tmp/02D regression 1d778r37/project with spaces/driver.py', '--scrape', '--restaurant', '--workers', '1', '--no-auth', '--output', 'relative fresh.json'] cwd external
+[*] Đã nạp 4 query từ '/tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json'.
+[*] Đã tạo/xác nhận thư mục output: /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/
+
+============================================================
+  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker 1)
+  Tổng số queries Bước 1: 4
+  Tổng links hiện có: 0 | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links ở Bước 2
+  Chế độ tối ưu: chặn tải ảnh/font/media
+============================================================
+[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless=True)...
+[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)
+
+  [1/4] Đang quét: Q1
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+  Số liên kết mới: 1/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [2/4] Đang quét: Q2
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+  Số liên kết mới: 2/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [3/4] Đang quét: Q3
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+  Số liên kết mới: 3/100000
+Khu vực này có vẻ đã hết kết quả.
+
+  [4/4] Đang quét: Q4
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+  Số liên kết mới: 4/100000
+Khu vực này có vẻ đã hết kết quả.
+  [Lưu] Đã lưu toàn bộ 4 links vào '/tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json'
+
+  [Flag_Worker] ✅ Worker 1: Đã hoàn tất Bước 1 (4 links). Chuyển sang Bước 2!
+
+============================================================
+  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker 1)
+  Tổng links: 4 | Bắt đầu từ link: #1
+  Đã ghi nhận: 0 keys đã xử lý | Đã lưu: 0 nhà hàng
+  Tự động lưu cờ và checkpoint mỗi 10 links
+  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media
+============================================================
+  [1/4] Đang crawl: https://www.google.com/maps/place/Q1/?query_place_id=Q1...
+  [1/4] #1: Nhà hàng Q1 [Restaurant] - 0912345678
+  [2/4] Đang crawl: https://www.google.com/maps/place/Q2/?query_place_id=Q2...
+  [2/4] #2: Nhà hàng Q2 [Restaurant] - 0912345678
+  [3/4] Đang crawl: https://www.google.com/maps/place/Q3/?query_place_id=Q3...
+  [3/4] #3: Nhà hàng Q3 [Restaurant] - 0912345678
+  [4/4] Đang crawl: https://www.google.com/maps/place/Q4/?query_place_id=Q4...
+  [4/4] #4: Nhà hàng Q4 [Restaurant] - 0912345678
+
+============================================================
+  HOÀN THÀNH CRAWL!
+  Kết quả mới: 4 địa điểm
+  Tổng trong '/tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json': 4 địa điểm
+  [Flag_Worker] Cờ hoàn thành đã được ghi vào '/tmp/02D regression 1d778r37/project with spaces/runtime/Flag_Worker/flag_restaurant_worker1.json'
+  [Lưu ý] File links tạm ở /tmp/02D regression 1d778r37/project with spaces/runtime/links_workers/links_restaurant_worker1.json vẫn được giữ lại theo yêu cầu.
+============================================================
+============================================================
+  BẮT ĐẦU QUÉT NHÀ HÀNG TỪ GOOGLE MAPS
+  Script sử dụng: '/tmp/02D regression 1d778r37/project with spaces/map_scraper_restaurant.py'
+  Tệp dữ liệu đích: '/tmp/02D regression 1d778r37/project with spaces/relative fresh.json'
+============================================================
+[*] Tổng số search queries nhà hàng: 4
+[*] Đang khởi chạy 1 tiến trình cào nhà hàng song song...
+    - Worker 1 chạy với query: /tmp/02D regression 1d778r37/project with spaces/runtime/map_queries_restaurant_1.json -> /tmp/02D regression 1d778r37/project with spaces/runtime/crawl_data/data-scraper-restaurant-1.json
+
+[*] Đang giám sát các worker cào nhà hàng... (Nhấn Ctrl+C để dừng và gộp ngay)
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:55] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:56] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Đang chạy
+[06:51:57] Worker 1: Xong (Exit:0)
+Đã đối soát 4 bản ghi NHÀ HÀNG: /tmp/02D regression 1d778r37/project with spaces/relative fresh.json
+CMD ['/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02d/profile_probe.py'] cwd external
+{"master": "runtime/chrome_profile_master", "workers": ["runtime/chrome_profiles/worker_1", "runtime/chrome_profiles/worker_2"]}
+CMD ['/tmp/02D regression 1d778r37/project with spaces/export_excel.py', 'restaurant'] cwd root
+[OK] Da xuat thanh cong 4 ban ghi sang: /tmp/02D regression 1d778r37/project with spaces/data/Danh_sach_Nha_hang.xlsx
+CMD ['/tmp/02D regression 1d778r37/project with spaces/thong_ke.py'] cwd root
+============================================================
+       THONG KE DU LIEU HE THONG RESTAURANT SCRAPER
+============================================================
+
+--- NHA HANG (RESTAURANTS) (data_restaurants.json) ---
+  * Tong so dia diem: 4
+  * Co so dien thoai: 4 (100.0%)
+  * Co Website:       4 (100.0%)
+
+--- TIEN DO CRAWL HIEN TAI TRONG LINKS_WORKERS & FLAG_WORKER ---
+  * links_restaurant_worker1.json: 4 links da thu thap
+  * flag_restaurant_worker1.json (Worker 1): Buoc=completed | Query=3/4 | Cap nhat: 2026-12-10 06:51:57
+============================================================

@@ -1,0 +1,14 @@
+test_H01_H13_migrate_real_search (__main__.Relationships.test_H01_H13_migrate_real_search) ... ok
+test_H01_migration_rollback (__main__.Relationships.test_H01_migration_rollback) ... ok
+test_H02_to_H11 (__main__.Relationships.test_H02_to_H11) ... ok
+test_H06_two_places_and_restore (__main__.Relationships.test_H06_two_places_and_restore) ... ok
+test_H08_H10_H12 (__main__.Relationships.test_H08_H10_H12) ... ok
+test_H08_four_processes_one_url (__main__.Relationships.test_H08_four_processes_one_url) ... ok
+test_H09_H10_chained_commit (__main__.Relationships.test_H09_H10_chained_commit) ... ok
+test_H11_incomplete_search_and_rollback (__main__.Relationships.test_H11_incomplete_search_and_rollback) ... ok
+test_H14 (__main__.Relationships.test_H14) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.775s
+
+OK

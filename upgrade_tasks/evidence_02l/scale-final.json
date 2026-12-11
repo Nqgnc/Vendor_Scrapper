@@ -1,0 +1,177 @@
+{
+  "partitions": [
+    2328,
+    2328,
+    2327,
+    2327
+  ],
+  "queries": 9310,
+  "places": 4655,
+  "status": {
+    "state": "DONE",
+    "output": "/tmp/tmpqrzanl2e/out.json",
+    "workers": {
+      "2": {
+        "part": 2,
+        "pid": 38104,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959303.476322
+          ],
+          [
+            "link",
+            1796959312.1763413
+          ],
+          [
+            "done",
+            1796959319.7697716
+          ]
+        ],
+        "last_search_at": 1796959312.176238,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 2.498800040484639e-05,
+          "query": 8.596433647038793,
+          "link": 7.592860947999725,
+          "lock": 9.856428360982136
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "ACCEPTED": 1714,
+          "DUPLICATE_VERIFIED": 613
+        },
+        "elapsed": 16.295308877000025
+      },
+      "3": {
+        "part": 3,
+        "pid": 38105,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959303.6843305
+          ],
+          [
+            "link",
+            1796959314.6355991
+          ],
+          [
+            "done",
+            1796959320.0233333
+          ]
+        ],
+        "last_search_at": 1796959314.6354923,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 2.083100025629392e-05,
+          "query": 10.835983724010475,
+          "link": 5.3876475950000895,
+          "lock": 9.782649943063007
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "DUPLICATE_VERIFIED": 1978,
+          "ACCEPTED": 349
+        },
+        "elapsed": 16.340281906999735
+      },
+      "0": {
+        "part": 0,
+        "pid": 38102,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959303.1520052
+          ],
+          [
+            "link",
+            1796959311.7746544
+          ],
+          [
+            "done",
+            1796959320.087925
+          ]
+        ],
+        "last_search_at": 1796959311.7745361,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 1.806799991754815e-05,
+          "query": 8.522600074985348,
+          "link": 8.313165821000439,
+          "lock": 10.529890816999796
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "ACCEPTED": 1378,
+          "DUPLICATE_VERIFIED": 950
+        },
+        "elapsed": 16.937361504000364
+      },
+      "1": {
+        "part": 1,
+        "pid": 38103,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959303.3108075
+          ],
+          [
+            "link",
+            1796959312.7136292
+          ],
+          [
+            "done",
+            1796959320.0985174
+          ]
+        ],
+        "last_search_at": 1796959312.7135205,
+        "first_detail_at": null,
+        "seconds": {
+          "browser": 2.219399993919069e-05,
+          "query": 9.2900791840093,
+          "link": 7.384806991000005,
+          "lock": 10.372245190986177
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "DUPLICATE_VERIFIED": 1114,
+          "ACCEPTED": 1214
+        },
+        "elapsed": 16.793869899999663
+      }
+    },
+    "exports": [
+      {
+        "kind": "FINAL",
+        "rows": 4655,
+        "sha256": "44181f2e734d628205a31d577ac58d171b88bf1bbb2b3095c31f28d8258cbd6d",
+        "seconds": 0.09286045199951332
+      }
+    ],
+    "query_states": {
+      "COMPLETED": 9310
+    },
+    "link_states": {
+      "ACCEPTED": 4655,
+      "DUPLICATE_VERIFIED": 4655
+    },
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

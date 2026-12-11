@@ -1,0 +1,92 @@
+{
+  "status": [
+    {
+      "state": "CONFIG_ERROR",
+      "output": "/tmp/tmpbqk00lxr/out.json",
+      "workers": {
+        "0": {
+          "part": 0,
+          "pid": 93395,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "1": {
+          "part": 1,
+          "pid": 93397,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "2": {
+          "part": 2,
+          "pid": 93399,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "3": {
+          "part": 3,
+          "pid": 93401,
+          "exit_code": 0,
+          "state": "process_error"
+        }
+      },
+      "exports": [],
+      "recovery": [
+        {
+          "part": 0,
+          "event": "launch",
+          "at": 1796961267.5646167,
+          "pid": 93395,
+          "generation": "d0039296cdee4854a195399d142178ff"
+        },
+        {
+          "part": 1,
+          "event": "launch",
+          "at": 1796961267.568469,
+          "pid": 93397,
+          "generation": "a8fcd2f6ebd64ec18f7b5f33f0b7bbe4"
+        },
+        {
+          "part": 2,
+          "event": "launch",
+          "at": 1796961267.5710611,
+          "pid": 93399,
+          "generation": "7062aa4e22524336bc18abc46b971785"
+        },
+        {
+          "part": 3,
+          "event": "launch",
+          "at": 1796961267.5804718,
+          "pid": 93401,
+          "generation": "a12c4cf8e8ba4fd18055d4cffda48b77"
+        },
+        {
+          "part": 0,
+          "event": "retired",
+          "at": 1796961268.1687567,
+          "reason": "ConfigurationError: BrowserType.launch: Executable doesn't exist at /tmp/tmpbqk00lxr/missing/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 Looks like Playwright was just installed or updated.       \u2551\n\u2551 Please run the following command to download new browsers: \u2551\n\u2551                                                            \u2551\n\u2551     playwright install                                     \u2551\n\u2551                                                            \u2551\n\u2551 <3 Playwright Team                                         \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
+          "detected": 1796961268.0853148,
+          "activity": {
+            "stage": "browser_start",
+            "at": 9436.662513585,
+            "deadline": 9451.662513585,
+            "task": "nh\u00e0 h\u00e0ng Kh\u00e1nh H\u00f2a",
+            "token": "d2bacacf0332433ea3fdbe967f4b43d4",
+            "browser": null
+          },
+          "heartbeat": 9436.659504339,
+          "delay": null,
+          "code": 0
+        }
+      ],
+      "error": "ConfigurationError: BrowserType.launch: Executable doesn't exist at /tmp/tmpbqk00lxr/missing/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 Looks like Playwright was just installed or updated.       \u2551\n\u2551 Please run the following command to download new browsers: \u2551\n\u2551                                                            \u2551\n\u2551     playwright install                                     \u2551\n\u2551                                                            \u2551\n\u2551 <3 Playwright Team                                         \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "events": {},
+  "log": "SQLite /tmp/tmpbqk00lxr/session: 3; /tmp/tmpbqk00lxr/session/status.json\n"
+}

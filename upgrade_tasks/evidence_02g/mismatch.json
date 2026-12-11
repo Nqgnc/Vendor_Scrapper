@@ -1,0 +1,31 @@
+{
+ "state": "INCOMPLETE",
+ "reason": "query mismatch",
+ "samples": [
+  {
+   "query": "bistro xã Phước Trung Bác Ái Ninh Thuận",
+   "verified": false,
+   "url": "https://www.google.com/maps/search/?api=1&query=bistro+x%C3%A3+Ph%C6%B0%E1%BB%9Bc+Trung+B%C3%A1c+%C3%81i+Ninh+Thu%E1%BA%ADn",
+   "echo": "bistro xã Phước Trung Bác Ái Ninh Thuận X",
+   "feed": true,
+   "loading": false,
+   "feedRevision": 5,
+   "restricted": null,
+   "end": "You've reached the end of the list",
+   "empty": null,
+   "single": false,
+   "title": null,
+   "top": 0,
+   "height": 122,
+   "viewport": 120,
+   "step": 1,
+   "observed": 0,
+   "sent": "https://www.google.com/maps/search/?api=1&query=bistro+x%C3%A3+Ph%C6%B0%E1%BB%9Bc+Trung+B%C3%A1c+%C3%81i+Ninh+Thu%E1%BA%ADn",
+   "pending": 0,
+   "settled_seconds": 0.0,
+   "links": [],
+   "new": []
+  }
+ ],
+ "saved": []
+}

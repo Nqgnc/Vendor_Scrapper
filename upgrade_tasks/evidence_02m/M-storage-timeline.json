@@ -1,0 +1,153 @@
+{
+  "status": [
+    {
+      "state": "PROCESS_ERROR",
+      "output": "/tmp/tmpo0o9oo3g/out.json",
+      "workers": {
+        "0": {
+          "part": 0,
+          "pid": 89298,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "1": {
+          "part": 1,
+          "pid": 89300,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "2": {
+          "part": 2,
+          "pid": 89302,
+          "exit_code": 0,
+          "state": "process_error"
+        },
+        "3": {
+          "part": 3,
+          "pid": 89304,
+          "exit_code": 0,
+          "state": "process_error"
+        }
+      },
+      "exports": [],
+      "recovery": [
+        {
+          "part": 0,
+          "event": "launch",
+          "at": 1796961231.69586,
+          "pid": 89298,
+          "generation": "ab7eb8f003444bd382b29b478bc654c6"
+        },
+        {
+          "part": 1,
+          "event": "launch",
+          "at": 1796961231.6992373,
+          "pid": 89300,
+          "generation": "38c1ee3b7a8740c3af8bda68b19a961d"
+        },
+        {
+          "part": 2,
+          "event": "launch",
+          "at": 1796961231.7004392,
+          "pid": 89302,
+          "generation": "6e7f07d22cb84b2d8a52c5f621f42560"
+        },
+        {
+          "part": 3,
+          "event": "launch",
+          "at": 1796961231.70845,
+          "pid": 89304,
+          "generation": "cdb3d05f010b49edb8e6efc19d4587c4"
+        },
+        {
+          "part": 0,
+          "event": "retired",
+          "at": 1796961232.6036842,
+          "reason": "OperationalError: database or disk is full",
+          "detected": 1796961232.474463,
+          "activity": {
+            "stage": "query",
+            "at": 9401.354203702,
+            "deadline": 9405.354203702,
+            "task": "nh\u00e0 h\u00e0ng Kh\u00e1nh H\u00f2a",
+            "token": "f94b592edb6c40fda19086f38a0b5149",
+            "browser": 89350
+          },
+          "heartbeat": 9401.28098285,
+          "delay": null,
+          "code": 0
+        }
+      ],
+      "error": "OperationalError: database or disk is full",
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "events": {
+    "0": [
+      {
+        "event": "query",
+        "at": 1796961232.422709,
+        "pid": 89298,
+        "key": "nh\u00e0 h\u00e0ng Kh\u00e1nh H\u00f2a",
+        "token": "f94b592edb6c40fda19086f38a0b5149"
+      },
+      {
+        "event": "fault",
+        "at": 1796961232.4229565,
+        "pid": 89298,
+        "mode": "storage"
+      }
+    ],
+    "1": [
+      {
+        "event": "query",
+        "at": 1796961232.4441004,
+        "pid": 89300,
+        "key": "qu\u00e1n \u0103n Kh\u00e1nh H\u00f2a",
+        "token": "ad2e195bf86d4d64b8310e2077bb5da7"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961232.519907,
+        "pid": 89300,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+%C4%83n+Kh%C3%A1nh+H%C3%B2a"
+      }
+    ],
+    "2": [
+      {
+        "event": "query",
+        "at": 1796961232.3865862,
+        "pid": 89302,
+        "key": "qu\u00e1n c\u01a1m Kh\u00e1nh H\u00f2a",
+        "token": "c4d980744ec0479bb3b8df2187e4267c"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961232.4873984,
+        "pid": 89302,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+c%C6%A1m+Kh%C3%A1nh+H%C3%B2a"
+      }
+    ],
+    "3": [
+      {
+        "event": "query",
+        "at": 1796961232.5671175,
+        "pid": 89304,
+        "key": "qu\u00e1n nh\u1eadu Kh\u00e1nh H\u00f2a",
+        "token": "4d239102e77e40fb9f6b6aa9554ca09d"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961232.6200738,
+        "pid": 89304,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+nh%E1%BA%ADu+Kh%C3%A1nh+H%C3%B2a"
+      }
+    ]
+  },
+  "log": "SQLite /tmp/tmpo0o9oo3g/session: 4; /tmp/tmpo0o9oo3g/session/status.json\n"
+}

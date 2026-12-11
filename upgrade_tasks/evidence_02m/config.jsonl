@@ -1,0 +1,1 @@
+{"version": "M", "mode": "config", "rep": 0, "codes": [3], "times": [0.9107612899988453], "elapsed": 0.9107612899988453, "cpu": 2.03, "rss": 506.60546875, "zombies": 0, "live": [], "navigation": 0, "revisits": 0, "states": ["CONFIG_ERROR"], "lock_s": 0, "faults": [], "actions": [], "per_part_max_gap_s": {}}

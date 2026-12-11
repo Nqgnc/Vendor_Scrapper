@@ -1,0 +1,6 @@
+SELECT url FROM link_task WHERE state IN ('PENDING','RETRY_PENDING') ORDER BY url LIMIT 1 [(5, 0, 214, 'SCAN link_task USING INDEX link_ready')]
+UPDATE link_task SET state='RETRY_PENDING',token=NULL,expires=NULL,owner=NULL WHERE expires<=? AND token IS NOT NULL [(5, 0, 192, 'SEARCH link_task USING INDEX link_expiry (expires<?)')]
+SELECT task_id FROM observation WHERE link=? [(2, 0, 55, 'SEARCH observation USING COVERING INDEX observation_by_url (link=?)')]
+SELECT 1 FROM observation WHERE task_id=? AND outcome IS NULL [(3, 0, 62, 'SEARCH observation USING INDEX unresolved_by_query (task_id=?)')]
+SELECT 1 FROM task WHERE state='RESTRICTED' LIMIT 1 [(3, 0, 53, 'SEARCH task USING COVERING INDEX query_restricted (state=?)')]
+SELECT 1 FROM link_task WHERE state='RESTRICTED' LIMIT 1 [(3, 0, 53, 'SEARCH link_task USING COVERING INDEX link_restricted (state=?)')]

@@ -1,0 +1,6 @@
+database is locked
+Traceback (most recent call last):
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02m/scale.py", line 46, in <module>
+    assert rc==0,(d/"session/status.json").read_text()
+           ^^^^^
+AssertionError: {"state":"PROCESS_ERROR","output":"/tmp/tmpboszlsdh/out.json","workers":{"0":{"part":0,"pid":82746,"exit_code":0,"state":"process_error"},"1":{"part":1,"pid":82748,"exit_code":0,"state":"process_error"},"2":{"part":2,"pid":82752,"exit_code":0,"state":"process_error"}},"exports":[],"recovery":[{"part":0,"event":"launch","at":1796961159.740413,"pid":82746,"generation":"5e40aa3ba76640ce9141026da2ef3022"},{"part":1,"event":"launch","at":1796961159.918417,"pid":82748,"generation":"15e1b90e68dd4acd8fd36f52e4f783b0"},{"part":2,"event":"launch","at":1796961160.2046728,"pid":82752,"generation":"0c8cd3540f52402e9aee572eb205b9e7"}],"exit_codes":[0,0,0]}

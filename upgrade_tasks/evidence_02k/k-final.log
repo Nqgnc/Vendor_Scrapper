@@ -1,0 +1,10 @@
+test_K01_to_K10 (test_detail.Details.test_K01_to_K10) ... ok
+test_K11_K12_K13 (test_detail.Details.test_K11_K12_K13) ... ok
+test_K14 (test_detail.Details.test_K14) ... ok
+test_publisher_snapshot_and_binding (test_detail.Details.test_publisher_snapshot_and_binding) ... ok
+test_restriction_and_required_field_retry (test_detail.Details.test_restriction_and_required_field_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.625s
+
+OK

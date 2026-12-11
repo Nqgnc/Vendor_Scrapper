@@ -1,0 +1,169 @@
+{
+  "partitions": [
+    2328,
+    2328,
+    2327,
+    2327
+  ],
+  "queries": 9310,
+  "places": 4655,
+  "status": {
+    "state": "DONE",
+    "output": "/tmp/tmp2wmj41ta/out.json",
+    "workers": {
+      "1": {
+        "part": 1,
+        "pid": 29574,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959109.0655732
+          ],
+          [
+            "link",
+            1796959118.4061058
+          ],
+          [
+            "done",
+            1796959124.949315
+          ]
+        ],
+        "seconds": {
+          "browser": 2.788199981296202e-05,
+          "query": 9.251367921978272,
+          "link": 6.5431277929992575,
+          "lock": 9.581809999014695
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "ACCEPTED": 828,
+          "DUPLICATE_VERIFIED": 1500
+        },
+        "elapsed": 15.88517866500024
+      },
+      "3": {
+        "part": 3,
+        "pid": 29576,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959109.5439057
+          ],
+          [
+            "link",
+            1796959117.6397998
+          ],
+          [
+            "done",
+            1796959124.9553232
+          ]
+        ],
+        "seconds": {
+          "browser": 7.631500011484604e-05,
+          "query": 8.008773967999332,
+          "link": 7.3154382960001385,
+          "lock": 9.325357969974903
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "ACCEPTED": 1279,
+          "DUPLICATE_VERIFIED": 1048
+        },
+        "elapsed": 15.413360757999726
+      },
+      "0": {
+        "part": 0,
+        "pid": 29573,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959108.8228226
+          ],
+          [
+            "link",
+            1796959118.892195
+          ],
+          [
+            "done",
+            1796959124.9835634
+          ]
+        ],
+        "seconds": {
+          "browser": 2.312500055268174e-05,
+          "query": 9.977211542988698,
+          "link": 6.091265954999471,
+          "lock": 9.810282916011602
+        },
+        "counts": {
+          "queries": 2328,
+          "search_DISCOVERED": 2328,
+          "DUPLICATE_VERIFIED": 1306,
+          "ACCEPTED": 1022
+        },
+        "elapsed": 16.16229505800038
+      },
+      "2": {
+        "part": 2,
+        "pid": 29575,
+        "browser_pid": 0,
+        "state": "done",
+        "timeline": [
+          [
+            "query",
+            1796959109.2980375
+          ],
+          [
+            "link",
+            1796959117.1220362
+          ],
+          [
+            "done",
+            1796959124.9890082
+          ]
+        ],
+        "seconds": {
+          "browser": 2.332500025659101e-05,
+          "query": 7.733980739024446,
+          "link": 7.866886876000535,
+          "lock": 9.621177041063675
+        },
+        "counts": {
+          "queries": 2327,
+          "search_DISCOVERED": 2327,
+          "ACCEPTED": 1526,
+          "DUPLICATE_VERIFIED": 801
+        },
+        "elapsed": 15.694373344000269
+      }
+    },
+    "exports": [
+      {
+        "kind": "FINAL",
+        "rows": 4655,
+        "sha256": "2da2d3b263d8711baadfd83ff62fefcdfbafb735593a511a42590777847e96b9",
+        "seconds": 0.08832615100072871
+      }
+    ],
+    "query_states": {
+      "COMPLETED": 9310
+    },
+    "link_states": {
+      "ACCEPTED": 4655,
+      "DUPLICATE_VERIFIED": 4655
+    },
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

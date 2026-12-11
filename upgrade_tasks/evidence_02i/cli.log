@@ -1,0 +1,4 @@
+DISCOVERED
+('ACCEPTED', None) ('done', None)
+[(5, 0, 49, 'SEARCH task USING INDEX partition_ready (part=? AND wake<?)')]
+[(5, 0, 47, 'SEARCH m USING COVERING INDEX member_ready (part=? AND wake<?)'), (15, 0, 44, 'SEARCH l USING COVERING INDEX sqlite_autoindex_link_task_1 (url=?)')]

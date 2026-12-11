@@ -1,0 +1,373 @@
+{
+  "status": [
+    {
+      "state": "RESTRICTED",
+      "output": "/tmp/tmps5imcxk5/out.json",
+      "workers": {
+        "1": {
+          "part": 1,
+          "pid": 88087,
+          "browser_pid": 88195,
+          "state": "RESTRICTED",
+          "timeline": [
+            [
+              "query",
+              1796961224.5744665
+            ],
+            [
+              "RESTRICTED",
+              1796961225.9808023
+            ]
+          ],
+          "last_search_at": 1796961225.9806738,
+          "first_detail_at": null,
+          "seconds": {
+            "browser": 0.5213375480016111,
+            "query": 1.4062254330001451,
+            "lock": 4.0832001104718074e-05
+          },
+          "counts": {
+            "navigation": 1,
+            "queries": 1,
+            "search_RESTRICTED": 1
+          },
+          "elapsed": 1.4636485399987578
+        },
+        "2": {
+          "part": 2,
+          "pid": 88089,
+          "browser_pid": 88198,
+          "state": "RESTRICTED",
+          "timeline": [
+            [
+              "query",
+              1796961224.5557954
+            ],
+            [
+              "link",
+              1796961225.8481371
+            ],
+            [
+              "RESTRICTED",
+              1796961226.0012825
+            ]
+          ],
+          "last_search_at": 1796961225.8478978,
+          "first_detail_at": 1796961225.8941183,
+          "seconds": {
+            "browser": 0.5695063389994175,
+            "query": 1.2915673669995158,
+            "link": 0.15306758299993817,
+            "lock": 0.0008395360000577057
+          },
+          "counts": {
+            "navigation": 6,
+            "queries": 4,
+            "search_DISCOVERED": 4,
+            "ACCEPTED": 1,
+            "INCOMPLETE": 1
+          },
+          "elapsed": 1.4899149759985448
+        },
+        "3": {
+          "part": 3,
+          "pid": 88091,
+          "browser_pid": 88142,
+          "state": "RESTRICTED",
+          "timeline": [
+            [
+              "query",
+              1796961224.5364225
+            ],
+            [
+              "RESTRICTED",
+              1796961226.0176632
+            ]
+          ],
+          "last_search_at": 1796961226.0175176,
+          "first_detail_at": null,
+          "seconds": {
+            "browser": 0.5613083989992447,
+            "query": 1.480979854999532,
+            "lock": 0.003310939004222746
+          },
+          "counts": {
+            "navigation": 2,
+            "queries": 2,
+            "search_DISCOVERED": 1,
+            "search_INCOMPLETE": 1
+          },
+          "elapsed": 1.5240706190015771
+        },
+        "0": {
+          "part": 0,
+          "pid": 88085,
+          "exit_code": -9,
+          "state": "process_error"
+        }
+      },
+      "exports": [],
+      "recovery": [
+        {
+          "part": 0,
+          "event": "launch",
+          "at": 1796961224.367666,
+          "pid": 88085,
+          "generation": "81a2d17ef56c4e4fa52d384031fe3572"
+        },
+        {
+          "part": 1,
+          "event": "launch",
+          "at": 1796961224.3690429,
+          "pid": 88087,
+          "generation": "0bb59e14c75d4d92a1292d2185a118a3"
+        },
+        {
+          "part": 2,
+          "event": "launch",
+          "at": 1796961224.36999,
+          "pid": 88089,
+          "generation": "cb3dd69362184d6dbd90827a13c76a7c"
+        },
+        {
+          "part": 3,
+          "event": "launch",
+          "at": 1796961224.3776453,
+          "pid": 88091,
+          "generation": "384ec77c5d134326a4b771c4c264cbf6"
+        },
+        {
+          "part": 0,
+          "event": "retired",
+          "at": 1796961225.1807716,
+          "reason": "unexpected exit -9",
+          "detected": 1796961225.0271106,
+          "activity": {
+            "stage": "query",
+            "at": 9393.951269214,
+            "deadline": 9397.951269214,
+            "task": "nh\u00e0 h\u00e0ng Kh\u00e1nh H\u00f2a",
+            "token": "61eae1047c254580b688caa64c9d2636",
+            "browser": 88137
+          },
+          "heartbeat": 9393.492103693,
+          "delay": 4.0,
+          "code": -9
+        },
+        {
+          "part": 1,
+          "event": "retired",
+          "at": 1796961226.0974736,
+          "reason": "exit",
+          "detected": 1796961226.040565,
+          "activity": {
+            "stage": "closing",
+            "at": 9394.912443165,
+            "deadline": 9409.912443165,
+            "task": null,
+            "token": null,
+            "browser": 88195
+          },
+          "heartbeat": 9394.504769746,
+          "delay": null,
+          "code": 0
+        },
+        {
+          "part": 2,
+          "event": "retired",
+          "at": 1796961226.1221645,
+          "reason": "exit",
+          "detected": 1796961226.0975757,
+          "activity": {
+            "stage": "closing",
+            "at": 9394.932924524,
+            "deadline": 9409.932924524,
+            "task": null,
+            "token": null,
+            "browser": 88198
+          },
+          "heartbeat": 9394.485794466,
+          "delay": null,
+          "code": 0
+        },
+        {
+          "part": 3,
+          "event": "retired",
+          "at": 1796961226.1440346,
+          "reason": "exit",
+          "detected": 1796961226.122197,
+          "activity": {
+            "stage": "closing",
+            "at": 9394.949304542,
+            "deadline": 9409.949304542,
+            "task": null,
+            "token": null,
+            "browser": 88142
+          },
+          "heartbeat": 9394.967562365,
+          "delay": null,
+          "code": 0
+        }
+      ],
+      "query_states": {
+        "DISCOVERED": 5,
+        "INCOMPLETE": 1,
+        "PENDING": 8,
+        "RESTRICTED": 1,
+        "RETRY_PENDING": 1
+      },
+      "link_states": {
+        "ACCEPTED": 1,
+        "INCOMPLETE": 1,
+        "PENDING": 6
+      },
+      "exit_codes": [
+        -9,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "events": {
+    "0": [
+      {
+        "event": "query",
+        "at": 1796961225.0198605,
+        "pid": 88085,
+        "key": "nh\u00e0 h\u00e0ng Kh\u00e1nh H\u00f2a",
+        "token": "61eae1047c254580b688caa64c9d2636"
+      },
+      {
+        "event": "fault",
+        "at": 1796961225.0200324,
+        "pid": 88085,
+        "mode": "restriction"
+      }
+    ],
+    "1": [
+      {
+        "event": "query",
+        "at": 1796961225.0966902,
+        "pid": 88087,
+        "key": "qu\u00e1n \u0103n Kh\u00e1nh H\u00f2a",
+        "token": "0328c0d074f24c49ae55680442a27eb1"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.9464672,
+        "pid": 88087,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+%C4%83n+Kh%C3%A1nh+H%C3%B2a"
+      }
+    ],
+    "2": [
+      {
+        "event": "query",
+        "at": 1796961225.1263638,
+        "pid": 88089,
+        "key": "qu\u00e1n c\u01a1m Kh\u00e1nh H\u00f2a",
+        "token": "3bbea012f33c4634a409aef369c2209b"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.1726694,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+c%C6%A1m+Kh%C3%A1nh+H%C3%B2a"
+      },
+      {
+        "event": "query",
+        "at": 1796961225.3171787,
+        "pid": 88089,
+        "key": "qu\u00e1n \u1ed1c Kh\u00e1nh H\u00f2a",
+        "token": "b4e8bc3661354aab9744217dd7c92ddd"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.3541596,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+%E1%BB%91c+Kh%C3%A1nh+H%C3%B2a"
+      },
+      {
+        "event": "query",
+        "at": 1796961225.478116,
+        "pid": 88089,
+        "key": "qu\u00e1n nem n\u01b0\u1edbng Kh\u00e1nh H\u00f2a",
+        "token": "91a7ba5500df43a5b23c3687e86a3205"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.5177097,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+nem+n%C6%B0%E1%BB%9Bng+Kh%C3%A1nh+H%C3%B2a"
+      },
+      {
+        "event": "query",
+        "at": 1796961225.6811953,
+        "pid": 88089,
+        "key": "qu\u00e1n h\u1ea3i s\u1ea3n Kh\u00e1nh H\u00f2a",
+        "token": "7c4cf7384f12470682a70e13509b8287"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.723212,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+h%E1%BA%A3i+s%E1%BA%A3n+Kh%C3%A1nh+H%C3%B2a"
+      },
+      {
+        "event": "link",
+        "at": 1796961225.883006,
+        "pid": 88089,
+        "key": "https://www.google.com/maps/place/An+10?cid=1010&v=0",
+        "token": "2e116e069a164bcfa57057bffcab39fc"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.8940399,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/place/An+10?cid=1010&v=0"
+      },
+      {
+        "event": "link",
+        "at": 1796961225.9459498,
+        "pid": 88089,
+        "key": "https://www.google.com/maps/place/An+14?cid=1014&v=0",
+        "token": "0c6090f5b48c4ca0bb13c456debdd3a4"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.9497867,
+        "pid": 88089,
+        "url": "https://www.google.com/maps/place/An+14?cid=1014&v=0"
+      }
+    ],
+    "3": [
+      {
+        "event": "query",
+        "at": 1796961225.0987904,
+        "pid": 88091,
+        "key": "qu\u00e1n nh\u1eadu Kh\u00e1nh H\u00f2a",
+        "token": "adde2b979b7e45e1a6a325de943561ec"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.1767373,
+        "pid": 88091,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+nh%E1%BA%ADu+Kh%C3%A1nh+H%C3%B2a"
+      },
+      {
+        "event": "query",
+        "at": 1796961225.6120875,
+        "pid": 88091,
+        "key": "qu\u00e1n l\u1ea9u n\u01b0\u1edbng Kh\u00e1nh H\u00f2a",
+        "token": "d4a89b37b6544195abb23ab4c41bd218"
+      },
+      {
+        "event": "navigation",
+        "at": 1796961225.6854305,
+        "pid": 88091,
+        "url": "https://www.google.com/maps/search/?api=1&query=qu%C3%A1n+l%E1%BA%A9u+n%C6%B0%E1%BB%9Bng+Kh%C3%A1nh+H%C3%B2a"
+      }
+    ]
+  },
+  "log": "SQLite /tmp/tmps5imcxk5/session: 2; /tmp/tmps5imcxk5/session/status.json\n"
+}

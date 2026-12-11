@@ -1,0 +1,15 @@
+initial contention run: [('COMPLETED', 9308), ('DISCOVERED', 1), ('RUNNING', 1)]
+SQLite fixture: {'COMPLETED': 9308, 'DISCOVERED': 1, 'RUNNING': 1} /workspace/Vendor_Scrapper_backup_02f/cli/queue-trial.sqlite
+Traceback (most recent call last):
+  File "/workspace/Vendor_Scrapper/run.py", line 23, in <module>
+    orchestrator.main()
+  File "/workspace/Vendor_Scrapper/restaurant/orchestrator.py", line 237, in main
+    return run_trial(args.queue_trial, args.workers, build_full_query_list(), args.output)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/restaurant/queue_trial.py", line 58, in run_trial
+    raise RuntimeError("Trial contains unfinished queries")
+RuntimeError: Trial contains unfinished queries
+SQLite fixture: {'COMPLETED': 9310} /workspace/Vendor_Scrapper_backup_02f/cli/queue-trial.sqlite
+SQLite fixture: {'COMPLETED': 9310} /workspace/Vendor_Scrapper_backup_02f/final-cli/queue-trial.sqlite
+SQLite fixture: {'COMPLETED': 9310} /workspace/Vendor_Scrapper_backup_02f/final-cli/queue-trial.sqlite
+[('fixture-29139', 2667), ('fixture-29145', 1974), ('fixture-29150', 2486), ('fixture-29154', 2183)]

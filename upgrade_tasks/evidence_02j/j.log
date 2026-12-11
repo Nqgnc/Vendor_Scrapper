@@ -1,0 +1,11 @@
+test_J01_to_J07_gold (test_quality.Quality.test_J01_to_J07_gold) ... ok
+test_J08_J09_identifiers (test_quality.Quality.test_J08_J09_identifiers) ... ok
+test_J10_J11_J12_J14_relations (test_quality.Quality.test_J10_J11_J12_J14_relations) ... ok
+test_J10_unproven_and_technical (test_quality.Quality.test_J10_unproven_and_technical) ... ok
+test_J13_race (test_quality.Quality.test_J13_race) ... ok
+test_copy_migration (test_quality.Quality.test_copy_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.824s
+
+OK

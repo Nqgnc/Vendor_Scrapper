@@ -1,0 +1,7 @@
+
+--- FIXTURE (/tmp/tmprdd_giru/mock.json) ---
+  * Tong so dia diem: 1
+  * Co so dien thoai: 0 (0.0%)
+  * Co Website:       0 (0.0%)
+[OK] Da xuat thanh cong 1 ban ghi sang: /tmp/tmprdd_giru/mock.xlsx
+PASS 5/5, retained module objects and original sys.path

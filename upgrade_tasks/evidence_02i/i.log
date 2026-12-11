@@ -1,0 +1,20 @@
+test_I01 (__main__.Recovery.test_I01) ... ok
+test_I02_I07_chromium (__main__.Recovery.test_I02_I07_chromium) ... ok
+test_I03_I11_detail (__main__.Recovery.test_I03_I11_detail) ... ok
+test_I04_I05_I06_I13 (__main__.Recovery.test_I04_I05_I06_I13) ... ok
+test_I08 (__main__.Recovery.test_I08) ... ok
+test_I08_I09_stale_cached_write (__main__.Recovery.test_I08_I09_stale_cached_write) ... ok
+test_I09_I10 (__main__.Recovery.test_I09_I10) ... ok
+test_I12_I14 (__main__.Recovery.test_I12_I14) ... ok
+test_detail_restriction_decision (__main__.Recovery.test_detail_restriction_decision) ... ok
+test_manifest_and_migrate_copy (__main__.Recovery.test_manifest_and_migrate_copy) ... ok
+test_persistent_crash_budget (__main__.Recovery.test_persistent_crash_budget) ... ok
+test_restricted_chromium_v5 (__main__.Recovery.test_restricted_chromium_v5) ... ok
+test_retained_full_payload (__main__.Recovery.test_retained_full_payload) ... ok
+test_shared_url_retry (__main__.Recovery.test_shared_url_retry) ... ok
+test_total_deadline (__main__.Recovery.test_total_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.152s
+
+OK

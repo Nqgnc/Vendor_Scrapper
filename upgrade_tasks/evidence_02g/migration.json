@@ -1,0 +1,51 @@
+{
+  "sources": [
+    {
+      "path": "data/data_restaurants.json",
+      "role": "master",
+      "items": 14711,
+      "sha256": "3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a"
+    },
+    {
+      "path": "runtime/Flag_Worker/flag_restaurant_worker1.json",
+      "role": "legacy_flag",
+      "items": 1,
+      "sha256": "9bade136f712e02588f3f1079f87a0c34868ca7d0376ebcf8b39d02096a7f798"
+    },
+    {
+      "path": "runtime/Flag_Worker/flag_restaurant_worker2.json",
+      "role": "legacy_flag",
+      "items": 1,
+      "sha256": "e458b461456f3be592c7b933309d646e1052b68e15626213d6a0b5df4363e223"
+    },
+    {
+      "path": "runtime/links_workers/links_restaurant_worker1.json",
+      "role": "links",
+      "items": 9997,
+      "sha256": "9fe04f8108a3d7e64c463c4cb20b3093cbd0e042cec4a319c86c8b2e8dffe992"
+    },
+    {
+      "path": "runtime/links_workers/links_restaurant_worker2.json",
+      "role": "links",
+      "items": 10075,
+      "sha256": "2e7a7f2771add407baecdd28b438933cc50a16994ce1a0000cf12547c4763380"
+    },
+    {
+      "path": "runtime/crawl_data/data-scraper-restaurant-1.json.merged",
+      "role": "worker",
+      "items": 324,
+      "sha256": "c0bcf0f909b8e43910171978ed9b85f975ada5762df346e41a86c54b09592b7f"
+    },
+    {
+      "path": "runtime/crawl_data/data-scraper-restaurant-2.json.merged",
+      "role": "worker",
+      "items": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "union_keys": 16878,
+  "receipts": 0,
+  "restored": true,
+  "export_sha256": "3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a",
+  "trial": "/workspace/Vendor_Scrapper_backup_02g/migration"
+}

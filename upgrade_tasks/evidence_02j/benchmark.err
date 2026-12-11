@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02j/benchmark.py", line 107, in <module>
+    print(json.dumps(dict(rep=rep,**run(size,ratio,model))),flush=True)
+                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Vendor_Scrapper/upgrade_tasks/evidence_02j/benchmark.py", line 81, in run
+    parts=pool.map(worker,[(p,i,queries,unique,model) for i in range(4)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/pool.py", line 774, in get
+    raise self._value
+multiprocessing.pool.MaybeEncodingError: Error sending result: '<multiprocessing.pool.ExceptionWithTraceback object at 0x7f78db48ac90>'. Reason: 'AttributeError("Can't get local object 'worker.<locals>.<lambda>'")'

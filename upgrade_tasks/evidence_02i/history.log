@@ -1,0 +1,4 @@
+v 1 original sha256 8708366ad5a2c220b39d75ad7e75119f8317843c79c189a8810e0283439dbbad
+v 2 original sha256 13736da66d7c564f6931756f4786d58a64a008cdf669a4eff601e66b09d41eaa
+v 3 original sha256 6282767c7923807ed5b96037127d282d55627685e6f62b40e85df601de5cb7ce
+history tables: ({'source': 7, 'source_item': 35109}, '271e63d213d5cdc3bae4d918266c991c7ba61e43fcc38a6ea8c18152a14060fa') restaurant rows: 14711, union keys: 16878, known edge: 1, invented: 0

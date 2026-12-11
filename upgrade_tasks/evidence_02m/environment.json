@@ -1,0 +1,20 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "sqlite": "3.53.1",
+  "playwright": "1.65.3",
+  "kernel": "6.18.64",
+  "runtime": "/workspace/.vendor-scrapper/venv/bin/python",
+  "browsers": [
+    "chromium-1255",
+    "chromium_headless_shell-1255",
+    "ffmpeg-1013"
+  ],
+  "headless_shell": "/workspace/.vendor-scrapper/browsers/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+  "head": "a20b9383820d9e80c7fc351002e86ab46cdc2a5c",
+  "shell_version": "Google Chrome for Testing 159.0.8154.6",
+  "source_sha256": {
+    "restaurant/supervisor.py": "02805ce955927e4bcb7294e468900b83253484daacbea9a770bebca575634b8e",
+    "restaurant/coordinator.py": "52fb6ca575a8dcc8857f8b184f8983845d21858e41a402c3126f97036d74dd2d",
+    "restaurant/detail.py": "b741b6e7992411fed63dbb5ff8f0f5315f34bf7d4095d727f1483830574e3c02"
+  }
+}

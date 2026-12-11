@@ -1,0 +1,25 @@
+Đề xuất 02C và các task sau; chưa tạo thư mục/module dưới đây.
+Vendor_Scrapper/
+  run.py                         CLI Linux tương thích, chuyển vào điều phối nhà hàng
+  restaurant/
+    queries.py                   build_full_query_list nguyên văn và nguyên thứ tự
+    maps_scraper.py              tìm kiếm, cuộn, trích xuất chi tiết
+    maps_access.py               dừng khi truy cập bị hạn chế
+    filters.py                   quyết định ngành có bằng chứng
+    identity.py                  khóa và alias địa điểm
+    run_store.py                 SQLite, query–link–place, lease, checkpoint
+    workers.py                   điều phối và vòng đời browser
+    monitor.py                   CPU, RAM, zombie, heartbeat
+    restaurant_export.py         snapshot nhất quán → JSON 12 trường
+  config/                        cấu hình dùng chung, không lưu bí mật
+  data/output/                   JSON công bố
+  runtime/<run-id>/              store, log, trạng thái, file tạm tách phiên
+  tools/                         đăng nhập tùy chọn, thống kê/Excel nhà hàng
+  tests/fixtures/                dữ liệu giả và đối chứng, không gọi Maps mặc định
+  docs/                          vận hành, hợp đồng dữ liệu
+  upgrade_tasks/                 giữ báo cáo và bằng chứng theo đường dẫn ổn định
+  archive/                       snapshot công cụ lịch sử, dữ liệu cũ có kiểm hash
+  README.md                      điểm vào tài liệu
+  pyproject.toml                 manifest đề xuất cho 02O
+Runtime Python và browser cache tiếp tục tách khỏi checkout. Gốc data/runtime cấu hình bằng pathlib;
+bốn worker dùng một store của run, lease riêng, mỗi worker ghi log riêng. Không tạo bốn bản tổng.

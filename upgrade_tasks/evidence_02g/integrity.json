@@ -1,0 +1,29 @@
+{
+  "snapshot": "06be81893b52043a13638ddd42dbdf84f9a58e91e25237c2e778a9294e46f896",
+  "originals": 142,
+  "changed": [
+    "restaurant/query_queue.py",
+    "restaurant/run_store.py"
+  ],
+  "protected": {
+    "data/data_restaurants.json": "3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a",
+    "runtime/Flag_Worker/flag_restaurant_worker1.json": "9bade136f712e02588f3f1079f87a0c34868ca7d0376ebcf8b39d02096a7f798",
+    "runtime/Flag_Worker/flag_restaurant_worker2.json": "e458b461456f3be592c7b933309d646e1052b68e15626213d6a0b5df4363e223",
+    "runtime/crawl_data/data-scraper-restaurant-1.json.merged": "c0bcf0f909b8e43910171978ed9b85f975ada5762df346e41a86c54b09592b7f",
+    "runtime/crawl_data/data-scraper-restaurant-2.json.merged": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "runtime/links_workers/links_restaurant_worker1.json": "9fe04f8108a3d7e64c463c4cb20b3093cbd0e042cec4a319c86c8b2e8dffe992",
+    "runtime/links_workers/links_restaurant_worker2.json": "2e7a7f2771add407baecdd28b438933cc50a16994ce1a0000cf12547c4763380"
+  },
+  "queries": 9310,
+  "query_sha256": "05dcfebfbd68505b83fa5c025075230096cdcb2636581d4c3c3102cf231cb699",
+  "replay": {
+    "reference": 23,
+    "old": 22,
+    "new": 23,
+    "recovered": [
+      "https://www.google.com/maps/place/H%C3%B2n+C%C3%B2+Resort+-+C%C3%A0+N%C3%A1/data=!4m10!3m9!1s0x3177296c9d644477:0xcb7e2e686a94dce8!5m2!4m1!1i2!8m2!3d11.3341054!4d108.8731776!16s%2Fg%2F1wf1_b44!19sChIJd0RknWwpdzER6NyUamgufss?authuser=0&hl=en&g_ep=EgoyMDI2MTIwNy4wIJJjKgBIAVAD&rclk=1"
+    ],
+    "missing": [],
+    "extra": []
+  }
+}

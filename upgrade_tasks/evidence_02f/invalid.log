@@ -1,0 +1,4 @@
+Vendor_Scrapper ['--restaurant', '--typo'] 2
+Vendor_Scrapper ['--type', 'bad'] 2
+Vendor_Scrapper ['--restaurant', '--workers', 'four'] 2
+Vendor_Scrapper [] 2

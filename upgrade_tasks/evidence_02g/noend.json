@@ -1,0 +1,46 @@
+{
+ "state": "INCOMPLETE",
+ "reason": "technical limit",
+ "samples": [
+  {
+   "query": "bistro xã Phước Trung Bác Ái Ninh Thuận",
+   "verified": true,
+   "url": "https://www.google.com/maps/search/?api=1&query=bistro+x%C3%A3+Ph%C6%B0%E1%BB%9Bc+Trung+B%C3%A1c+%C3%81i+Ninh+Thu%E1%BA%ADn",
+   "echo": "bistro xã Phước Trung Bác Ái Ninh Thuận",
+   "feed": true,
+   "loading": false,
+   "feedRevision": 4,
+   "restricted": null,
+   "end": null,
+   "empty": null,
+   "single": false,
+   "title": null,
+   "top": 0,
+   "height": 120,
+   "viewport": 120,
+   "step": 1,
+   "observed": 4,
+   "sent": "https://www.google.com/maps/search/?api=1&query=bistro+x%C3%A3+Ph%C6%B0%E1%BB%9Bc+Trung+B%C3%A1c+%C3%81i+Ninh+Thu%E1%BA%ADn",
+   "pending": 0,
+   "settled_seconds": 0.0,
+   "links": [
+    "https://www.google.com/maps/place/A/?cid=1",
+    "https://www.google.com/maps/place/Branch/?cid=3",
+    "https://www.google.com/maps/place/Branch/?cid=4",
+    "https://www.google.com/maps/place/Hon+Co+Resort/?cid=2"
+   ],
+   "new": [
+    "https://www.google.com/maps/place/A/?cid=1",
+    "https://www.google.com/maps/place/Branch/?cid=3",
+    "https://www.google.com/maps/place/Branch/?cid=4",
+    "https://www.google.com/maps/place/Hon+Co+Resort/?cid=2"
+   ]
+  }
+ ],
+ "saved": [
+  "https://www.google.com/maps/place/A/?cid=1",
+  "https://www.google.com/maps/place/Branch/?cid=3",
+  "https://www.google.com/maps/place/Branch/?cid=4",
+  "https://www.google.com/maps/place/Hon+Co+Resort/?cid=2"
+ ]
+}

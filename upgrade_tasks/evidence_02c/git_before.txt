@@ -1,0 +1,76 @@
+ D Danh_sach_Khach_san.xlsx
+ D Flag_Worker/flag_worker2.json
+ D "Folder_ThamKhao/Nh\303\240 h\303\240ng H\303\240 N\341\273\231i T\341\273\225ng 9000+ d\341\273\257 li\341\273\207u.xlsx"
+ D Json_for_restaurant/all_categories.json
+ D Json_for_restaurant/category_analysis.json
+ D Json_for_restaurant/excluded_categories.json
+ D Json_for_restaurant/fnb_query_coverage.json
+ D Json_for_restaurant/fnb_search_queries.json
+ M MENU_CHAY.bat
+ M README.md
+ D __pycache__/build_queries_excluding.cpython-310.pyc
+ D __pycache__/build_queries_excluding.cpython-312.pyc
+ D __pycache__/clean_bad_cuisines.cpython-314.pyc
+ D __pycache__/email_harvester_v3.cpython-314.pyc
+ D __pycache__/location_filter.cpython-310.pyc
+ D __pycache__/location_filter.cpython-312.pyc
+ D __pycache__/location_filter.cpython-314.pyc
+ D __pycache__/login_account.cpython-310.pyc
+ D __pycache__/map_scraper_hanoi_spa.cpython-310.pyc
+ D __pycache__/map_scraper_hanoi_spa.cpython-312.pyc
+ D __pycache__/map_scraper_hanoi_spa.cpython-314.pyc
+ D __pycache__/map_scraper_restaurant.cpython-310.pyc
+ D __pycache__/map_scraper_restaurant.cpython-312.pyc
+ D __pycache__/run.cpython-310.pyc
+ D __pycache__/run.cpython-312.pyc
+ D __pycache__/run.cpython-314.pyc
+ D __pycache__/web_classify.cpython-310.pyc
+ D __pycache__/web_classify.cpython-312.pyc
+ D __pycache__/web_classify.cpython-314.pyc
+ D backfill_cuisine_type.py
+ D build_fnb_analysis.py
+ D build_queries_excluding.py
+ D clean_bad_cuisines.py
+ D clean_data.py
+ D data.json
+ D data.json.backup
+ D data_removed_locations.json
+ M email_harvester_v3.py
+ M export_excel.py
+ D location_filter.py
+ M map_scraper_hanoi_spa.py
+ D map_scraper_hanoi_spa.py.hb_vp_pt.bak
+ M map_scraper_restaurant.py
+ D map_scraper_restaurant.py.bak
+ D map_scraper_restaurant.py.before_update_from_downloads.bak
+ D merge_scraped_into_data.py
+ M run.py
+ D run_backfill_cuisine.py
+ M thong_ke.py
+ D web_classify.py
+?? upgrade_tasks/TASK_01A_DATA_INTEGRITY.md
+?? upgrade_tasks/TASK_01B1_BUSINESS_LOGIC.md
+?? upgrade_tasks/TASK_01B_DATA_QUALITY.md
+?? upgrade_tasks/TASK_01C_VM_ENVIRONMENT.md
+?? upgrade_tasks/TASK_01D_GOOGLE_MAPS_VALIDATION.md
+?? upgrade_tasks/TASK_01_CODE_UNDERSTANDING.md
+?? upgrade_tasks/TASK_02A_SOURCE_CODE_AUDIT.md
+?? upgrade_tasks/TASK_02B_LEGACY_REMOVAL.md
+?? upgrade_tasks/TASK_02_UPGRADE_ARCHITECTURE.md
+?? upgrade_tasks/evidence_01d/events.jsonl
+?? upgrade_tasks/evidence_01d/links_workers/links_restaurant_worker1.json
+?? upgrade_tasks/evidence_01d/probe.py
+?? upgrade_tasks/evidence_01d/query.json
+?? upgrade_tasks/evidence_01d/worker.log
+?? upgrade_tasks/evidence_02a/data_baseline.json
+?? upgrade_tasks/evidence_02a/dependency_map.md
+?? upgrade_tasks/evidence_02a/directory_tree.txt
+?? upgrade_tasks/evidence_02a/file_inventory.csv
+?? upgrade_tasks/evidence_02a/proposed_directory_tree.txt
+?? upgrade_tasks/evidence_02a/query_baseline.json
+?? upgrade_tasks/evidence_02a/query_baseline.sha256
+?? upgrade_tasks/evidence_02b/after.txt
+?? upgrade_tasks/evidence_02b/before.txt
+?? upgrade_tasks/evidence_02b/changes.csv
+?? upgrade_tasks/evidence_02b/offline.log
+?? upgrade_tasks/evidence_02b/validate_offline.py

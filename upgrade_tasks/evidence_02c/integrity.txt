@@ -1,0 +1,4 @@
+Baseline trước: 54 file. Đối chiếu 7 file chuyển vị trí, 8 UNKNOWN và toàn bộ báo cáo/bằng chứng trước: PASS.
+Query nguyên văn: PASS; 9310/9310, 05dcfebfbd68505b83fa5c025075230096cdcb2636581d4c3c3102cf231cb699
+Tổng: 14711 3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a
+Hàm merge, split_list và source build_full_query_list: PASS

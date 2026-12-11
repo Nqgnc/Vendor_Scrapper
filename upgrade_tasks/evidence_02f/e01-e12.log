@@ -1,0 +1,25 @@
+test_E01_invalid_master (test_storage_integrity.StorageTests.test_E01_invalid_master) ... ok
+test_E02_invalid_worker (test_storage_integrity.StorageTests.test_E02_invalid_worker) ... ok
+test_E03_concurrent_merge (test_storage_integrity.StorageTests.test_E03_concurrent_merge) ... Đã đối soát 3 bản ghi ĐỊA ĐIỂM: /tmp/tmpyl31g1da/master.json
+Đã đối soát 4 bản ghi ĐỊA ĐIỂM: /tmp/tmpyl31g1da/master.json
+Đã đối soát 5 bản ghi ĐỊA ĐIỂM: /tmp/tmpyl31g1da/master.json
+Đã đối soát 6 bản ghi ĐỊA ĐIỂM: /tmp/tmpyl31g1da/master.json
+ok
+test_E04_crash_at_replace (test_storage_integrity.StorageTests.test_E04_crash_at_replace) ... ok
+test_E05_commit_boundary (test_storage_integrity.StorageTests.test_E05_commit_boundary) ... Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmp3nczgx7f/master.json
+ok
+test_E06_rollback_and_constraints (test_storage_integrity.StorageTests.test_E06_rollback_and_constraints) ... ok
+test_E07_concurrent_writes (test_storage_integrity.StorageTests.test_E07_concurrent_writes) ... ok
+test_E08_restore (test_storage_integrity.StorageTests.test_E08_restore) ... ok
+test_E09_source_identity (test_storage_integrity.StorageTests.test_E09_source_identity) ... ok
+test_E10_session_binding (test_storage_integrity.StorageTests.test_E10_session_binding) ... ok
+test_E11_space_lock_and_write (test_storage_integrity.StorageTests.test_E11_space_lock_and_write) ... ok
+test_E12_replay (test_storage_integrity.StorageTests.test_E12_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.434s
+
+OK
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpoq7ffjvb/master.json
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpew7nwnof/master.json
+Đã đối soát 2 bản ghi ĐỊA ĐIỂM: /tmp/tmpew7nwnof/master.json

@@ -1,0 +1,80 @@
+[
+  [
+    0,
+    "51177",
+    "search start",
+    30280.742329807
+  ],
+  [
+    2,
+    "51179",
+    "search start",
+    30280.748099892
+  ],
+  [
+    1,
+    "51178",
+    "search start",
+    30280.769993301
+  ],
+  [
+    3,
+    "51180",
+    "search start",
+    30280.780944055
+  ],
+  [
+    3,
+    "51180",
+    "search end",
+    30280.782903728
+  ],
+  [
+    3,
+    "51180",
+    "detail https://www.google.com/maps/place/A",
+    30280.785632079
+  ],
+  [
+    3,
+    "51180",
+    "detail https://www.google.com/maps/place/p3",
+    30280.787158469
+  ],
+  [
+    0,
+    "51177",
+    "search end",
+    30280.790534802
+  ],
+  [
+    0,
+    "51177",
+    "detail https://www.google.com/maps/place/p0",
+    30280.792631792
+  ],
+  [
+    2,
+    "51179",
+    "search end",
+    30280.802030737
+  ],
+  [
+    2,
+    "51179",
+    "detail https://www.google.com/maps/place/p2",
+    30280.804279055
+  ],
+  [
+    1,
+    "51178",
+    "search end",
+    30280.813984331
+  ],
+  [
+    1,
+    "51178",
+    "detail https://www.google.com/maps/place/p1",
+    30280.8159282
+  ]
+]

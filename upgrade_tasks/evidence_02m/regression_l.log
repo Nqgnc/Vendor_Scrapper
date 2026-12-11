@@ -1,0 +1,17 @@
+SQLite /tmp/tmpc7fj5ovn/session: 0; /tmp/tmpc7fj5ovn/session/status.json
+search DONE new searches 2 previous resolved URLs 0
+SQLite /tmp/tmpugvair0q/session: 0; /tmp/tmpugvair0q/session/status.json
+boundary DONE new searches 0 previous resolved URLs 0
+SQLite /tmp/tmpi8eo1psj/session: 0; /tmp/tmpi8eo1psj/session/status.json
+detail DONE new searches 0 previous resolved URLs 1
+SQLite /tmp/tmprc2t0fxu/session: 0; /tmp/tmprc2t0fxu/session/status.json
+retry DONE new searches 1 previous resolved URLs 0
+SQLite /tmp/tmpwe5f92t6/session: 0; /tmp/tmpwe5f92t6/session/status.json
+unpublished DONE new searches 0 previous resolved URLs 6
+blocked INCOMPLETE [0, 0]
+detail-timeout INCOMPLETE [0, 0]
+restricted RESTRICTED [0, 0]
+publisher EXPORT_ERROR [0, 0]
+shared DONE [0, 0]
+SQLite /tmp/tmpfnvf555k/session: 4; /tmp/tmpfnvf555k/session/status.json
+kill PROCESS_ERROR [-9, 0]

@@ -1,0 +1,1 @@
+"""Local restaurant data utilities."""

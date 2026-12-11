@@ -1,0 +1,16 @@
+test_F05_F06_F08 (__main__.QueueTests.test_F05_F06_F08) ... ok
+test_F10_F11 (__main__.QueueTests.test_F10_F11) ... ok
+test_F13_historical_copy (__main__.QueueTests.test_F13_historical_copy) ... ok
+test_full_manifest_F01_F02_F03_F04_F07_F09_F12 (__main__.QueueTests.test_full_manifest_F01_F02_F03_F04_F07_F09_F12) ... v1/v2/restore history digest 48c6a95538fc6e2e70e573befb612ec930b62009428cb022b281e22a462cea9a
+workers 1 {'COMPLETED': 350, 'PENDING': 8960}
+workers 2 {'COMPLETED': 1050, 'PENDING': 8260}
+workers 4 {'COMPLETED': 2450, 'PENDING': 6860}
+workers 1 {'COMPLETED': 9310}
+ok
+test_resume_before_last_lease_expires (__main__.QueueTests.test_resume_before_last_lease_expires) ... ID sets equal; claims 9311 reclaimed ID 41add5af5332a071055d87343bbf13f50e8c28a495530866bb4b4be82fbcf443 owners 9 set digest 15b3613d085b5334abf0a2ffc969ef0ed10b4da5b9ea98cdd5bfa4056b53a1e0
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 29.013s
+
+OK

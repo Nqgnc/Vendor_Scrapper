@@ -1,0 +1,17 @@
+browser PASS Counter({0: 1, 1: 1, 2: 1, 3: 1})
+renderer PASS Counter({0: 1, 1: 1, 2: 1, 3: 1})
+before PASS Counter({0: 2, 1: 1, 2: 1, 3: 1})
+detail PASS Counter({0: 2, 1: 1, 2: 1, 3: 1})
+during PASS Counter({0: 2, 1: 1, 2: 1, 3: 1})
+link-tx PASS Counter({0: 2, 1: 1, 2: 1, 3: 1})
+link-after PASS Counter({0: 2, 1: 1, 2: 1, 3: 1})
+Two healthy partitions continued between injection and replacement {2: 6, 3: 2}
+heartbeat heartbeat expired heartbeat advance -0.153
+hang main deadline exceeded heartbeat advance 7.434
+callback main deadline exceeded heartbeat advance 7.444
+budget PASS across manual Resume
+pagebudget PASS across manual Resume
+browserbudget PASS across manual Resume
+fence stale write rejected during replacement's active lease
+fence-link stale write rejected during replacement's active lease
+All persisted assertions passed

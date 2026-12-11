@@ -1,0 +1,26 @@
+{
+  "snapshot": "2dc15aab06cc966f376cd5f9e06e5e7cce292aa763cb807a81b7f6a87ea222ed  post_02l.tar.gz",
+  "original_files": 317,
+  "restored": 422,
+  "changed": [
+    "restaurant/coordinator.py",
+    "restaurant/detail.py"
+  ],
+  "protected": {
+    "data/data_restaurants.json": "3197d3e913e569781ea9f5a692691d04dfc07438801c395d021de9caeb63883a",
+    "runtime/Flag_Worker/flag_restaurant_worker1.json": "9bade136f712e02588f3f1079f87a0c34868ca7d0376ebcf8b39d02096a7f798",
+    "runtime/Flag_Worker/flag_restaurant_worker2.json": "e458b461456f3be592c7b933309d646e1052b68e15626213d6a0b5df4363e223",
+    "runtime/crawl_data/data-scraper-restaurant-1.json.merged": "c0bcf0f909b8e43910171978ed9b85f975ada5762df346e41a86c54b09592b7f",
+    "runtime/crawl_data/data-scraper-restaurant-2.json.merged": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "runtime/links_workers/links_restaurant_worker1.json": "9fe04f8108a3d7e64c463c4cb20b3093cbd0e042cec4a319c86c8b2e8dffe992",
+    "runtime/links_workers/links_restaurant_worker2.json": "2e7a7f2771add407baecdd28b438933cc50a16994ce1a0000cf12547c4763380"
+  },
+  "unknown": 8,
+  "history": 14711,
+  "converted_fields": {
+    "totalScore": 81,
+    "address": 37
+  },
+  "query_count": 9310,
+  "query_sha": "05dcfebfbd68505b83fa5c025075230096cdcb2636581d4c3c3102cf231cb699"
+}
