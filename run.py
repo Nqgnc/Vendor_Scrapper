@@ -155,7 +155,7 @@ def prepare_worker_profile(worker_idx):
 
 
 # ==================== PHẦN 1: QUẢN LÝ CÀO MAPS (SCRAPE) ====================
-def run_scrape(target_type, num_workers, show_browser, max_results=10000, custom_output=None, use_auth=True):
+def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True):
     if target_type == "restaurant":
         script_name = DEFAULT_RESTAURANT_SCRIPT
         main_file = custom_output or DEFAULT_RESTAURANT_FILE
@@ -581,7 +581,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2, help="Số lượng tiến trình chạy song song (Mặc định: 2)")
     parser.add_argument("--show", action="store_true", help="Hiển thị trình duyệt Chrome khi cào (Mặc định: chạy ngầm headless)")
     parser.add_argument("--no-auth", action="store_true", help="Chạy trình duyệt trắng, bỏ qua tài khoản Google đã kích hoạt")
-    parser.add_argument("--max-results", type=int, default=100000, help="Số lượng địa điểm tối đa mỗi worker cần thu thập (Mặc định: 10000)")
+    parser.add_argument("--max-results", type=int, default=500000, help="Số lượng địa điểm tối đa mỗi worker cần thu thập (Mặc định: 500000)")
     parser.add_argument("--output", type=str, default=None, help="Tùy chỉnh file dữ liệu chính (mặc định: data.json cho hotel, data_restaurants.json cho restaurant)")
 
     args = parser.parse_args()
