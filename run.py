@@ -109,6 +109,23 @@ def prompt_target_type(action_name="cào Maps"):
         return "hotel"
 
 
+def prompt_scrape_step():
+    """Hiển thị menu chọn quy trình cào Maps độc lập (Bước 1: Cào Links | Bước 2: Cào Thông tin chi tiết)."""
+    print("\n" + "=" * 60)
+    print("  BẠN MUỐN THỰC HIỆN QUY TRÌNH NÀO?")
+    print("  [1] Cào Links địa điểm theo Query từ Google Maps (Bước 1)")
+    print("  [2] Cào Thông tin chi tiết từ bộ Links đã có (Bước 2)")
+    print("=" * 60)
+    try:
+        choice = input("Nhập lựa chọn [1 hoặc 2] (mặc định 1): ").strip()
+        if choice == "2":
+            return 2
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print("\n[!] Mặc định chọn [1] Cào Links.")
+        return 1
+
+
 # ==================== QUẢN LÝ PROFILE ĐĂNG NHẬP MULTI-WORKER ====================
 MASTER_PROFILE_DIR = "chrome_profile_master"
 WORKER_PROFILES_ROOT = "chrome_profiles"
@@ -125,6 +142,43 @@ PROFILE_IGNORE_PATTERNS = shutil.ignore_patterns(
     "*.lock",
     "lockfile",
 )
+CACHE_CLEAN_DIRS = [
+    "Cache",
+    "Code Cache",
+    "GPUCache",
+    "GrShaderCache",
+    "ShaderCache",
+    "DawnGraphiteCache",
+    "DawnWebGPUCache",
+]
+
+
+def clean_all_worker_caches():
+    """Dọn sạch các thư mục Cache rác trong toàn bộ chrome_profiles/worker_* sau khi các worker đã dừng."""
+    if not os.path.isdir(WORKER_PROFILES_ROOT):
+        return 0
+    freed_bytes = 0
+    for w_name in os.listdir(WORKER_PROFILES_ROOT):
+        w_dir = os.path.join(WORKER_PROFILES_ROOT, w_name)
+        def_dir = os.path.join(w_dir, "Default")
+        if not os.path.isdir(def_dir):
+            continue
+        for c_name in CACHE_CLEAN_DIRS:
+            target = os.path.join(def_dir, c_name)
+            if os.path.isdir(target):
+                try:
+                    for dp, _, fns in os.walk(target):
+                        for fn in fns:
+                            try:
+                                freed_bytes += os.path.getsize(os.path.join(dp, fn))
+                            except OSError:
+                                pass
+                    shutil.rmtree(target, ignore_errors=True)
+                except Exception:
+                    pass
+    if freed_bytes > 0:
+        print(f"[*] 🧹 Đã tự động dọn {freed_bytes / (1024 * 1024):.1f} MB cache trình duyệt trong '{WORKER_PROFILES_ROOT}/' (giữ nguyên đăng nhập).")
+    return freed_bytes
 
 
 def is_master_profile_activated():
@@ -155,7 +209,30 @@ def prepare_worker_profile(worker_idx):
 
 
 # ==================== PHẦN 1: QUẢN LÝ CÀO MAPS (SCRAPE) ====================
-def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True):
+def check_links_exist_for_step2(target_type, num_workers):
+    """Kiểm tra xem trong links_workers/ đã có file links hợp lệ (khác rỗng) cho Bước 2 chưa."""
+    links_folder = "links_workers"
+    total_links = 0
+    found_files = []
+    for idx in range(num_workers):
+        w_id = idx + 1
+        if target_type == "restaurant":
+            lf = os.path.join(links_folder, f"links_restaurant_worker{w_id}.json")
+        else:
+            lf = os.path.join(links_folder, f"links_worker{w_id}.json")
+        if os.path.exists(lf):
+            try:
+                with open(lf, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, list) and len(data) > 0:
+                    total_links += len(data)
+                    found_files.append((lf, len(data)))
+            except Exception:
+                pass
+    return total_links, found_files
+
+
+def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True, step_mode=None):
     if target_type == "restaurant":
         script_name = DEFAULT_RESTAURANT_SCRIPT
         main_file = custom_output or DEFAULT_RESTAURANT_FILE
@@ -165,11 +242,31 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         main_file = custom_output or DEFAULT_HOTEL_FILE
         label = "KHÁCH SẠN"
 
+    if step_mode not in (1, 2):
+        step_mode = prompt_scrape_step()
+
+    step_label = "BƯỚC 1 - CÀO LINKS TỪ QUERY" if step_mode == 1 else "BƯỚC 2 - CÀO THÔNG TIN CHI TIẾT TỪ LINKS"
+
     print("=" * 60)
     print(f"  BẮT ĐẦU QUÉT {label} TỪ GOOGLE MAPS")
+    print(f"  Quy trình: {step_label}")
     print(f"  Script sử dụng: '{script_name}'")
-    print(f"  Tệp dữ liệu đích: '{main_file}'")
+    if step_mode == 2:
+        print(f"  Tệp dữ liệu đích: '{main_file}'")
     print("=" * 60)
+
+    if step_mode == 2:
+        total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
+        if total_links == 0:
+            print("\n" + "=" * 60)
+            print("  [!] KHÔNG THỂ THỰC HIỆN BƯỚC 2 (CÀO THÔNG TIN CHI TIẾT)")
+            print("  Lý do: Chưa có bộ links nào trong thư mục 'links_workers/' (hoặc file rỗng).")
+            print("  ➜ Vui lòng chạy quy trình [1] (Cào Links) trước để thu thập links!")
+            print("=" * 60)
+            return
+        print(f"[*] Đã tìm thấy tổng cộng {total_links} links sẵn sàng cào chi tiết:")
+        for lf, cnt in found_files:
+            print(f"    - {lf}: {cnt} links")
 
     scraper_mod = load_maps_scraper_module(script_name)
     if not scraper_mod:
@@ -178,12 +275,14 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
 
     extract_key = get_extract_key_func(scraper_mod)
 
-    # Lấy toàn bộ danh sách query
-    all_queries = scraper_mod.build_full_query_list()
-    print(f"[*] Tổng số search queries {label.lower()}: {len(all_queries)}")
+    if step_mode == 1:
+        # Lấy toàn bộ danh sách query cho Bước 1
+        all_queries = scraper_mod.build_full_query_list()
+        print(f"[*] Tổng số search queries {label.lower()}: {len(all_queries)}")
+        query_parts = split_list(all_queries, num_workers)
+    else:
+        query_parts = [[] for _ in range(num_workers)]
 
-    # Chia query cho các worker
-    query_parts = split_list(all_queries, num_workers)
     processes = []
     worker_files = []
 
@@ -194,6 +293,12 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
     os.makedirs(crawl_data_folder, exist_ok=True)
     os.makedirs(links_workers_folder, exist_ok=True)
     os.makedirs(flags_workers_folder, exist_ok=True)
+    stop_signal_file = os.path.join(crawl_data_folder, ".stop_signal")
+    if os.path.exists(stop_signal_file):
+        try:
+            os.remove(stop_signal_file)
+        except Exception:
+            pass
     print(f"[*] Đã xác nhận các thư mục: '{crawl_data_folder}/', '{links_workers_folder}/', '{flags_workers_folder}/'")
 
     auth_active = False
@@ -227,15 +332,16 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
 
     print(f"[*] Đang khởi chạy {num_workers} tiến trình cào {label.lower()} song song...")
     for idx, queries in enumerate(query_parts):
-        # Đảo ngược thứ tự cho các worker lẻ để quét xen kẽ ngược-xuôi
-        if idx % 2 == 1:
-            queries = queries[::-1]
-
-        queries_file = f"map_queries_{target_type}_{idx + 1}.json"
         output_file = os.path.join(crawl_data_folder, f"data-scraper-{target_type}-{idx + 1}.json")
-
-        with open(queries_file, "w", encoding="utf-8") as f:
-            json.dump(queries, f, ensure_ascii=False, indent=2)
+        if step_mode == 1:
+            # Đảo ngược thứ tự cho các worker lẻ để quét xen kẽ ngược-xuôi
+            if idx % 2 == 1:
+                queries = queries[::-1]
+            queries_file = f"map_queries_{target_type}_{idx + 1}.json"
+            with open(queries_file, "w", encoding="utf-8") as f:
+                json.dump(queries, f, ensure_ascii=False, indent=2)
+        else:
+            queries_file = ""
 
         # Xóa file .done cũ của worker này nếu có
         done_marker = output_file + ".done"
@@ -248,7 +354,7 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         worker_files.append((output_file, queries_file))
 
         # Command khởi chạy worker
-        cmd = [sys.executable, script_name, output_file, queries_file, main_file, str(max_results)]
+        cmd = [sys.executable, script_name, output_file, queries_file, main_file, str(max_results), f"--step={step_mode}"]
         if auth_active:
             if num_workers == 1:
                 worker_profile_dir = os.path.join(os.getcwd(), MASTER_PROFILE_DIR)
@@ -262,10 +368,16 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
 
         p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
         processes.append(p)
-        print(f"    - Worker {idx + 1} chạy với query: {queries_file} -> {output_file}")
+        if step_mode == 1:
+            print(f"    - Worker {idx + 1} [Bước 1 - Cào Links] query: {queries_file} -> links_workers/")
+        else:
+            print(f"    - Worker {idx + 1} [Bước 2 - Cào Chi Tiết] -> {output_file}")
         time.sleep(2)
 
-    print(f"\n[*] Đang giám sát các worker cào {label.lower()}... (Nhấn Ctrl+C để dừng và gộp ngay)")
+    if step_mode == 1:
+        print(f"\n[*] Đang giám sát các worker CÀO LINKS {label.lower()}... (Nhấn Ctrl+C để dừng và lưu cờ)")
+    else:
+        print(f"\n[*] Đang giám sát các worker CÀO CHI TIẾT {label.lower()}... (Nhấn Ctrl+C để dừng và gộp ngay)")
     try:
         while True:
             all_done = True
@@ -283,15 +395,58 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
                 break
             time.sleep(15)
     except KeyboardInterrupt:
-        print("\n[!] Dừng cào sớm theo yêu cầu. Đang tắt các tiến trình...")
+        print("\n[!] Dừng cào sớm theo yêu cầu. Đang gửi tín hiệu DỪNG MỀM để các worker lưu hết dữ liệu & cờ...")
+        try:
+            with open(stop_signal_file, "w", encoding="utf-8"):
+                pass
+        except Exception:
+            pass
+
+        # Đợi tối đa 12 giây cho các worker tự lưu dữ liệu, cờ và thoát êm đẹp
+        wait_deadline = time.time() + 12.0
+        while time.time() < wait_deadline:
+            if all(p.poll() is not None for p in processes):
+                break
+            time.sleep(0.5)
+
+        # Nếu vẫn còn worker nào bị treo chưa tự thoát -> mới ép dừng
         for p in processes:
+            if p.poll() is None:
+                try:
+                    p.terminate()
+                    p.wait(timeout=2)
+                except Exception:
+                    pass
+        time.sleep(0.5)
+
+    # Dọn file tín hiệu dừng mềm (0 byte) ngay sau khi các worker đã tắt hoàn toàn
+    if os.path.exists(stop_signal_file):
+        try:
+            os.remove(stop_signal_file)
+        except Exception:
+            pass
+
+    if step_mode == 1:
+        # Bước 1 chỉ gom links vào links_workers/, KHÔNG gộp vào data_restaurants.json
+        for _, queries_file in worker_files:
             try:
-                p.terminate()
+                if queries_file and os.path.exists(queries_file):
+                    os.remove(queries_file)
             except Exception:
                 pass
+        total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
+        print("\n" + "=" * 60)
+        print(f"✅ HOÀN TẤT / TẠM DỪNG BƯỚC 1 (CÀO LINKS {label})!")
+        for lf, cnt in found_files:
+            print(f"   - {lf}: {cnt} links đã lưu")
+        print(f"   - Tổng cộng links hiện có: {total_links} (sẵn sàng cho Bước 2)")
+        print("=" * 60)
+    else:
+        # Bước 2: Gộp kết quả cào chi tiết Maps vào file tổng
+        merge_scraper_results(worker_files, main_file, extract_key, label)
 
-    # Gộp kết quả cào Maps
-    merge_scraper_results(worker_files, main_file, extract_key, label)
+    # Tự động dọn sạch Cache của toàn bộ worker sau khi phiên chạy kết thúc (kể cả khi dừng bằng Ctrl+C)
+    clean_all_worker_caches()
 
 
 def merge_scraper_results(worker_files, main_file, extract_key, label="ĐỊA ĐIỂM"):
@@ -583,6 +738,7 @@ def main():
     parser.add_argument("--no-auth", action="store_true", help="Chạy trình duyệt trắng, bỏ qua tài khoản Google đã kích hoạt")
     parser.add_argument("--max-results", type=int, default=500000, help="Số lượng địa điểm tối đa mỗi worker cần thu thập (Mặc định: 500000)")
     parser.add_argument("--output", type=str, default=None, help="Tùy chỉnh file dữ liệu chính (mặc định: data.json cho hotel, data_restaurants.json cho restaurant)")
+    parser.add_argument("--step", type=int, choices=[1, 2], default=None, help="Chọn bước cào Maps: 1 (Cào Links) hoặc 2 (Cào Thông tin chi tiết)")
 
     args = parser.parse_args()
 
@@ -627,7 +783,7 @@ def main():
 
     # Thực thi hành động
     if is_scrape:
-        run_scrape(target_type, args.workers, args.show, args.max_results, args.output, use_auth=not args.no_auth)
+        run_scrape(target_type, args.workers, args.show, args.max_results, args.output, use_auth=not args.no_auth, step_mode=args.step)
     else:
         run_harvest(target_type, args.workers, args.show, args.output)
 

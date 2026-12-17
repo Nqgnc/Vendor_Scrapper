@@ -1,0 +1,7 @@
+# Bỏ qua toàn bộ các file dữ liệu và tiến trình trong 3 thư mục
+crawl_data/*
+Flag_Worker/*
+links_workers/*
+!crawl_data/.gitkeep
+!Flag_Worker/.gitkeep
+!links_workers/.gitkeep

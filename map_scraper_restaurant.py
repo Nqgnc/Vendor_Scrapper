@@ -3,6 +3,7 @@ import time
 import json
 import re
 import os
+import shutil
 import signal
 import datetime
 from urllib.parse import unquote
@@ -26,13 +27,27 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MASTER_AUTH_PROFILE_PATH = os.path.join(BASE_DIR, "chrome_profile_master")
 AUTH_PROFILE_PATH = None  # Sẽ tự động nhận diện từ --profile-dir, sys.argv hoặc chrome_profile_master/.activated
 
-CHECKPOINT_EVERY = 50  # Lưu checkpoint sau mỗi N địa điểm đã quét chi tiết, tránh mất dữ liệu nếu crash giữa chừng
+CHECKPOINT_EVERY = 15  # Lưu checkpoint sau mỗi N địa điểm đã quét chi tiết, tránh mất dữ liệu nếu crash giữa chừng
 
 LINKS_FOLDER = "links_workers"
 CRAWL_FOLDER = "crawl_data"
-LINKS_SAVE_EVERY = 50  # Lưu links ra file mỗi N links mới tìm được, phòng crash mất dữ liệu
+LINKS_SAVE_EVERY = 15  # Lưu links ra file mỗi N links mới tìm được, phòng crash mất dữ liệu
 FLAGS_FOLDER = "Flag_Worker"
-FLAG_SAVE_EVERY_LINKS = 50  # Lưu cờ và checkpoint mỗi N links đã xử lý ở Bước 2
+FLAG_SAVE_EVERY_LINKS = 15  # Lưu cờ và checkpoint mỗi N links đã xử lý ở Bước 2
+STOP_SIGNAL_FILE = os.path.join(CRAWL_FOLDER, ".stop_signal")  # File tín hiệu dừng mềm từ run.py
+
+# ==================== CẤU HÌNH GIỚI HẠN & DỌN CACHE TRÌNH DUYỆT (PHƯƠNG THỨC 1 + 3) ====================
+DISK_CACHE_LIMIT_BYTES = 10 * 1024 * 1024   # Giới hạn trần ổ đĩa Cache của Chromium tối đa 10 MB
+MEDIA_CACHE_LIMIT_BYTES = 1 * 1024 * 1024   # Giới hạn trần Media Cache tối đa 1 MB
+BROWSER_RESTART_EVERY_QUERIES = 300         # Đóng trình duyệt -> Dọn rác -> Mở lại sau mỗi N queries (Bước 1)
+BROWSER_RESTART_EVERY_LINKS = 300           # Đóng trình duyệt -> Dọn rác -> Mở lại sau mỗi N links (Bước 2)
+CACHE_DIRS_TO_CLEAN = [
+    "Cache",
+    "Code Cache",
+    "GPUCache",
+    "DawnWebGPUCache",
+    "DawnGraphiteCache",
+]
 
 # ==================== XỬ LÝ CTRL+C AN TOÀN ====================
 _interrupted = False
@@ -46,6 +61,11 @@ def _ctrl_c_handler(signum, frame):
         print(f"\n[!] Ctrl+C lần 2 - Thoát ngay!")
         sys.exit(1)
     print(f"\n[!] Ctrl+C! Đang hoàn thành thao tác hiện tại và lưu dữ liệu... (nhấn lần nữa để thoát ngay)")
+
+
+def is_stop_requested():
+    """Kiểm tra tín hiệu dừng (nhấn Ctrl+C trực tiếp hoặc nhận file tín hiệu dừng mềm từ run.py)."""
+    return _interrupted or os.path.exists(STOP_SIGNAL_FILE)
 
 
 def extract_place_id(url):
@@ -496,6 +516,99 @@ def setup_maps_resource_blocking(context):
     context.route("**/*", block_resources)
 
 
+def clean_profile_cache(profile_dir):
+    """
+    Xóa các thư mục Cache rác bên trong <profile_dir>/Default để chống phình ổ đĩa.
+    Tuyệt đối giữ nguyên Cookies, Network, Local Storage để bảo toàn tài khoản Google đã đăng nhập.
+    """
+    if not profile_dir:
+        return 0
+    default_dir = os.path.join(profile_dir, "Default")
+    if not os.path.isdir(default_dir):
+        return 0
+
+    freed_bytes = 0
+    for folder_name in CACHE_DIRS_TO_CLEAN:
+        target = os.path.join(default_dir, folder_name)
+        if os.path.isdir(target):
+            try:
+                for dp, _, fns in os.walk(target):
+                    for fn in fns:
+                        try:
+                            freed_bytes += os.path.getsize(os.path.join(dp, fn))
+                        except OSError:
+                            pass
+                shutil.rmtree(target, ignore_errors=True)
+            except Exception:
+                pass
+
+    if freed_bytes > 0:
+        print(f"  [Cache] 🧹 Đã dọn {freed_bytes / (1024 * 1024):.1f} MB rác trình duyệt (giữ nguyên đăng nhập).")
+    return freed_bytes
+
+
+def launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=False):
+    """Khởi tạo trình duyệt Playwright kèm cờ giới hạn trần Cache (Phương thức 1) và chặn tài nguyên thừa."""
+    browser = None
+    cache_args = [
+        "--disable-blink-features=AutomationControlled",
+        "--no-sandbox",
+        f"--disk-cache-size={DISK_CACHE_LIMIT_BYTES}",
+        f"--media-cache-size={MEDIA_CACHE_LIMIT_BYTES}",
+    ]
+
+    if USE_MY_CHROME_PROFILE:
+        if not quiet:
+            print(f"[*] Đang mở Google Chrome thật tại: {CHROME_PROFILE_PATH} (Headless={headless_mode})...")
+        context = p.chromium.launch_persistent_context(
+            CHROME_PROFILE_PATH,
+            channel="chrome",
+            headless=headless_mode,
+            args=cache_args,
+            ignore_default_args=["--enable-automation"],
+        )
+        page = context.pages[0] if context.pages else context.new_page()
+    elif active_auth_profile:
+        if not quiet:
+            print(f"[*] Đang dùng Chromium Profile đã đăng nhập Google: {active_auth_profile} (Headless={headless_mode})...")
+        context = p.chromium.launch_persistent_context(
+            user_data_dir=active_auth_profile,
+            headless=headless_mode,
+            args=cache_args,
+            ignore_default_args=["--enable-automation"],
+        )
+        page = context.pages[0] if context.pages else context.new_page()
+    else:
+        if not quiet:
+            print(f"[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless={headless_mode})...")
+        browser = p.chromium.launch(headless=headless_mode)
+        context = browser.new_context()
+        page = context.new_page()
+
+    if not show_browser:
+        setup_maps_resource_blocking(context)
+        if not quiet:
+            print(f"[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media, trần Cache {DISK_CACHE_LIMIT_BYTES // (1024 * 1024)}MB)")
+    elif not quiet:
+        print(f"[*] Chế độ --show-browser: hiển thị đầy đủ hình ảnh, font và giao diện để kiểm tra.")
+
+    return browser, context, page
+
+
+def close_browser_context(context, browser, using_persistent_context):
+    """Đóng trình duyệt an toàn và chờ Windows nhả khóa file trước khi dọn Cache."""
+    try:
+        if using_persistent_context:
+            if context:
+                context.close()
+        else:
+            if browser:
+                browser.close()
+    except Exception:
+        pass
+    time.sleep(0.5)
+
+
 def get_links_file_path(output_file):
     """Lấy đường dẫn file lưu links dựa trên tên file output."""
     os.makedirs(LINKS_FOLDER, exist_ok=True)
@@ -578,7 +691,7 @@ def save_worker_flag(flag_data, flag_file):
     os.replace(tmp, flag_file)
 
 
-def scrape_google_maps_multi(queries, max_results=500000, output_file="data_restaurants.json", extra_dedupe_files=None):
+def scrape_google_maps_multi(queries, max_results=500000, output_file="data_restaurants.json", extra_dedupe_files=None, step_mode=None):
     results = []
     place_urls = []
     session_keys = set()  # khóa định danh của các link đã thu thập TRONG LẦN CHẠY NÀY, chống trùng giữa các khu vực khác nhau
@@ -664,23 +777,32 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     if start_q_index < 0:
         start_q_index = 0
 
-    if start_q_index >= len(queries):
+    if step_mode != 2 and start_q_index >= len(queries) and len(queries) > 0:
         step_1_completed = True
         step_1_info["completed"] = True
-        flag_data["current_step"] = "step_2_crawl_details"
+        if step_mode is None:
+            flag_data["current_step"] = "step_2_crawl_details"
         flag_data["processed_keys"] = list(processed_keys_set)
         save_worker_flag(flag_data, flag_file)
 
+    mode_desc = "CÀO LINKS (BƯỚC 1)" if step_mode == 1 else ("CÀO CHI TIẾT TỪ LINKS (BƯỚC 2)" if step_mode == 2 else "CHẠY ĐẦY ĐỦ (BƯỚC 1 -> 2)")
     print(f"\n{'='*60}")
-    print(f"  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker {worker_id})")
-    print(f"  Tổng số queries Bước 1: {len(queries)}")
+    print(f"  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker {worker_id}) | Chế độ: {mode_desc}")
+    if step_mode != 2:
+        print(f"  Tổng số queries Bước 1: {len(queries)}")
     print(f"  Tổng links hiện có: {len(place_urls)} | Đã lưu: {len(existing_records)} nhà hàng")
-    print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links ở Bước 2")
+    if step_mode != 1:
+        print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links ở Bước 2")
     print(f"  Chế độ tối ưu: chặn tải ảnh/font/media")
     print(f"{'='*60}")
 
-    if step_1_completed:
-        print(f"  [Flag_Worker] Cờ Worker {worker_id}: Bước 1 đã hoàn tất ({len(place_urls)} links) → Bỏ qua thu thập, crawl chi tiết ngay!")
+    if step_mode == 2:
+        print(f"  [Step 2] Chế độ Cào Thông Tin Chi Tiết: Bỏ qua Bước 1, xử lý {len(place_urls)} links hiện có trong '{links_file}'.")
+    elif step_1_completed:
+        if step_mode == 1:
+            print(f"  [Flag_Worker] ✅ Worker {worker_id}: Bước 1 đã hoàn tất toàn bộ {len(queries)} queries ({len(place_urls)} links) trước đó!")
+        else:
+            print(f"  [Flag_Worker] Cờ Worker {worker_id}: Bước 1 đã hoàn tất ({len(place_urls)} links) → Bỏ qua thu thập, crawl chi tiết ngay!")
     else:
         if start_q_index > 0:
             last_q_name = step_1_info.get('last_query_text', '')
@@ -708,49 +830,15 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     using_persistent_context = USE_MY_CHROME_PROFILE or (active_auth_profile is not None)
 
     with sync_playwright() as p:
-        if USE_MY_CHROME_PROFILE:
-            print(f"[*] Đang mở Google Chrome thật tại: {CHROME_PROFILE_PATH} (Headless={headless_mode})...")
-            context = p.chromium.launch_persistent_context(
-                CHROME_PROFILE_PATH,
-                channel="chrome",
-                headless=headless_mode,
-                args=[
-                    "--disable-blink-features=AutomationControlled",
-                    "--no-sandbox",
-                ],
-                ignore_default_args=["--enable-automation"],
-            )
-            page = context.pages[0] if context.pages else context.new_page()
-        elif active_auth_profile:
-            print(f"[*] Đang dùng Chromium Profile đã đăng nhập Google: {active_auth_profile} (Headless={headless_mode})...")
-            context = p.chromium.launch_persistent_context(
-                user_data_dir=active_auth_profile,
-                headless=headless_mode,
-                args=[
-                    "--disable-blink-features=AutomationControlled",
-                    "--no-sandbox",
-                ],
-                ignore_default_args=["--enable-automation"],
-            )
-            page = context.pages[0] if context.pages else context.new_page()
-        else:
-            print(f"[*] Đang sử dụng trình duyệt trắng chạy ngầm (Headless={headless_mode})...")
-            browser = p.chromium.launch(headless=headless_mode)
-            context = browser.new_context()
-            page = context.new_page()
-
-        # Tối ưu: chỉ chặn tải hình ảnh, font, media khi chạy ngầm (headless).
-        # Khi bật --show-browser, giữ nguyên tài nguyên để hiển thị đầy đủ hình ảnh, avatar và giao diện kiểm tra.
-        if not show_browser:
-            setup_maps_resource_blocking(context)
-            print(f"[*] Đã bật chế độ tối ưu tốc độ (chặn ảnh/font/media)")
-        else:
-            print(f"[*] Chế độ --show-browser: hiển thị đầy đủ hình ảnh, font và giao diện để kiểm tra.")
+        browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile)
+        queries_since_restart = 0
 
         # ==================== BƯỚC 1: THU THẬP LINKS THEO QUERY ====================
-        if not step_1_completed:
+        if step_mode != 2 and not step_1_completed:
+            flag_data["current_step"] = "step_1_collect_links"
+            save_worker_flag(flag_data, flag_file)
             for q_index in range(start_q_index, len(queries)):
-                if _interrupted:
+                if is_stop_requested():
                     break
                 query = queries[q_index]
 
@@ -766,7 +854,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 search_url = f"https://www.google.com/maps/search/{query.replace(' ', '+')}"
                 goto_success = False
                 for retry in range(3):
-                    if _interrupted:
+                    if is_stop_requested():
                         break
                     try:
                         page.goto(search_url, wait_until="domcontentloaded", timeout=20000)
@@ -796,7 +884,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 last_count = len(place_urls)
 
                 while len(place_urls) < target_new_results_count:
-                    if _interrupted:
+                    if is_stop_requested():
                         break
                     links = page.locator('a[href*="/maps/place/"]').all()
                     for link in links:
@@ -859,253 +947,321 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 step_1_info["total_links_collected"] = len(place_urls)
                 save_worker_flag(flag_data, flag_file)
 
+                # Phương thức 3 (Bước 1): Định kỳ đóng trình duyệt -> dọn rác -> mở lại để giải phóng RAM & Code Cache
+                queries_since_restart += 1
+                if not is_stop_requested() and queries_since_restart >= BROWSER_RESTART_EVERY_QUERIES and q_index < len(queries) - 1:
+                    if place_urls:
+                        save_links_atomic(place_urls, links_file)
+                    print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
+                    close_browser_context(context, browser, using_persistent_context)
+                    if active_auth_profile:
+                        clean_profile_cache(active_auth_profile)
+                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
+                    queries_since_restart = 0
+
             # Lưu links lần cuối trước khi crawl chi tiết
             if place_urls:
                 save_links_atomic(place_urls, links_file)
                 print(f"  [Lưu] Đã lưu toàn bộ {len(place_urls)} links vào '{links_file}'")
 
-            if not _interrupted and (start_q_index >= len(queries) - 1 or len(place_urls) >= target_new_results_count or q_index >= len(queries) - 1):
+            if not is_stop_requested() and (start_q_index >= len(queries) - 1 or len(place_urls) >= target_new_results_count or q_index >= len(queries) - 1):
                 step_1_info["completed"] = True
-                flag_data["current_step"] = "step_2_crawl_details"
+                flag_data["current_step"] = "step_1_completed" if step_mode == 1 else "step_2_crawl_details"
                 flag_data["processed_keys"] = list(processed_keys_set)
                 save_worker_flag(flag_data, flag_file)
-                print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links). Chuyển sang Bước 2!")
+                if step_mode == 1:
+                    print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links đã lưu vào '{links_file}').")
+                else:
+                    print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links). Chuyển sang Bước 2!")
+
+            # Phương thức 3 (Chuyển giao Bước 1 -> Bước 2): Dọn sạch 100% cache Bước 1 trước khi sang Bước 2
+            if step_mode != 1 and not is_stop_requested() and queries_since_restart > 0 and len(place_urls) > 0:
+                print(f"  [Cycle] 🔄 Chuyển giao Bước 1 -> Bước 2: Đang làm sạch trình duyệt & RAM...")
+                close_browser_context(context, browser, using_persistent_context)
+                if active_auth_profile:
+                    clean_profile_cache(active_auth_profile)
+                browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
+                queries_since_restart = 0
 
         # ==================== BƯỚC 2: CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM ====================
-        flag_data["current_step"] = "step_2_crawl_details"
-        flag_data["processed_keys"] = list(processed_keys_set)
-        save_worker_flag(flag_data, flag_file)
+        if step_mode != 1:
+            start_link_index = max(0, step_2_info.get("last_link_index", -1) + 1)
+            # Nếu Bước 1 vừa gom thêm link mới vượt qua vị trí đã cào của Bước 2 -> tự động mở khóa để cào tiếp
+            if start_link_index < len(place_urls):
+                step_2_info["completed"] = False
+            step_2_info["total_links"] = len(place_urls)
+            flag_data["current_step"] = "step_2_crawl_details"
+            flag_data["processed_keys"] = list(processed_keys_set)
+            save_worker_flag(flag_data, flag_file)
 
-        start_link_index = max(0, step_2_info.get("last_link_index", -1) + 1)
+            print(f"\n{'='*60}")
+            print(f"  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker {worker_id})")
+            print(f"  Tổng links: {len(place_urls)} | Bắt đầu từ link: #{start_link_index + 1}")
+            print(f"  Đã ghi nhận: {len(processed_keys_set)} keys đã xử lý | Đã lưu: {len(existing_records)} nhà hàng")
+            print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links")
+            print(f"  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media")
+            print(f"{'='*60}")
 
-        print(f"\n{'='*60}")
-        print(f"  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker {worker_id})")
-        print(f"  Tổng links: {len(place_urls)} | Bắt đầu từ link: #{start_link_index + 1}")
-        print(f"  Đã ghi nhận: {len(processed_keys_set)} keys đã xử lý | Đã lưu: {len(existing_records)} nhà hàng")
-        print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links")
-        print(f"  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media")
-        print(f"{'='*60}")
+            if len(place_urls) == 0:
+                print(f"  [!] Không có link nào trong '{links_file}' để cào chi tiết!")
+            elif start_link_index >= len(place_urls):
+                print(f"  [Flag_Worker] ✅ Worker {worker_id}: Đã cào chi tiết hết {len(place_urls)}/{len(place_urls)} links hiện có!")
+            elif start_link_index > 0:
+                print(f"  [Flag_Worker] 🚩 Cờ Worker {worker_id}: Phục hồi Bước 2 từ link #{start_link_index + 1}/{len(place_urls)} (Bỏ qua {start_link_index} links trước đó)")
 
-        if start_link_index > 0:
-            print(f"  [Flag_Worker] 🚩 Cờ Worker {worker_id}: Phục hồi Bước 2 từ link #{start_link_index + 1}/{len(place_urls)} (Bỏ qua {start_link_index} links trước đó)")
+            links_processed_since_flag = 0
+            links_since_restart = 0
 
-        links_processed_since_flag = 0
+            for i in range(start_link_index, len(place_urls)):
+                if is_stop_requested():
+                    print(f"\n  [!] Dừng crawl theo yêu cầu. Đã thu thập {len(results)} kết quả.")
+                    break
 
-        for i in range(start_link_index, len(place_urls)):
-            if _interrupted:
-                print(f"\n  [!] Dừng crawl do Ctrl+C. Đã thu thập {len(results)} kết quả.")
-                break
-
-            url = place_urls[i]
-            key = extract_unique_key(url)
-            if key and (key in existing_keys or key in processed_keys_set):
-                step_2_info["last_link_index"] = i
-                step_2_info["last_link_url"] = url
-                continue
-
-            try:
-                print(f"  [{i+1}/{len(place_urls)}] Đang crawl: {url[:80]}...")
-                goto_success = False
-                for retry in range(3):
-                    if _interrupted:
-                        break
-                    try:
-                        page.goto(url, wait_until="domcontentloaded", timeout=20000)
-                        goto_success = True
-                        break
-                    except Exception as goto_err:
-                        if retry < 2:
-                            print(f"  [{i+1}/{len(place_urls)}] ⚠️ Timeout tải trang (20s), đang thử lại ({retry + 2}/3)...")
-                            time.sleep(1.5)
-                        else:
-                            print(f"  [{i+1}/{len(place_urls)}] ⚠️ Lỗi/Timeout tải trang sau 3 lần thử (20s), bỏ qua...")
-
-                if not goto_success:
-                    if key:
-                        processed_keys_set.add(key)
-                    links_processed_since_flag += 1
+                url = place_urls[i]
+                key = extract_unique_key(url)
+                if key and (key in existing_keys or key in processed_keys_set):
                     step_2_info["last_link_index"] = i
                     step_2_info["last_link_url"] = url
-                    if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                        flag_data["processed_keys"] = list(processed_keys_set)
-                        step_2_info["total_links"] = len(place_urls)
-                        step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                        save_worker_flag(flag_data, flag_file)
-                        atomic_save(existing_records + results, output_file)
-                        links_processed_since_flag = 0
-                        print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
                     continue
+
+                # Phương thức 3 (Bước 2): Định kỳ đóng trình duyệt -> dọn rác -> mở lại sau mỗi N links
+                if links_since_restart >= BROWSER_RESTART_EVERY_LINKS:
+                    flag_data["processed_keys"] = list(processed_keys_set)
+                    step_2_info["total_links"] = len(place_urls)
+                    step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                    save_worker_flag(flag_data, flag_file)
+                    atomic_save(existing_records + results, output_file)
+                    print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
+                    close_browser_context(context, browser, using_persistent_context)
+                    if active_auth_profile:
+                        clean_profile_cache(active_auth_profile)
+                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
+                    links_since_restart = 0
+                links_since_restart += 1
 
                 try:
-                    page.wait_for_selector('h1, .DUwDvf', timeout=4000)
-                except Exception:
-                    pass
-                time.sleep(0.3)
+                    print(f"  [{i+1}/{len(place_urls)}] Đang crawl: {url[:80]}...")
+                    goto_success = False
+                    for retry in range(3):
+                        if is_stop_requested():
+                            break
+                        try:
+                            page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                            goto_success = True
+                            break
+                        except Exception as goto_err:
+                            if retry < 2:
+                                print(f"  [{i+1}/{len(place_urls)}] ⚠️ Timeout tải trang (20s), đang thử lại ({retry + 2}/3)...")
+                                time.sleep(1.5)
+                            else:
+                                print(f"  [{i+1}/{len(place_urls)}] ⚠️ Lỗi/Timeout tải trang sau 3 lần thử (20s), bỏ qua...")
 
-                # Lấy tên địa điểm với 4 lớp dự phòng (Multi-layer Fallback để không bị N/A do nghẽn mạng)
-                title = ""
-                for sel in ['h1.DUwDvf', 'h1', 'div.DUwDvf', '.DUwDvf']:
+                    if not goto_success:
+                        if key:
+                            processed_keys_set.add(key)
+                        links_processed_since_flag += 1
+                        step_2_info["last_link_index"] = i
+                        step_2_info["last_link_url"] = url
+                        if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                            flag_data["processed_keys"] = list(processed_keys_set)
+                            step_2_info["total_links"] = len(place_urls)
+                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                            save_worker_flag(flag_data, flag_file)
+                            atomic_save(existing_records + results, output_file)
+                            links_processed_since_flag = 0
+                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        continue
+
                     try:
-                        if page.locator(sel).count() > 0:
-                            t = clean_text(page.locator(sel).first.inner_text())
-                            if t and t.upper() != "N/A":
-                                title = t
-                                break
+                        page.wait_for_selector('h1, .DUwDvf', timeout=4000)
                     except Exception:
                         pass
+                    time.sleep(0.3)
 
-                # Dự phòng 1: Lấy từ tiêu đề trang trình duyệt (page.title)
-                if not title or title.upper() == "N/A":
-                    try:
-                        p_title = clean_text(page.title())
-                        if p_title:
-                            p_title = re.sub(r'\s*-\s*Google Maps.*$', '', p_title, flags=re.IGNORECASE).strip()
-                            if p_title and p_title.upper() != "N/A":
-                                title = p_title
-                    except Exception:
-                        pass
+                    # Lấy tên địa điểm với 4 lớp dự phòng (Multi-layer Fallback để không bị N/A do nghẽn mạng)
+                    title = ""
+                    for sel in ['h1.DUwDvf', 'h1', 'div.DUwDvf', '.DUwDvf']:
+                        try:
+                            if page.locator(sel).count() > 0:
+                                t = clean_text(page.locator(sel).first.inner_text())
+                                if t and t.upper() != "N/A":
+                                    title = t
+                                    break
+                        except Exception:
+                            pass
 
-                # Dự phòng 2: Giải mã trực tiếp từ đường dẫn Google Maps URL
-                if not title or title.upper() == "N/A":
-                    title = extract_title_from_url(url)
+                    # Dự phòng 1: Lấy từ tiêu đề trang trình duyệt (page.title)
+                    if not title or title.upper() == "N/A":
+                        try:
+                            p_title = clean_text(page.title())
+                            if p_title:
+                                p_title = re.sub(r'\s*-\s*Google Maps.*$', '', p_title, flags=re.IGNORECASE).strip()
+                                if p_title and p_title.upper() != "N/A":
+                                    title = p_title
+                        except Exception:
+                            pass
 
-                address_elements = page.locator('button[data-item-id^="address"]').all()
-                address_raw = address_elements[0].inner_text() if address_elements else "N/A"
-                address = clean_text(address_raw)
+                    # Dự phòng 2: Giải mã trực tiếp từ đường dẫn Google Maps URL
+                    if not title or title.upper() == "N/A":
+                        title = extract_title_from_url(url)
 
-                # Lấy SĐT: hỗ trợ nhiều số điện thoại và tách bằng ' - '
-                phone_elements = page.locator('button[data-item-id^="phone"]').all()
-                phone = ""
-                if phone_elements:
-                    phone_raw = phone_elements[0].inner_text()
-                    phone_parts = re.split(r'[\n,;/|]', phone_raw)
-                    cleaned_phones = []
-                    for part in phone_parts:
-                        p = re.sub(r'[^0-9+]', '', part.strip())
-                        if p and 9 <= len(p) <= 15:
-                            if p not in cleaned_phones:
-                                cleaned_phones.append(p)
-                    phone = " - ".join(cleaned_phones)
+                    address_elements = page.locator('button[data-item-id^="address"]').all()
+                    address_raw = address_elements[0].inner_text() if address_elements else "N/A"
+                    address = clean_text(address_raw)
 
-                website_elements = page.locator(
-                    'a[data-item-id="authority"], a[aria-label*="Website"], a[aria-label*="Trang web"], '
-                    'a[aria-label*="website"], a[aria-label*="trang web"]'
-                ).all()
-                website = website_elements[0].get_attribute('href') if website_elements else ""
+                    # Lấy SĐT: hỗ trợ nhiều số điện thoại và tách bằng ' - '
+                    phone_elements = page.locator('button[data-item-id^="phone"]').all()
+                    phone = ""
+                    if phone_elements:
+                        phone_raw = phone_elements[0].inner_text()
+                        phone_parts = re.split(r'[\n,;/|]', phone_raw)
+                        cleaned_phones = []
+                        for part in phone_parts:
+                            p = re.sub(r'[^0-9+]', '', part.strip())
+                            if p and 9 <= len(p) <= 15:
+                                if p not in cleaned_phones:
+                                    cleaned_phones.append(p)
+                        phone = " - ".join(cleaned_phones)
 
-                # Category/loại hình
-                category = extract_category(page)
+                    website_elements = page.locator(
+                        'a[data-item-id="authority"], a[aria-label*="Website"], a[aria-label*="Trang web"], '
+                        'a[aria-label*="website"], a[aria-label*="trang web"]'
+                    ).all()
+                    website = website_elements[0].get_attribute('href') if website_elements else ""
 
-                # Lọc: chỉ lấy các địa điểm nhà hàng hợp lệ
-                if not is_restaurant(title, category):
-                    print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (không phải nhà hàng hợp lệ): {title} ({category})")
-                    if key:
-                        processed_keys_set.add(key)
-                    links_processed_since_flag += 1
-                    step_2_info["last_link_index"] = i
-                    step_2_info["last_link_url"] = url
-                    if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                        flag_data["processed_keys"] = list(processed_keys_set)
-                        step_2_info["total_links"] = len(place_urls)
-                        step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                        save_worker_flag(flag_data, flag_file)
-                        atomic_save(existing_records + results, output_file)
-                        links_processed_since_flag = 0
-                        print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
-                    continue
+                    # Category/loại hình
+                    category = extract_category(page)
 
-                rating_text = (
-                    page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]')
-                    .first.get_attribute('aria-label')
-                    if page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]').count() > 0
-                    else ""
-                )
-                rating_match = re.search(r'(\d+[\.,]\d+|\d+)', rating_text)
-                if rating_match:
-                    rating_val = rating_match.group(1).replace(',', '.')
-                    rating = f"{float(rating_val):.1f}"
-                else:
-                    rating = ""
+                    # Lọc: chỉ lấy các địa điểm nhà hàng hợp lệ
+                    if not is_restaurant(title, category):
+                        print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (không phải nhà hàng hợp lệ): {title} ({category})")
+                        if key:
+                            processed_keys_set.add(key)
+                        links_processed_since_flag += 1
+                        step_2_info["last_link_index"] = i
+                        step_2_info["last_link_url"] = url
+                        if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                            flag_data["processed_keys"] = list(processed_keys_set)
+                            step_2_info["total_links"] = len(place_urls)
+                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                            save_worker_flag(flag_data, flag_file)
+                            atomic_save(existing_records + results, output_file)
+                            links_processed_since_flag = 0
+                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        continue
 
-                place_id = extract_place_id(url)
-                item_url = f"https://www.google.com/maps/search/?api=1&query={title.replace(' ', '%20')}&query_place_id={place_id}" if place_id else url
+                    rating_text = (
+                        page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]')
+                        .first.get_attribute('aria-label')
+                        if page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]').count() > 0
+                        else ""
+                    )
+                    rating_match = re.search(r'(\d+[\.,]\d+|\d+)', rating_text)
+                    if rating_match:
+                        rating_val = rating_match.group(1).replace(',', '.')
+                        rating = f"{float(rating_val):.1f}"
+                    else:
+                        rating = ""
 
-                final_key = extract_unique_key(item_url)
-                if final_key and (final_key in existing_keys or final_key in processed_keys_set):
-                    print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (trùng URL): {item_url[:80]}...")
+                    place_id = extract_place_id(url)
+                    item_url = f"https://www.google.com/maps/search/?api=1&query={title.replace(' ', '%20')}&query_place_id={place_id}" if place_id else url
+
+                    final_key = extract_unique_key(item_url)
+                    if final_key and (final_key in existing_keys or final_key in processed_keys_set):
+                        print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (trùng URL): {item_url[:80]}...")
+                        if key:
+                            processed_keys_set.add(key)
+                        if final_key:
+                            processed_keys_set.add(final_key)
+                        links_processed_since_flag += 1
+                        step_2_info["last_link_index"] = i
+                        step_2_info["last_link_url"] = url
+                        if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                            flag_data["processed_keys"] = list(processed_keys_set)
+                            step_2_info["total_links"] = len(place_urls)
+                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                            save_worker_flag(flag_data, flag_file)
+                            atomic_save(existing_records + results, output_file)
+                            links_processed_since_flag = 0
+                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        continue
+
+                    item = {
+                        "stt": len(existing_records) + len(results) + 1,
+                        "title": title,
+                        "cuisineType": category,   # loại hình, lấy trực tiếp từ Google Maps
+                        "email": "",
+                        "phone": phone,
+                        "address": address,
+                        "url": item_url,
+                        "totalScore": rating,
+                        "website": website,
+                        "facebook": "",
+                        "instagram": "",
+                        "source": "",
+                    }
+
+                    results.append(item)
                     if key:
                         processed_keys_set.add(key)
                     if final_key:
+                        existing_keys.add(final_key)
                         processed_keys_set.add(final_key)
+
+                    cat_str = f" [{category}]" if category else " [N/A]"
+                    phone_str = f" - {phone}" if phone else ""
+                    print(f"  [{i+1}/{len(place_urls)}] #{len(results)}: {title}{cat_str}{phone_str}")
+
                     links_processed_since_flag += 1
                     step_2_info["last_link_index"] = i
                     step_2_info["last_link_url"] = url
+
+                    # Lưu cờ và checkpoint mỗi FLAG_SAVE_EVERY_LINKS
                     if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                        flag_data["processed_keys"] = list(processed_keys_set)
-                        step_2_info["total_links"] = len(place_urls)
-                        step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                        save_worker_flag(flag_data, flag_file)
-                        atomic_save(existing_records + results, output_file)
-                        links_processed_since_flag = 0
-                        print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        try:
+                            atomic_save(existing_records + results, output_file)
+                            flag_data["processed_keys"] = list(processed_keys_set)
+                            step_2_info["total_links"] = len(place_urls)
+                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                            save_worker_flag(flag_data, flag_file)
+                            links_processed_since_flag = 0
+                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        except Exception as save_err:
+                            print(f"[!] Lỗi khi lưu checkpoint/cờ: {save_err}")
+
+                except Exception as e:
+                    print(f"Lỗi khi crawl #{i+1}: {e}")
+                    if key:
+                        processed_keys_set.add(key)
+                    links_processed_since_flag += 1
+                    step_2_info["last_link_index"] = i
+                    step_2_info["last_link_url"] = url
                     continue
 
-                item = {
-                    "stt": len(existing_records) + len(results) + 1,
-                    "title": title,
-                    "cuisineType": category,   # loại hình, lấy trực tiếp từ Google Maps
-                    "email": "",
-                    "phone": phone,
-                    "address": address,
-                    "url": item_url,
-                    "totalScore": rating,
-                    "website": website,
-                    "facebook": "",
-                    "instagram": "",
-                    "source": "",
-                }
+        close_browser_context(context, browser, using_persistent_context)
 
-                results.append(item)
-                if key:
-                    processed_keys_set.add(key)
-                if final_key:
-                    existing_keys.add(final_key)
-                    processed_keys_set.add(final_key)
+    # Phương thức 3 (Kết thúc phiên): Dọn sạch rác Cache lần cuối sau khi trình duyệt đã đóng hoàn toàn
+    if active_auth_profile:
+        clean_profile_cache(active_auth_profile)
 
-                cat_str = f" [{category}]" if category else " [N/A]"
-                phone_str = f" - {phone}" if phone else ""
-                print(f"  [{i+1}/{len(place_urls)}] #{len(results)}: {title}{cat_str}{phone_str}")
+    if step_mode == 1:
+        # Chế độ Bước 1: chỉ lưu links và cờ Bước 1, không đụng vào output_file hay step_2
+        if place_urls:
+            save_links_atomic(place_urls, links_file)
+        flag_data["processed_keys"] = list(processed_keys_set)
+        step_1_info["total_links_collected"] = len(place_urls)
+        save_worker_flag(flag_data, flag_file)
 
-                links_processed_since_flag += 1
-                step_2_info["last_link_index"] = i
-                step_2_info["last_link_url"] = url
-
-                # Lưu cờ và checkpoint mỗi FLAG_SAVE_EVERY_LINKS
-                if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                    try:
-                        atomic_save(existing_records + results, output_file)
-                        flag_data["processed_keys"] = list(processed_keys_set)
-                        step_2_info["total_links"] = len(place_urls)
-                        step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                        save_worker_flag(flag_data, flag_file)
-                        links_processed_since_flag = 0
-                        print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
-                    except Exception as save_err:
-                        print(f"[!] Lỗi khi lưu checkpoint/cờ: {save_err}")
-
-            except Exception as e:
-                print(f"Lỗi khi crawl #{i+1}: {e}")
-                if key:
-                    processed_keys_set.add(key)
-                links_processed_since_flag += 1
-                step_2_info["last_link_index"] = i
-                step_2_info["last_link_url"] = url
-                continue
-
-        if using_persistent_context:
-            context.close()
+        print(f"\n{'='*60}")
+        if is_stop_requested():
+            print(f"  [!] ĐÃ TẠM DỪNG BƯỚC 1 - ĐÃ LƯU VỊ TRÍ QUERY!")
         else:
-            browser.close()
+            print(f"  ✅ HOÀN TẤT BƯỚC 1 (CÀO LINKS)!")
+        print(f"  Query gần nhất: #{step_1_info.get('last_query_index', -1) + 1}/{len(queries)} ('{step_1_info.get('last_query_text', '')}')")
+        print(f"  Tổng links đã lưu tại '{links_file}': {len(place_urls)}")
+        print(f"  Cờ tiến trình lưu tại: '{flag_file}'")
+        print(f"{'='*60}")
+        return
 
     all_results = existing_records + results
 
@@ -1124,7 +1280,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 item["phone"] = re.sub(r'[^0-9+]', '', item["phone"])
 
     # Luôn lưu links nếu bị ngắt giữa chừng (Ctrl+C)
-    if _interrupted and place_urls:
+    if is_stop_requested() and place_urls:
         save_links_atomic(place_urls, links_file)
         print(f"  [Lưu] Đã lưu {len(place_urls)} links vào '{links_file}'")
 
@@ -1134,14 +1290,14 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     flag_data["processed_keys"] = list(processed_keys_set)
     step_2_info["total_links"] = len(place_urls)
     step_2_info["total_saved_records"] = len(all_results)
-    if not _interrupted:
+    if not is_stop_requested():
         step_2_info["completed"] = True
         flag_data["current_step"] = "completed"
     save_worker_flag(flag_data, flag_file)
 
-    if _interrupted:
+    if is_stop_requested():
         print(f"\n{'='*60}")
-        print(f"  [!] ĐÃ LƯU DỮ LIỆU & CỜ SAU KHI NGẮT (Ctrl+C)")
+        print(f"  [!] ĐÃ LƯU DỮ LIỆU & CỜ SAU KHI TẠM DỪNG")
         print(f"  Cờ lưu tại: '{flag_file}'")
         print(f"  Kết quả đã crawl: {len(results)} địa điểm")
         print(f"  Tổng trong '{output_file}': {len(all_results)} địa điểm")
@@ -1158,7 +1314,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
         print(f"{'='*60}")
 
     # Đánh dấu hoàn thành (chỉ khi không bị ngắt)
-    if not _interrupted:
+    if not is_stop_requested():
         try:
             with open(output_file + ".done", "w", encoding="utf-8") as f:
                 json.dump({"new_results": len(results), "total": len(all_results)}, f)
@@ -1174,212 +1330,196 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
 # ==================== KHU VỰC KHỞI CHẠY SCRIPT ====================
 def build_full_query_list(exclude_areas=None):
     """
-    Xây dựng danh sách query tìm kiếm ẩm thực & nhà hàng cho toàn bộ 22 đơn vị hành chính TP. Hồ Chí Minh:
-    Bao gồm TP. Thủ Đức (34 phường), 16 Quận (số lượng phường chuẩn sau sáp nhập 2025) và 5 Huyện ngoại thành
-    cùng các khu đô thị, khu du lịch/ẩm thực nổi tiếng.
-    Tất cả các query đều được neo (anchor) địa lý bằng 'TP.HCM' hoặc 'Hồ Chí Minh' để tránh nhảy map.
+    Xây dựng danh sách query tìm kiếm ẩm thực & nhà hàng cho toàn bộ khu vực:
+    1. Tỉnh Khánh Hòa: TP. Nha Trang (14 phường, 8 xã), TP. Cam Ranh (9 phường, 6 xã), TX. Ninh Hòa (7 phường, 19 xã),
+       H. Cam Lâm (1 thị trấn, 13 xã), H. Diên Khánh (1 thị trấn, 16 xã), H. Khánh Sơn (1 thị trấn, 7 xã),
+       H. Khánh Vĩnh (1 thị trấn, 13 xã), H. đảo Trường Sa (1 thị trấn, 2 xã), H. Vạn Ninh (1 thị trấn, 12 xã).
+    2. Tỉnh Ninh Thuận: TP. Phan Rang – Tháp Chàm (12 phường, 1 xã), H. Ninh Phước (1 thị trấn, 8 xã),
+       H. Ninh Hải (1 thị trấn, 8 xã), H. Ninh Sơn (1 thị trấn, 7 xã), H. Thuận Nam (8 xã),
+       H. Thuận Bắc (6 xã), H. Bác Ái (9 xã).
+    Tất cả các query đều được neo (anchor) địa lý bằng 'Khánh Hòa', 'Nha Trang', 'Ninh Thuận', 'Phan Rang' để tránh nhảy map.
     exclude_areas: tập hợp tên khu vực muốn BỎ QUA.
     """
     exclude_areas = set(exclude_areas or [])
 
-    # 1. Các khu vực thuộc TP. Hồ Chí Minh -> Neo bằng "TP.HCM" / "Hồ Chí Minh"
-    hochiminh_areas = [
-        # --- Tổng quan & Địa danh du lịch, ẩm thực nổi tiếng TP.HCM ---
-        "TP.HCM", "TP Hồ Chí Minh", "Thành phố Hồ Chí Minh", "Sài Gòn", "Trung tâm Sài Gòn TP.HCM",
-        "Phố đi bộ Nguyễn Huệ TP.HCM", "Phố Tây Bùi Viện TP.HCM", "Chợ Bến Thành TP.HCM",
-        "Landmark 81 TP.HCM", "Vinhomes Central Park TP.HCM", "Khu đô thị Sala TP.HCM",
-        "Khu đô thị Phú Mỹ Hưng TP.HCM", "Thảo Điền TP.HCM", "Hồ Con Rùa TP.HCM",
-        "Sân bay Tân Sơn Nhất TP.HCM", "Công viên Tao Đàn TP.HCM", "Đầm Sen TP.HCM",
-        "Suối Tiên TP.HCM", "Địa đạo Củ Chi TP.HCM", "Cần Giờ TP.HCM",
+    # ==================== 1. KHU VỰC TỈNH KHÁNH HÒA ====================
+    khanhhoa_areas = [
+        # --- Địa danh tổng quan, du lịch & vịnh đảo nổi tiếng Khánh Hòa ---
+        "Khánh Hòa", "Tỉnh Khánh Hòa", "Nha Trang", "TP Nha Trang Khánh Hòa", "Thành phố Nha Trang",
+        "Bãi Dài Cam Ranh Khánh Hòa", "Bán đảo Cam Ranh Khánh Hòa", "Vinpearl Nha Trang",
+        "Vịnh Ninh Vân Khánh Hòa", "Đảo Hòn Tre Nha Trang", "Đảo Hòn Mun Nha Trang",
+        "Đảo Bình Ba Cam Ranh", "Đảo Bình Hưng Cam Ranh", "Bình Lập Cam Ranh",
+        "Tháp Bà Ponagar Nha Trang", "Chợ Đầm Nha Trang", "Hòn Chồng Nha Trang",
+        "Biển Dốc Lết Ninh Hòa", "Vịnh Vân Phong Khánh Hòa", "Mũi Đôi Vạn Ninh", "Sân bay Cam Ranh",
 
-        # --- Thành phố Thủ Đức (34 phường) ---
-        "Thành phố Thủ Đức TP.HCM", "TP Thủ Đức", "Thủ Đức TP.HCM",
-        "phường An Khánh TP Thủ Đức", "phường An Lợi Đông TP Thủ Đức", "phường An Phú TP Thủ Đức",
-        "phường Bình Chiểu TP Thủ Đức", "phường Bình Thọ TP Thủ Đức", "phường Bình Trưng Đông TP Thủ Đức",
-        "phường Bình Trưng Tây TP Thủ Đức", "phường Cát Lái TP Thủ Đức", "phường Hiệp Bình Chánh TP Thủ Đức",
-        "phường Hiệp Bình Phước TP Thủ Đức", "phường Hiệp Phú TP Thủ Đức", "phường Linh Chiểu TP Thủ Đức",
-        "phường Linh Đông TP Thủ Đức", "phường Linh Tây TP Thủ Đức", "phường Linh Trung TP Thủ Đức",
-        "phường Linh Xuân TP Thủ Đức", "phường Long Bình TP Thủ Đức", "phường Long Phước TP Thủ Đức",
-        "phường Long Thạnh Mỹ TP Thủ Đức", "phường Long Trường TP Thủ Đức", "phường Phú Hữu TP Thủ Đức",
-        "phường Phước Bình TP Thủ Đức", "phường Phước Long A TP Thủ Đức", "phường Phước Long B TP Thủ Đức",
-        "phường Tam Bình TP Thủ Đức", "phường Tam Phú TP Thủ Đức", "phường Tăng Nhơn Phú A TP Thủ Đức",
-        "phường Tăng Nhơn Phú B TP Thủ Đức", "phường Thạnh Mỹ Lợi TP Thủ Đức", "phường Thảo Điền TP Thủ Đức",
-        "phường Thủ Thiêm TP Thủ Đức", "phường Trường Thạnh TP Thủ Đức", "phường Trường Thọ TP Thủ Đức",
-        "phường Tân Phú TP Thủ Đức",
+        # --- Thành phố Nha Trang (14 phường, 8 xã) ---
+        "phường Lộc Thọ Nha Trang", "phường Ngọc Hiệp Nha Trang", "phường Phước Hải Nha Trang",
+        "phường Phước Hòa Nha Trang", "phường Phước Long Nha Trang", "phường Phước Tân Nha Trang",
+        "phường Phước Tiến Nha Trang", "phường Phương Sài Nha Trang", "phường Phương Sơn Nha Trang",
+        "phường Tân Lập Nha Trang", "phường Tân Tiến Nha Trang", "phường Vạn Thạnh Nha Trang",
+        "phường Vạn Thắng Nha Trang", "phường Vĩnh Hải Nha Trang", "phường Vĩnh Hòa Nha Trang",
+        "phường Vĩnh Nguyên Nha Trang", "phường Vĩnh Phước Nha Trang", "phường Vĩnh Thọ Nha Trang",
+        "phường Vĩnh Trường Nha Trang", "phường Xương Huân Nha Trang",
+        "xã Phước Đồng Nha Trang", "xã Vĩnh Hiệp Nha Trang", "xã Vĩnh Lương Nha Trang",
+        "xã Vĩnh Ngọc Nha Trang", "xã Vĩnh Phương Nha Trang", "xã Vĩnh Thái Nha Trang",
+        "xã Vĩnh Thạnh Nha Trang", "xã Vĩnh Trung Nha Trang",
 
-        # --- Quận 1 (10 phường) ---
-        "Quận 1 TP.HCM", "Quận 1 Hồ Chí Minh",
-        "phường Bến Nghé Quận 1 TP.HCM", "phường Bến Thành Quận 1 TP.HCM",
-        "phường Cầu Kho Quận 1 TP.HCM", "phường Cầu Ông Lãnh Quận 1 TP.HCM",
-        "phường Cô Giang Quận 1 TP.HCM", "phường Đa Kao Quận 1 TP.HCM",
-        "phường Nguyễn Cư Trinh Quận 1 TP.HCM", "phường Nguyễn Thái Bình Quận 1 TP.HCM",
-        "phường Phạm Ngũ Lão Quận 1 TP.HCM", "phường Tân Định Quận 1 TP.HCM",
+        # --- Thành phố Cam Ranh (9 phường, 6 xã) ---
+        "Thành phố Cam Ranh Khánh Hòa", "TP Cam Ranh Khánh Hòa", "Cam Ranh Khánh Hòa",
+        "phường Ba Ngòi Cam Ranh Khánh Hòa", "phường Cam Linh Cam Ranh Khánh Hòa",
+        "phường Cam Lộc Cam Ranh Khánh Hòa", "phường Cam Lợi Cam Ranh Khánh Hòa",
+        "phường Cam Nghĩa Cam Ranh Khánh Hòa", "phường Cam Phú Cam Ranh Khánh Hòa",
+        "phường Cam Phúc Bắc Cam Ranh Khánh Hòa", "phường Cam Phúc Nam Cam Ranh Khánh Hòa",
+        "phường Cam Thuận Cam Ranh Khánh Hòa",
+        "xã Cam Bình Cam Ranh Khánh Hòa", "xã Cam Lập Cam Ranh Khánh Hòa",
+        "xã Cam Phước Đông Cam Ranh Khánh Hòa", "xã Cam Thành Nam Cam Ranh Khánh Hòa",
+        "xã Cam Thịnh Đông Cam Ranh Khánh Hòa", "xã Cam Thịnh Tây Cam Ranh Khánh Hòa",
 
-        # --- Quận 3 (10 phường sau sáp nhập & các phường cũ) ---
-        "Quận 3 TP.HCM", "Quận 3 Hồ Chí Minh",
-        "phường 1 Quận 3 TP.HCM", "phường 2 Quận 3 TP.HCM", "phường 3 Quận 3 TP.HCM",
-        "phường 4 Quận 3 TP.HCM", "phường 5 Quận 3 TP.HCM", "phường 9 Quận 3 TP.HCM",
-        "phường 11 Quận 3 TP.HCM", "phường 12 Quận 3 TP.HCM", "phường 14 Quận 3 TP.HCM",
-        "phường Võ Thị Sáu Quận 3 TP.HCM",
+        # --- Thị xã Ninh Hòa (7 phường, 19 xã) ---
+        "Thị xã Ninh Hòa Khánh Hòa", "TX Ninh Hòa Khánh Hòa", "Ninh Hòa Khánh Hòa",
+        "phường Ninh Đa Ninh Hòa Khánh Hòa", "phường Ninh Diêm Ninh Hòa Khánh Hòa",
+        "phường Ninh Giang Ninh Hòa Khánh Hòa", "phường Ninh Hà Ninh Hòa Khánh Hòa",
+        "phường Ninh Hải Ninh Hòa Khánh Hòa", "phường Ninh Hiệp Ninh Hòa Khánh Hòa",
+        "phường Ninh Thủy Ninh Hòa Khánh Hòa",
+        "xã Ninh An Ninh Hòa Khánh Hòa", "xã Ninh Bình Ninh Hòa Khánh Hòa",
+        "xã Ninh Đông Ninh Hòa Khánh Hòa", "xã Ninh Hưng Ninh Hòa Khánh Hòa",
+        "xã Ninh Ích Ninh Hòa Khánh Hòa", "xã Ninh Lộc Ninh Hòa Khánh Hòa",
+        "xã Ninh Phú Ninh Hòa Khánh Hòa", "xã Ninh Phụng Ninh Hòa Khánh Hòa",
+        "xã Ninh Quang Ninh Hòa Khánh Hòa", "xã Ninh Sim Ninh Hòa Khánh Hòa",
+        "xã Ninh Sơn Ninh Hòa Khánh Hòa", "xã Ninh Tân Ninh Hòa Khánh Hòa",
+        "xã Ninh Tây Ninh Hòa Khánh Hòa", "xã Ninh Thân Ninh Hòa Khánh Hòa",
+        "xã Ninh Thọ Ninh Hòa Khánh Hòa", "xã Ninh Thượng Ninh Hòa Khánh Hòa",
+        "xã Ninh Trung Ninh Hòa Khánh Hòa", "xã Ninh Vân Ninh Hòa Khánh Hòa",
+        "xã Ninh Xuân Ninh Hòa Khánh Hòa",
 
-        # --- Quận 4 (10 phường sau sáp nhập & các phường cũ) ---
-        "Quận 4 TP.HCM", "Quận 4 Hồ Chí Minh",
-        "phường 1 Quận 4 TP.HCM", "phường 2 Quận 4 TP.HCM", "phường 3 Quận 4 TP.HCM",
-        "phường 4 Quận 4 TP.HCM", "phường 8 Quận 4 TP.HCM", "phường 9 Quận 4 TP.HCM",
-        "phường 13 Quận 4 TP.HCM", "phường 15 Quận 4 TP.HCM", "phường 16 Quận 4 TP.HCM",
-        "phường 18 Quận 4 TP.HCM",
+        # --- Huyện Cam Lâm (1 thị trấn, 13 xã) ---
+        "Huyện Cam Lâm Khánh Hòa", "Cam Lâm Khánh Hòa",
+        "thị trấn Cam Đức Cam Lâm Khánh Hòa",
+        "xã Cam An Bắc Cam Lâm Khánh Hòa", "xã Cam An Nam Cam Lâm Khánh Hòa",
+        "xã Cam Hải Đông Cam Lâm Khánh Hòa", "xã Cam Hải Tây Cam Lâm Khánh Hòa",
+        "xã Cam Hiệp Bắc Cam Lâm Khánh Hòa", "xã Cam Hiệp Nam Cam Lâm Khánh Hòa",
+        "xã Cam Hòa Cam Lâm Khánh Hòa", "xã Cam Phước Tây Cam Lâm Khánh Hòa",
+        "xã Cam Tân Cam Lâm Khánh Hòa", "xã Cam Thành Bắc Cam Lâm Khánh Hòa",
+        "xã Sơn Tân Cam Lâm Khánh Hòa", "xã Suối Cát Cam Lâm Khánh Hòa",
+        "xã Suối Tân Cam Lâm Khánh Hòa",
 
-        # --- Quận 5 (10 phường sau sáp nhập & các phường cũ) ---
-        "Quận 5 TP.HCM", "Quận 5 Hồ Chí Minh", "Chợ Lớn Quận 5 TP.HCM",
-        "phường 1 Quận 5 TP.HCM", "phường 2 Quận 5 TP.HCM", "phường 4 Quận 5 TP.HCM",
-        "phường 5 Quận 5 TP.HCM", "phường 7 Quận 5 TP.HCM", "phường 9 Quận 5 TP.HCM",
-        "phường 11 Quận 5 TP.HCM", "phường 12 Quận 5 TP.HCM", "phường 13 Quận 5 TP.HCM",
-        "phường 14 Quận 5 TP.HCM",
+        # --- Huyện Diên Khánh (1 thị trấn, 16 xã) ---
+        "Huyện Diên Khánh Khánh Hòa", "Diên Khánh Khánh Hòa",
+        "thị trấn Diên Khánh Diên Khánh Khánh Hòa",
+        "xã Bình Lộc Diên Khánh Khánh Hòa", "xã Diên An Diên Khánh Khánh Hòa",
+        "xã Diên Điền Diên Khánh Khánh Hòa", "xã Diên Đồng Diên Khánh Khánh Hòa",
+        "xã Diên Hòa Diên Khánh Khánh Hòa", "xã Diên Lạc Diên Khánh Khánh Hòa",
+        "xã Diên Lâm Diên Khánh Khánh Hòa", "xã Diên Phước Diên Khánh Khánh Hòa",
+        "xã Diên Sơn Diên Khánh Khánh Hòa", "xã Diên Tân Diên Khánh Khánh Hòa",
+        "xã Diên Thạnh Diên Khánh Khánh Hòa", "xã Diên Thọ Diên Khánh Khánh Hòa",
+        "xã Diên Toàn Diên Khánh Khánh Hòa", "xã Diên Xuân Diên Khánh Khánh Hòa",
+        "xã Suối Hiệp Diên Khánh Khánh Hòa", "xã Suối Tiên Diên Khánh Khánh Hòa",
 
-        # --- Quận 6 (10 phường sau sáp nhập & các phường cũ) ---
-        "Quận 6 TP.HCM", "Quận 6 Hồ Chí Minh", "Chợ Bình Tây Quận 6 TP.HCM",
-        "phường 1 Quận 6 TP.HCM", "phường 2 Quận 6 TP.HCM", "phường 7 Quận 6 TP.HCM",
-        "phường 8 Quận 6 TP.HCM", "phường 9 Quận 6 TP.HCM", "phường 10 Quận 6 TP.HCM",
-        "phường 11 Quận 6 TP.HCM", "phường 12 Quận 6 TP.HCM", "phường 13 Quận 6 TP.HCM",
-        "phường 14 Quận 6 TP.HCM",
+        # --- Huyện Khánh Sơn (1 thị trấn, 7 xã) ---
+        "Huyện Khánh Sơn Khánh Hòa", "Khánh Sơn Khánh Hòa",
+        "thị trấn Tô Hạp Khánh Sơn Khánh Hòa",
+        "xã Ba Cụm Bắc Khánh Sơn Khánh Hòa", "xã Ba Cụm Nam Khánh Sơn Khánh Hòa",
+        "xã Sơn Bình Khánh Sơn Khánh Hòa", "xã Sơn Hiệp Khánh Sơn Khánh Hòa",
+        "xã Sơn Lâm Khánh Sơn Khánh Hòa", "xã Sơn Trung Khánh Sơn Khánh Hòa",
+        "xã Thành Sơn Khánh Sơn Khánh Hòa",
 
-        # --- Quận 7 (10 phường) ---
-        "Quận 7 TP.HCM", "Quận 7 Hồ Chí Minh", "Phú Mỹ Hưng Quận 7 TP.HCM",
-        "phường Bình Thuận Quận 7 TP.HCM", "phường Phú Mỹ Quận 7 TP.HCM",
-        "phường Phú Thuận Quận 7 TP.HCM", "phường Tân Hưng Quận 7 TP.HCM",
-        "phường Tân Kiểng Quận 7 TP.HCM", "phường Tân Phong Quận 7 TP.HCM",
-        "phường Tân Phú Quận 7 TP.HCM", "phường Tân Quy Quận 7 TP.HCM",
-        "phường Tân Thuận Đông Quận 7 TP.HCM", "phường Tân Thuận Tây Quận 7 TP.HCM",
+        # --- Huyện Khánh Vĩnh (1 thị trấn, 13 xã) ---
+        "Huyện Khánh Vĩnh Khánh Hòa", "Khánh Vĩnh Khánh Hòa",
+        "thị trấn Khánh Vĩnh Khánh Vĩnh Khánh Hòa",
+        "xã Cầu Bà Khánh Vĩnh Khánh Hòa", "xã Giang Ly Khánh Vĩnh Khánh Hòa",
+        "xã Khánh Bình Khánh Vĩnh Khánh Hòa", "xã Khánh Đông Khánh Vĩnh Khánh Hòa",
+        "xã Khánh Hiệp Khánh Vĩnh Khánh Hòa", "xã Khánh Nam Khánh Vĩnh Khánh Hòa",
+        "xã Khánh Phú Khánh Vĩnh Khánh Hòa", "xã Khánh Thành Khánh Vĩnh Khánh Hòa",
+        "xã Khánh Thượng Khánh Vĩnh Khánh Hòa", "xã Khánh Trung Khánh Vĩnh Khánh Hòa",
+        "xã Liên Sang Khánh Vĩnh Khánh Hòa", "xã Sơn Thái Khánh Vĩnh Khánh Hòa",
+        "xã Sông Cầu Khánh Vĩnh Khánh Hòa",
 
-        # --- Quận 10 (11 phường sau sáp nhập) ---
-        "Quận 10 TP.HCM", "Quận 10 Hồ Chí Minh",
-        "phường 1 Quận 10 TP.HCM", "phường 2 Quận 10 TP.HCM", "phường 4 Quận 10 TP.HCM",
-        "phường 6 Quận 10 TP.HCM", "phường 8 Quận 10 TP.HCM", "phường 9 Quận 10 TP.HCM",
-        "phường 10 Quận 10 TP.HCM", "phường 12 Quận 10 TP.HCM", "phường 13 Quận 10 TP.HCM",
-        "phường 14 Quận 10 TP.HCM", "phường 15 Quận 10 TP.HCM",
+        # --- Huyện đảo Trường Sa (1 thị trấn, 2 xã) ---
+        "Huyện đảo Trường Sa Khánh Hòa",
+        "thị trấn Trường Sa Khánh Hòa", "xã Sinh Tồn Trường Sa Khánh Hòa", "xã Song Tử Tây Trường Sa Khánh Hòa",
 
-        # --- Quận 8 (10 phường sau sáp nhập: Rạch Ông, Hưng Phú, Xóm Củi & các phường còn lại) ---
-        "Quận 8 TP.HCM", "Quận 8 Hồ Chí Minh",
-        "phường Rạch Ông Quận 8 TP.HCM", "phường Hưng Phú Quận 8 TP.HCM", "phường Xóm Củi Quận 8 TP.HCM",
-        "phường 4 Quận 8 TP.HCM", "phường 5 Quận 8 TP.HCM", "phường 6 Quận 8 TP.HCM",
-        "phường 7 Quận 8 TP.HCM", "phường 14 Quận 8 TP.HCM", "phường 15 Quận 8 TP.HCM",
-        "phường 16 Quận 8 TP.HCM",
+        # --- Huyện Vạn Ninh (1 thị trấn, 12 xã) ---
+        "Huyện Vạn Ninh Khánh Hòa", "Vạn Ninh Khánh Hòa",
+        "thị trấn Vạn Giã Vạn Ninh Khánh Hòa",
+        "xã Đại Lãnh Vạn Ninh Khánh Hòa", "xã Vạn Bình Vạn Ninh Khánh Hòa",
+        "xã Vạn Hưng Vạn Ninh Khánh Hòa", "xã Vạn Khánh Vạn Ninh Khánh Hòa",
+        "xã Vạn Long Vạn Ninh Khánh Hòa", "xã Vạn Lương Vạn Ninh Khánh Hòa",
+        "xã Vạn Phú Vạn Ninh Khánh Hòa", "xã Vạn Phước Vạn Ninh Khánh Hòa",
+        "xã Vạn Thắng Vạn Ninh Khánh Hòa", "xã Vạn Thạnh Vạn Ninh Khánh Hòa",
+        "xã Vạn Thọ Vạn Ninh Khánh Hòa", "xã Xuân Sơn Vạn Ninh Khánh Hòa"
+    ]
 
-        # --- Quận 11 (10 phường sau sáp nhập) ---
-        "Quận 11 TP.HCM", "Quận 11 Hồ Chí Minh", "Đầm Sen Quận 11 TP.HCM",
-        "phường 1 Quận 11 TP.HCM", "phường 3 Quận 11 TP.HCM", "phường 5 Quận 11 TP.HCM",
-        "phường 7 Quận 11 TP.HCM", "phường 8 Quận 11 TP.HCM", "phường 10 Quận 11 TP.HCM",
-        "phường 11 Quận 11 TP.HCM", "phường 14 Quận 11 TP.HCM", "phường 15 Quận 11 TP.HCM",
-        "phường 16 Quận 11 TP.HCM",
+    # ==================== 2. KHU VỰC TỈNH NINH THUẬN ====================
+    ninhthuan_areas = [
+        # --- Địa danh tổng quan, vịnh biển & di tích nổi tiếng Ninh Thuận ---
+        "Ninh Thuận", "Tỉnh Ninh Thuận", "Phan Rang", "TP Phan Rang Tháp Chàm Ninh Thuận",
+        "Vịnh Vĩnh Hy Ninh Thuận", "Hang Rái Ninh Thuận", "Biển Ninh Chữ Ninh Thuận",
+        "Biển Cà Ná Ninh Thuận", "Biển Bình Tiên Ninh Thuận", "Tháp Po Klong Garai Ninh Thuận",
+        "Đồi cát Nam Cương Ninh Thuận", "Mũi Dinh Ninh Thuận", "Vườn quốc gia Núi Chúa Ninh Thuận",
+        "Vườn nho Ba Mọi Ninh Thuận", "Làng gốm Bàu Trúc Ninh Thuận",
 
-        # --- Quận 12 (11 phường) ---
-        "Quận 12 TP.HCM", "Quận 12 Hồ Chí Minh",
-        "phường An Phú Đông Quận 12 TP.HCM", "phường Đông Hưng Thuận Quận 12 TP.HCM",
-        "phường Hiệp Thành Quận 12 TP.HCM", "phường Tân Chánh Hiệp Quận 12 TP.HCM",
-        "phường Tân Hưng Thuận Quận 12 TP.HCM", "phường Tân Thới Hiệp Quận 12 TP.HCM",
-        "phường Tân Thới Nhất Quận 12 TP.HCM", "phường Thạnh Lộc Quận 12 TP.HCM",
-        "phường Thạnh Xuân Quận 12 TP.HCM", "phường Thới An Quận 12 TP.HCM",
-        "phường Trung Mỹ Tây Quận 12 TP.HCM",
+        # --- Thành phố Phan Rang – Tháp Chàm (12 phường, 1 xã) ---
+        "Thành phố Phan Rang Tháp Chàm Ninh Thuận", "Phan Rang Tháp Chàm Ninh Thuận",
+        "phường Bảo An Phan Rang Ninh Thuận", "phường Đài Sơn Phan Rang Ninh Thuận",
+        "phường Đạo Long Phan Rang Ninh Thuận", "phường Đô Vinh Phan Rang Ninh Thuận",
+        "phường Đông Hải Phan Rang Ninh Thuận", "phường Kinh Dinh Phan Rang Ninh Thuận",
+        "phường Mỹ Bình Phan Rang Ninh Thuận", "phường Mỹ Đông Phan Rang Ninh Thuận",
+        "phường Mỹ Hải Phan Rang Ninh Thuận", "phường Mỹ Hương Phan Rang Ninh Thuận",
+        "phường Phủ Hà Phan Rang Ninh Thuận", "phường Phước Mỹ Phan Rang Ninh Thuận",
+        "phường Tấn Tài Phan Rang Ninh Thuận", "phường Thanh Sơn Phan Rang Ninh Thuận",
+        "xã Thành Hải Phan Rang Ninh Thuận",
 
-        # --- Quận Bình Tân (10 phường) ---
-        "Quận Bình Tân TP.HCM", "Bình Tân Hồ Chí Minh",
-        "phường An Lạc Bình Tân TP.HCM", "phường An Lạc A Bình Tân TP.HCM",
-        "phường Bình Hưng Hòa Bình Tân TP.HCM", "phường Bình Hưng Hòa A Bình Tân TP.HCM",
-        "phường Bình Hưng Hòa B Bình Tân TP.HCM", "phường Bình Trị Đông Bình Tân TP.HCM",
-        "phường Bình Trị Đông A Bình Tân TP.HCM", "phường Bình Trị Đông B Bình Tân TP.HCM",
-        "phường Tân Tạo Bình Tân TP.HCM", "phường Tân Tạo A Bình Tân TP.HCM",
+        # --- Huyện Ninh Phước (1 thị trấn, 8 xã) ---
+        "Huyện Ninh Phước Ninh Thuận", "Ninh Phước Ninh Thuận",
+        "thị trấn Phước Dân Ninh Phước Ninh Thuận",
+        "xã An Hải Ninh Phước Ninh Thuận", "xã Phước Hải Ninh Phước Ninh Thuận",
+        "xã Phước Hậu Ninh Phước Ninh Thuận", "xã Phước Hữu Ninh Phước Ninh Thuận",
+        "xã Phước Nam Ninh Phước Ninh Thuận", "xã Phước Sơn Ninh Phước Ninh Thuận",
+        "xã Phước Thái Ninh Phước Ninh Thuận", "xã Phước Thuận Ninh Phước Ninh Thuận",
+        "xã Phước Vinh Ninh Phước Ninh Thuận",
 
-        # --- Quận Bình Thạnh (15 phường sau sáp nhập) ---
-        "Quận Bình Thạnh TP.HCM", "Bình Thạnh Hồ Chí Minh",
-        "phường 1 Bình Thạnh TP.HCM", "phường 2 Bình Thạnh TP.HCM", "phường 5 Bình Thạnh TP.HCM",
-        "phường 7 Bình Thạnh TP.HCM", "phường 11 Bình Thạnh TP.HCM", "phường 12 Bình Thạnh TP.HCM",
-        "phường 13 Bình Thạnh TP.HCM", "phường 14 Bình Thạnh TP.HCM", "phường 17 Bình Thạnh TP.HCM",
-        "phường 19 Bình Thạnh TP.HCM", "phường 22 Bình Thạnh TP.HCM", "phường 25 Bình Thạnh TP.HCM",
-        "phường 26 Bình Thạnh TP.HCM", "phường 27 Bình Thạnh TP.HCM", "phường 28 Bình Thạnh TP.HCM",
+        # --- Huyện Ninh Hải (1 thị trấn, 8 xã) ---
+        "Huyện Ninh Hải Ninh Thuận", "Ninh Hải Ninh Thuận",
+        "thị trấn Khánh Hải Ninh Hải Ninh Thuận",
+        "xã Hộ Hải Ninh Hải Ninh Thuận", "xã Nhơn Hải Ninh Hải Ninh Thuận",
+        "xã Phương Hải Ninh Hải Ninh Thuận", "xã Tân Hải Ninh Hải Ninh Thuận",
+        "xã Thanh Hải Ninh Hải Ninh Thuận", "xã Tri Hải Ninh Hải Ninh Thuận",
+        "xã Vĩnh Hải Ninh Hải Ninh Thuận", "xã Xuân Hải Ninh Hải Ninh Thuận",
 
-        # --- Quận Gò Vấp (12 phường sau sáp nhập) ---
-        "Quận Gò Vấp TP.HCM", "Gò Vấp Hồ Chí Minh",
-        "phường 1 Gò Vấp TP.HCM", "phường 3 Gò Vấp TP.HCM", "phường 5 Gò Vấp TP.HCM",
-        "phường 6 Gò Vấp TP.HCM", "phường 8 Gò Vấp TP.HCM", "phường 10 Gò Vấp TP.HCM",
-        "phường 11 Gò Vấp TP.HCM", "phường 12 Gò Vấp TP.HCM", "phường 14 Gò Vấp TP.HCM",
-        "phường 15 Gò Vấp TP.HCM", "phường 16 Gò Vấp TP.HCM", "phường 17 Gò Vấp TP.HCM",
+        # --- Huyện Ninh Sơn (1 thị trấn, 7 xã) ---
+        "Huyện Ninh Sơn Ninh Thuận", "Ninh Sơn Ninh Thuận",
+        "thị trấn Tân Sơn Ninh Sơn Ninh Thuận",
+        "xã Hòa Sơn Ninh Sơn Ninh Thuận", "xã Lâm Sơn Ninh Sơn Ninh Thuận",
+        "xã Lương Sơn Ninh Sơn Ninh Thuận", "xã Ma Nới Ninh Sơn Ninh Thuận",
+        "xã Mỹ Sơn Ninh Sơn Ninh Thuận", "xã Nhơn Sơn Ninh Sơn Ninh Thuận",
+        "xã Quảng Sơn Ninh Sơn Ninh Thuận",
 
-        # --- Quận Phú Nhuận (11 phường sau sáp nhập) ---
-        "Quận Phú Nhuận TP.HCM", "Phú Nhuận Hồ Chí Minh",
-        "phường 1 Phú Nhuận TP.HCM", "phường 2 Phú Nhuận TP.HCM", "phường 4 Phú Nhuận TP.HCM",
-        "phường 5 Phú Nhuận TP.HCM", "phường 7 Phú Nhuận TP.HCM", "phường 8 Phú Nhuận TP.HCM",
-        "phường 9 Phú Nhuận TP.HCM", "phường 10 Phú Nhuận TP.HCM", "phường 11 Phú Nhuận TP.HCM",
-        "phường 13 Phú Nhuận TP.HCM", "phường 15 Phú Nhuận TP.HCM",
+        # --- Huyện Thuận Nam (8 xã) ---
+        "Huyện Thuận Nam Ninh Thuận", "Thuận Nam Ninh Thuận",
+        "xã Cà Ná Thuận Nam Ninh Thuận", "xã Phước Diêm Thuận Nam Ninh Thuận",
+        "xã Phước Dinh Thuận Nam Ninh Thuận", "xã Phước Hà Thuận Nam Ninh Thuận",
+        "xã Phước Minh Thuận Nam Ninh Thuận", "xã Phước Nam Thuận Nam Ninh Thuận",
+        "xã Phước Ninh Thuận Nam Ninh Thuận", "xã Phước Chiến Thuận Nam Ninh Thuận",
 
-        # --- Quận Tân Bình (15 phường) ---
-        "Quận Tân Bình TP.HCM", "Tân Bình Hồ Chí Minh",
-        "phường 1 Tân Bình TP.HCM", "phường 2 Tân Bình TP.HCM", "phường 3 Tân Bình TP.HCM",
-        "phường 4 Tân Bình TP.HCM", "phường 5 Tân Bình TP.HCM", "phường 6 Tân Bình TP.HCM",
-        "phường 7 Tân Bình TP.HCM", "phường 8 Tân Bình TP.HCM", "phường 9 Tân Bình TP.HCM",
-        "phường 10 Tân Bình TP.HCM", "phường 11 Tân Bình TP.HCM", "phường 12 Tân Bình TP.HCM",
-        "phường 13 Tân Bình TP.HCM", "phường 14 Tân Bình TP.HCM", "phường 15 Tân Bình TP.HCM",
+        # --- Huyện Thuận Bắc (6 xã) ---
+        "Huyện Thuận Bắc Ninh Thuận", "Thuận Bắc Ninh Thuận",
+        "xã Bắc Phong Thuận Bắc Ninh Thuận", "xã Bắc Sơn Thuận Bắc Ninh Thuận",
+        "xã Công Hải Thuận Bắc Ninh Thuận", "xã Lợi Hải Thuận Bắc Ninh Thuận",
+        "xã Phước Chiến Thuận Bắc Ninh Thuận", "xã Phước Kháng Thuận Bắc Ninh Thuận",
 
-        # --- Quận Tân Phú (11 phường) ---
-        "Quận Tân Phú TP.HCM", "Tân Phú Hồ Chí Minh",
-        "phường Hiệp Tân Tân Phú TP.HCM", "phường Hòa Thạnh Tân Phú TP.HCM",
-        "phường Phú Thạnh Tân Phú TP.HCM", "phường Phú Thọ Hòa Tân Phú TP.HCM",
-        "phường Phú Trung Tân Phú TP.HCM", "phường Sơn Kỳ Tân Phú TP.HCM",
-        "phường Tân Quý Tân Phú TP.HCM", "phường Tân Sơn Nhì Tân Phú TP.HCM",
-        "phường Tân Thành Tân Phú TP.HCM", "phường Tân Thới Hòa Tân Phú TP.HCM",
-        "phường Tây Thạnh Tân Phú TP.HCM",
-
-        # --- Huyện Bình Chánh (1 thị trấn, 15 xã) ---
-        "Huyện Bình Chánh TP.HCM", "Bình Chánh Hồ Chí Minh",
-        "thị trấn Tân Túc Bình Chánh TP.HCM", "xã An Phú Tây Bình Chánh TP.HCM",
-        "xã Bình Chánh Bình Chánh TP.HCM", "xã Bình Hưng Bình Chánh TP.HCM",
-        "xã Bình Lợi Bình Chánh TP.HCM", "xã Đa Phước Bình Chánh TP.HCM",
-        "xã Hưng Long Bình Chánh TP.HCM", "xã Lê Minh Xuân Bình Chánh TP.HCM",
-        "xã Phạm Văn Hai Bình Chánh TP.HCM", "xã Phong Phú Bình Chánh TP.HCM",
-        "xã Quy Đức Bình Chánh TP.HCM", "xã Tân Kiên Bình Chánh TP.HCM",
-        "xã Tân Nhựt Bình Chánh TP.HCM", "xã Tân Quý Tây Bình Chánh TP.HCM",
-        "xã Vĩnh Lộc A Bình Chánh TP.HCM", "xã Vĩnh Lộc B Bình Chánh TP.HCM",
-
-        # --- Huyện Cần Giờ (1 thị trấn, 6 xã) ---
-        "Huyện Cần Giờ TP.HCM", "Cần Giờ Hồ Chí Minh",
-        "thị trấn Cần Thạnh Cần Giờ TP.HCM", "xã An Thới Đông Cần Giờ TP.HCM",
-        "xã Bình Khánh Cần Giờ TP.HCM", "xã Long Hòa Cần Giờ TP.HCM",
-        "xã Lý Nhơn Cần Giờ TP.HCM", "xã Tam Thôn Hiệp Cần Giờ TP.HCM",
-        "xã Thạnh An Cần Giờ TP.HCM",
-
-        # --- Huyện Củ Chi (1 thị trấn, 20 xã) ---
-        "Huyện Củ Chi TP.HCM", "Củ Chi Hồ Chí Minh",
-        "thị trấn Củ Chi Củ Chi TP.HCM", "xã An Nhơn Tây Củ Chi TP.HCM",
-        "xã An Phú Củ Chi TP.HCM", "xã Bình Mỹ Củ Chi TP.HCM",
-        "xã Hòa Phú Củ Chi TP.HCM", "xã Nhuận Đức Củ Chi TP.HCM",
-        "xã Phạm Văn Cội Củ Chi TP.HCM", "xã Phú Hòa Đông Củ Chi TP.HCM",
-        "xã Phú Mỹ Hưng Củ Chi TP.HCM", "xã Phước Hiệp Củ Chi TP.HCM",
-        "xã Phước Thạnh Củ Chi TP.HCM", "xã Phước Vĩnh An Củ Chi TP.HCM",
-        "xã Tân An Hội Củ Chi TP.HCM", "xã Tân Phú Trung Củ Chi TP.HCM",
-        "xã Tân Thạnh Đông Củ Chi TP.HCM", "xã Tân Thạnh Tây Củ Chi TP.HCM",
-        "xã Tân Thông Hội Củ Chi TP.HCM", "xã Thái Mỹ Củ Chi TP.HCM",
-        "xã Trung An Củ Chi TP.HCM", "xã Trung Lập Hạ Củ Chi TP.HCM",
-        "xã Trung Lập Thượng Củ Chi TP.HCM",
-
-        # --- Huyện Hóc Môn (1 thị trấn, 11 xã) ---
-        "Huyện Hóc Môn TP.HCM", "Hóc Môn Hồ Chí Minh",
-        "thị trấn Hóc Môn Hóc Môn TP.HCM", "xã Bà Điểm Hóc Môn TP.HCM",
-        "xã Đông Thạnh Hóc Môn TP.HCM", "xã Nhị Bình Hóc Môn TP.HCM",
-        "xã Tân Hiệp Hóc Môn TP.HCM", "xã Tân Thới Nhì Hóc Môn TP.HCM",
-        "xã Tân Xuân Hóc Môn TP.HCM", "xã Thới Tam Thôn Hóc Môn TP.HCM",
-        "xã Trung Chánh Hóc Môn TP.HCM", "xã Xuân Thới Đông Hóc Môn TP.HCM",
-        "xã Xuân Thới Sơn Hóc Môn TP.HCM", "xã Xuân Thới Thượng Hóc Môn TP.HCM",
-
-        # --- Huyện Nhà Bè (1 thị trấn, 6 xã) ---
-        "Huyện Nhà Bè TP.HCM", "Nhà Bè Hồ Chí Minh",
-        "thị trấn Nhà Bè Nhà Bè TP.HCM", "xã Hiệp Phước Nhà Bè TP.HCM",
-        "xã Long Thới Nhà Bè TP.HCM", "xã Nhơn Đức Nhà Bè TP.HCM",
-        "xã Phú Xuân Nhà Bè TP.HCM", "xã Phước Kiển Nhà Bè TP.HCM",
-        "xã Phước Lộc Nhà Bè TP.HCM"
+        # --- Huyện Bác Ái (9 xã) ---
+        "Huyện Bác Ái Ninh Thuận", "Bác Ái Ninh Thuận",
+        "xã Phước Bình Bác Ái Ninh Thuận", "xã Phước Chính Bác Ái Ninh Thuận",
+        "xã Phước Đại Bác Ái Ninh Thuận", "xã Phước Hòa Bác Ái Ninh Thuận",
+        "xã Phước Tân Bác Ái Ninh Thuận", "xã Phước Thắng Bác Ái Ninh Thuận",
+        "xã Phước Thành Bác Ái Ninh Thuận", "xã Phước Tiến Bác Ái Ninh Thuận",
+        "xã Phước Trung Bác Ái Ninh Thuận"
     ]
 
     queries = []
+    fnb_target_areas = khanhhoa_areas + ninhthuan_areas
 
-    for area in hochiminh_areas:
+    for area in fnb_target_areas:
         if area not in exclude_areas:
             queries.extend([
                 f"nhà hàng {area}",
@@ -2080,9 +2220,14 @@ if __name__ == "__main__":
     #      ví dụ:
     #        python map_scraper_restaurant.py crawl_data1.json queries_worker1.json data_restaurants.json
     pos_args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+    step_mode_arg = None
     for arg in sys.argv[1:]:
         if arg.startswith("--profile-dir="):
             AUTH_PROFILE_PATH = arg.split("=", 1)[1].strip('"').strip("'")
+        elif arg.startswith("--step="):
+            val = arg.split("=", 1)[1].strip()
+            if val in ("1", "2"):
+                step_mode_arg = int(val)
 
     if pos_args:
         output_filename = pos_args[0]
@@ -2092,7 +2237,9 @@ if __name__ == "__main__":
         if len(pos_args) > 4 and not AUTH_PROFILE_PATH:
             AUTH_PROFILE_PATH = pos_args[4]
 
-        if queries_file and os.path.exists(queries_file):
+        if step_mode_arg == 2:
+            search_queries = []
+        elif queries_file and os.path.exists(queries_file):
             with open(queries_file, "r", encoding="utf-8") as f:
                 search_queries = json.load(f)
             print(f"[*] Đã nạp {len(search_queries)} query từ '{queries_file}'.")
@@ -2103,11 +2250,12 @@ if __name__ == "__main__":
         output_filename = "data_restaurants.json"
         extra_dedupe_files = []
         max_results_arg = 500000
-        search_queries = build_full_query_list()
+        search_queries = [] if step_mode_arg == 2 else build_full_query_list()
 
     scrape_google_maps_multi(
         search_queries,
         max_results=max_results_arg,
         output_file=output_filename,
-        extra_dedupe_files=extra_dedupe_files
+        extra_dedupe_files=extra_dedupe_files,
+        step_mode=step_mode_arg
     )
