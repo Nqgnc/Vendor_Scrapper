@@ -4,6 +4,7 @@ import sys
 import subprocess
 import time
 import shutil
+import shlex
 import re
 import argparse
 import importlib.util
@@ -28,10 +29,67 @@ LOCK_POLL_INTERVAL = 5
 LOGS_DIR = "logs"
 
 
+def open_mac_worker_terminal(log_path, worker_pid, title="Worker"):
+    """Mở một cửa sổ Terminal mới trên macOS để theo dõi trực tiếp log của từng worker con."""
+    abs_log_path = os.path.abspath(log_path)
+    watch_script = os.path.abspath(os.path.join(LOGS_DIR, f"_watch_{title}.command"))
+    quoted_log = shlex.quote(abs_log_path)
+    quoted_title = shlex.quote(title)
+
+    script_content = (
+        "#!/bin/bash\n"
+        f"printf '\\033]0;%s\\007' {quoted_title}\n"
+        f"echo '=== {title} (PID: {worker_pid}) ==='\n"
+        f"tail -n +1 -f {quoted_log} &\n"
+        "TAIL_PID=$!\n"
+        f"while kill -0 {worker_pid} 2>/dev/null; do sleep 1; done\n"
+        "kill $TAIL_PID 2>/dev/null\n"
+        "echo ''\n"
+        f"echo '[*] {title} da ket thuc.'\n"
+    )
+    try:
+        with open(watch_script, "w", encoding="utf-8") as f:
+            f.write(script_content)
+        os.chmod(watch_script, 0o755)
+    except Exception as e:
+        print(f"      [!] Không tạo được script xem log Terminal '{watch_script}': {e}")
+        return
+
+    quoted_script = shlex.quote(watch_script)
+    apple_script = (
+        'tell application "Terminal"\n'
+        '    activate\n'
+        f'    do script "bash {quoted_script}"\n'
+        'end tell'
+    )
+    try:
+        res = subprocess.run(
+            ["osascript", "-e", apple_script],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if res.returncode != 0:
+            res_open = subprocess.run(
+                ["open", "-a", "Terminal", watch_script],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if res_open.returncode != 0:
+                err_msg = (res.stderr or res_open.stderr or "").strip()
+                print(f"      [!] Không mở được cửa sổ Terminal cho {title}: {err_msg}")
+    except Exception as e:
+        print(f"      [!] Lỗi khi mở Terminal cho {title}: {e}")
+
+
 def spawn_worker_process(cmd, log_filename=None):
-    """Khởi chạy tiến trình worker tương thích Windows (console riêng) và macOS/Linux (session riêng + ghi log)."""
+    """Khởi chạy tiến trình worker tương thích Windows (console riêng) và macOS/Linux (Terminal con / session riêng + ghi log)."""
     if sys.platform == "win32":
         return subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE), None
+
+    env = os.environ.copy()
+    env["PYTHONUNBUFFERED"] = "1"
 
     log_fh = None
     if log_filename:
@@ -43,9 +101,13 @@ def spawn_worker_process(cmd, log_filename=None):
             stdout=log_fh,
             stderr=subprocess.STDOUT,
             start_new_session=True,
+            env=env,
         )
+        if sys.platform == "darwin":
+            title = os.path.splitext(log_filename)[0]
+            open_mac_worker_terminal(log_path, proc.pid, title=title)
     else:
-        proc = subprocess.Popen(cmd, start_new_session=True)
+        proc = subprocess.Popen(cmd, start_new_session=True, env=env)
     return proc, log_fh
 
 

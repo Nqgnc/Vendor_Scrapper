@@ -1336,193 +1336,269 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
 def build_full_query_list(exclude_areas=None):
     """
     Xây dựng danh sách query tìm kiếm ẩm thực & nhà hàng cho toàn bộ khu vực:
-    1. Tỉnh Khánh Hòa: TP. Nha Trang (14 phường, 8 xã), TP. Cam Ranh (9 phường, 6 xã), TX. Ninh Hòa (7 phường, 19 xã),
-       H. Cam Lâm (1 thị trấn, 13 xã), H. Diên Khánh (1 thị trấn, 16 xã), H. Khánh Sơn (1 thị trấn, 7 xã),
-       H. Khánh Vĩnh (1 thị trấn, 13 xã), H. đảo Trường Sa (1 thị trấn, 2 xã), H. Vạn Ninh (1 thị trấn, 12 xã).
-    2. Tỉnh Ninh Thuận: TP. Phan Rang – Tháp Chàm (12 phường, 1 xã), H. Ninh Phước (1 thị trấn, 8 xã),
-       H. Ninh Hải (1 thị trấn, 8 xã), H. Ninh Sơn (1 thị trấn, 7 xã), H. Thuận Nam (8 xã),
-       H. Thuận Bắc (6 xã), H. Bác Ái (9 xã).
-    Tất cả các query đều được neo (anchor) địa lý bằng 'Khánh Hòa', 'Nha Trang', 'Ninh Thuận', 'Phan Rang' để tránh nhảy map.
+    1. Thành phố Đà Nẵng: Q. Cẩm Lệ (6 phường), Q. Hải Châu (9 phường), Q. Liên Chiểu (5 phường),
+       Q. Ngũ Hành Sơn (4 phường), Q. Sơn Trà (6 phường), Q. Thanh Khê (6 phường),
+       H. Hòa Vang (11 xã), H. Hoàng Sa (Không phân chia).
+    2. Tỉnh Quảng Nam: TX. Điện Bàn (12 phường, 8 xã), H. Thăng Bình (1 thị trấn, 19 xã),
+       H. Núi Thành (1 thị trấn, 16 xã), H. Đại Lộc (1 thị trấn, 17 xã), H. Duy Xuyên (1 thị trấn, 12 xã),
+       TP. Tam Kỳ (8 phường, 4 xã), H. Quế Sơn (3 thị trấn, 15 xã), TP. Hội An (9 phường, 4 xã),
+       H. Phú Ninh (1 thị trấn, 9 xã), H. Tiên Phước (1 thị trấn, 13 xã), H. Bắc Trà My (1 thị trấn, 12 xã),
+       H. Hiệp Đức (1 thị trấn, 9 xã), H. Nam Trà My (10 xã), H. Phước Sơn (1 thị trấn, 11 xã),
+       H. Nam Giang (1 thị trấn, 11 xã), H. Đông Giang (1 thị trấn, 10 xã), H. Tây Giang (10 xã).
+    Tất cả các query đều được neo (anchor) địa lý bằng 'Đà Nẵng', 'Quảng Nam', 'Hội An', 'Tam Kỳ' để tránh nhảy map.
     exclude_areas: tập hợp tên khu vực muốn BỎ QUA.
     """
     exclude_areas = set(exclude_areas or [])
 
-    # ==================== 1. KHU VỰC TỈNH KHÁNH HÒA ====================
-    khanhhoa_areas = [
-        # --- Địa danh tổng quan, du lịch & vịnh đảo nổi tiếng Khánh Hòa ---
-        "Khánh Hòa", "Tỉnh Khánh Hòa", "Nha Trang", "TP Nha Trang Khánh Hòa", "Thành phố Nha Trang",
-        "Bãi Dài Cam Ranh Khánh Hòa", "Bán đảo Cam Ranh Khánh Hòa", "Vinpearl Nha Trang",
-        "Vịnh Ninh Vân Khánh Hòa", "Đảo Hòn Tre Nha Trang", "Đảo Hòn Mun Nha Trang",
-        "Đảo Bình Ba Cam Ranh", "Đảo Bình Hưng Cam Ranh", "Bình Lập Cam Ranh",
-        "Tháp Bà Ponagar Nha Trang", "Chợ Đầm Nha Trang", "Hòn Chồng Nha Trang",
-        "Biển Dốc Lết Ninh Hòa", "Vịnh Vân Phong Khánh Hòa", "Mũi Đôi Vạn Ninh", "Sân bay Cam Ranh",
+    # ==================== 1. KHU VỰC THÀNH PHỐ ĐÀ NẴNG ====================
+    danang_areas = [
+        # --- Địa danh tổng quan, du lịch & bãi biển nổi tiếng Đà Nẵng ---
+        "Đà Nẵng", "Thành phố Đà Nẵng", "TP Đà Nẵng",
+        "Biển Mỹ Khê Đà Nẵng", "Biển Non Nước Đà Nẵng", "Biển Phạm Văn Đồng Đà Nẵng",
+        "Bán đảo Sơn Trà Đà Nẵng", "Bà Nà Hills Đà Nẵng", "Ngũ Hành Sơn Đà Nẵng",
+        "Cầu Rồng Đà Nẵng", "Cầu Sông Hàn Đà Nẵng", "Chợ Hàn Đà Nẵng", "Chợ Cồn Đà Nẵng",
+        "Phố cổ Hải Châu Đà Nẵng", "Làng đá Non Nước Đà Nẵng", "Sân bay Đà Nẵng",
 
-        # --- Thành phố Nha Trang (14 phường, 8 xã) ---
-        "phường Lộc Thọ Nha Trang", "phường Ngọc Hiệp Nha Trang", "phường Phước Hải Nha Trang",
-        "phường Phước Hòa Nha Trang", "phường Phước Long Nha Trang", "phường Phước Tân Nha Trang",
-        "phường Phước Tiến Nha Trang", "phường Phương Sài Nha Trang", "phường Phương Sơn Nha Trang",
-        "phường Tân Lập Nha Trang", "phường Tân Tiến Nha Trang", "phường Vạn Thạnh Nha Trang",
-        "phường Vạn Thắng Nha Trang", "phường Vĩnh Hải Nha Trang", "phường Vĩnh Hòa Nha Trang",
-        "phường Vĩnh Nguyên Nha Trang", "phường Vĩnh Phước Nha Trang", "phường Vĩnh Thọ Nha Trang",
-        "phường Vĩnh Trường Nha Trang", "phường Xương Huân Nha Trang",
-        "xã Phước Đồng Nha Trang", "xã Vĩnh Hiệp Nha Trang", "xã Vĩnh Lương Nha Trang",
-        "xã Vĩnh Ngọc Nha Trang", "xã Vĩnh Phương Nha Trang", "xã Vĩnh Thái Nha Trang",
-        "xã Vĩnh Thạnh Nha Trang", "xã Vĩnh Trung Nha Trang",
+        # --- Quận Cẩm Lệ (6 phường) ---
+        "Quận Cẩm Lệ Đà Nẵng", "Cẩm Lệ Đà Nẵng",
+        "phường Hòa An Cẩm Lệ Đà Nẵng", "phường Hòa Phát Cẩm Lệ Đà Nẵng",
+        "phường Hòa Thọ Đông Cẩm Lệ Đà Nẵng", "phường Hòa Thọ Tây Cẩm Lệ Đà Nẵng",
+        "phường Hòa Xuân Cẩm Lệ Đà Nẵng", "phường Khuê Trung Cẩm Lệ Đà Nẵng",
 
-        # --- Thành phố Cam Ranh (9 phường, 6 xã) ---
-        "Thành phố Cam Ranh Khánh Hòa", "TP Cam Ranh Khánh Hòa", "Cam Ranh Khánh Hòa",
-        "phường Ba Ngòi Cam Ranh Khánh Hòa", "phường Cam Linh Cam Ranh Khánh Hòa",
-        "phường Cam Lộc Cam Ranh Khánh Hòa", "phường Cam Lợi Cam Ranh Khánh Hòa",
-        "phường Cam Nghĩa Cam Ranh Khánh Hòa", "phường Cam Phú Cam Ranh Khánh Hòa",
-        "phường Cam Phúc Bắc Cam Ranh Khánh Hòa", "phường Cam Phúc Nam Cam Ranh Khánh Hòa",
-        "phường Cam Thuận Cam Ranh Khánh Hòa",
-        "xã Cam Bình Cam Ranh Khánh Hòa", "xã Cam Lập Cam Ranh Khánh Hòa",
-        "xã Cam Phước Đông Cam Ranh Khánh Hòa", "xã Cam Thành Nam Cam Ranh Khánh Hòa",
-        "xã Cam Thịnh Đông Cam Ranh Khánh Hòa", "xã Cam Thịnh Tây Cam Ranh Khánh Hòa",
+        # --- Quận Hải Châu (9 phường) ---
+        "Quận Hải Châu Đà Nẵng", "Hải Châu Đà Nẵng",
+        "phường Bình Thuận Hải Châu Đà Nẵng", "phường Hải Châu Hải Châu Đà Nẵng",
+        "phường Hòa Cường Bắc Hải Châu Đà Nẵng", "phường Hòa Cường Nam Hải Châu Đà Nẵng",
+        "phường Hòa Thuận Tây Hải Châu Đà Nẵng", "phường Phước Ninh Hải Châu Đà Nẵng",
+        "phường Thạch Thang Hải Châu Đà Nẵng", "phường Thanh Bình Hải Châu Đà Nẵng",
+        "phường Thuận Phước Hải Châu Đà Nẵng",
 
-        # --- Thị xã Ninh Hòa (7 phường, 19 xã) ---
-        "Thị xã Ninh Hòa Khánh Hòa", "TX Ninh Hòa Khánh Hòa", "Ninh Hòa Khánh Hòa",
-        "phường Ninh Đa Ninh Hòa Khánh Hòa", "phường Ninh Diêm Ninh Hòa Khánh Hòa",
-        "phường Ninh Giang Ninh Hòa Khánh Hòa", "phường Ninh Hà Ninh Hòa Khánh Hòa",
-        "phường Ninh Hải Ninh Hòa Khánh Hòa", "phường Ninh Hiệp Ninh Hòa Khánh Hòa",
-        "phường Ninh Thủy Ninh Hòa Khánh Hòa",
-        "xã Ninh An Ninh Hòa Khánh Hòa", "xã Ninh Bình Ninh Hòa Khánh Hòa",
-        "xã Ninh Đông Ninh Hòa Khánh Hòa", "xã Ninh Hưng Ninh Hòa Khánh Hòa",
-        "xã Ninh Ích Ninh Hòa Khánh Hòa", "xã Ninh Lộc Ninh Hòa Khánh Hòa",
-        "xã Ninh Phú Ninh Hòa Khánh Hòa", "xã Ninh Phụng Ninh Hòa Khánh Hòa",
-        "xã Ninh Quang Ninh Hòa Khánh Hòa", "xã Ninh Sim Ninh Hòa Khánh Hòa",
-        "xã Ninh Sơn Ninh Hòa Khánh Hòa", "xã Ninh Tân Ninh Hòa Khánh Hòa",
-        "xã Ninh Tây Ninh Hòa Khánh Hòa", "xã Ninh Thân Ninh Hòa Khánh Hòa",
-        "xã Ninh Thọ Ninh Hòa Khánh Hòa", "xã Ninh Thượng Ninh Hòa Khánh Hòa",
-        "xã Ninh Trung Ninh Hòa Khánh Hòa", "xã Ninh Vân Ninh Hòa Khánh Hòa",
-        "xã Ninh Xuân Ninh Hòa Khánh Hòa",
+        # --- Quận Liên Chiểu (5 phường) ---
+        "Quận Liên Chiểu Đà Nẵng", "Liên Chiểu Đà Nẵng",
+        "phường Hòa Hiệp Bắc Liên Chiểu Đà Nẵng", "phường Hòa Hiệp Nam Liên Chiểu Đà Nẵng",
+        "phường Hòa Khánh Bắc Liên Chiểu Đà Nẵng", "phường Hòa Khánh Nam Liên Chiểu Đà Nẵng",
+        "phường Hòa Minh Liên Chiểu Đà Nẵng",
 
-        # --- Huyện Cam Lâm (1 thị trấn, 13 xã) ---
-        "Huyện Cam Lâm Khánh Hòa", "Cam Lâm Khánh Hòa",
-        "thị trấn Cam Đức Cam Lâm Khánh Hòa",
-        "xã Cam An Bắc Cam Lâm Khánh Hòa", "xã Cam An Nam Cam Lâm Khánh Hòa",
-        "xã Cam Hải Đông Cam Lâm Khánh Hòa", "xã Cam Hải Tây Cam Lâm Khánh Hòa",
-        "xã Cam Hiệp Bắc Cam Lâm Khánh Hòa", "xã Cam Hiệp Nam Cam Lâm Khánh Hòa",
-        "xã Cam Hòa Cam Lâm Khánh Hòa", "xã Cam Phước Tây Cam Lâm Khánh Hòa",
-        "xã Cam Tân Cam Lâm Khánh Hòa", "xã Cam Thành Bắc Cam Lâm Khánh Hòa",
-        "xã Sơn Tân Cam Lâm Khánh Hòa", "xã Suối Cát Cam Lâm Khánh Hòa",
-        "xã Suối Tân Cam Lâm Khánh Hòa",
+        # --- Quận Ngũ Hành Sơn (4 phường) ---
+        "Quận Ngũ Hành Sơn Đà Nẵng", "Ngũ Hành Sơn Đà Nẵng",
+        "phường Hòa Hải Ngũ Hành Sơn Đà Nẵng", "phường Hòa Quý Ngũ Hành Sơn Đà Nẵng",
+        "phường Khuê Mỹ Ngũ Hành Sơn Đà Nẵng", "phường Mỹ An Ngũ Hành Sơn Đà Nẵng",
 
-        # --- Huyện Diên Khánh (1 thị trấn, 16 xã) ---
-        "Huyện Diên Khánh Khánh Hòa", "Diên Khánh Khánh Hòa",
-        "thị trấn Diên Khánh Diên Khánh Khánh Hòa",
-        "xã Bình Lộc Diên Khánh Khánh Hòa", "xã Diên An Diên Khánh Khánh Hòa",
-        "xã Diên Điền Diên Khánh Khánh Hòa", "xã Diên Đồng Diên Khánh Khánh Hòa",
-        "xã Diên Hòa Diên Khánh Khánh Hòa", "xã Diên Lạc Diên Khánh Khánh Hòa",
-        "xã Diên Lâm Diên Khánh Khánh Hòa", "xã Diên Phước Diên Khánh Khánh Hòa",
-        "xã Diên Sơn Diên Khánh Khánh Hòa", "xã Diên Tân Diên Khánh Khánh Hòa",
-        "xã Diên Thạnh Diên Khánh Khánh Hòa", "xã Diên Thọ Diên Khánh Khánh Hòa",
-        "xã Diên Toàn Diên Khánh Khánh Hòa", "xã Diên Xuân Diên Khánh Khánh Hòa",
-        "xã Suối Hiệp Diên Khánh Khánh Hòa", "xã Suối Tiên Diên Khánh Khánh Hòa",
+        # --- Quận Sơn Trà (6 phường) ---
+        "Quận Sơn Trà Đà Nẵng", "Sơn Trà Đà Nẵng",
+        "phường An Hải Bắc Sơn Trà Đà Nẵng", "phường An Hải Nam Sơn Trà Đà Nẵng",
+        "phường Mân Thái Sơn Trà Đà Nẵng", "phường Nại Hiên Đông Sơn Trà Đà Nẵng",
+        "phường Phước Mỹ Sơn Trà Đà Nẵng", "phường Thọ Quang Sơn Trà Đà Nẵng",
 
-        # --- Huyện Khánh Sơn (1 thị trấn, 7 xã) ---
-        "Huyện Khánh Sơn Khánh Hòa", "Khánh Sơn Khánh Hòa",
-        "thị trấn Tô Hạp Khánh Sơn Khánh Hòa",
-        "xã Ba Cụm Bắc Khánh Sơn Khánh Hòa", "xã Ba Cụm Nam Khánh Sơn Khánh Hòa",
-        "xã Sơn Bình Khánh Sơn Khánh Hòa", "xã Sơn Hiệp Khánh Sơn Khánh Hòa",
-        "xã Sơn Lâm Khánh Sơn Khánh Hòa", "xã Sơn Trung Khánh Sơn Khánh Hòa",
-        "xã Thành Sơn Khánh Sơn Khánh Hòa",
+        # --- Quận Thanh Khê (6 phường) ---
+        "Quận Thanh Khê Đà Nẵng", "Thanh Khê Đà Nẵng",
+        "phường An Khê Thanh Khê Đà Nẵng", "phường Chính Gián Thanh Khê Đà Nẵng",
+        "phường Thạc Gián Thanh Khê Đà Nẵng", "phường Thanh Khê Đông Thanh Khê Đà Nẵng",
+        "phường Thanh Khê Tây Thanh Khê Đà Nẵng", "phường Xuân Hà Thanh Khê Đà Nẵng",
 
-        # --- Huyện Khánh Vĩnh (1 thị trấn, 13 xã) ---
-        "Huyện Khánh Vĩnh Khánh Hòa", "Khánh Vĩnh Khánh Hòa",
-        "thị trấn Khánh Vĩnh Khánh Vĩnh Khánh Hòa",
-        "xã Cầu Bà Khánh Vĩnh Khánh Hòa", "xã Giang Ly Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Bình Khánh Vĩnh Khánh Hòa", "xã Khánh Đông Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Hiệp Khánh Vĩnh Khánh Hòa", "xã Khánh Nam Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Phú Khánh Vĩnh Khánh Hòa", "xã Khánh Thành Khánh Vĩnh Khánh Hòa",
-        "xã Khánh Thượng Khánh Vĩnh Khánh Hòa", "xã Khánh Trung Khánh Vĩnh Khánh Hòa",
-        "xã Liên Sang Khánh Vĩnh Khánh Hòa", "xã Sơn Thái Khánh Vĩnh Khánh Hòa",
-        "xã Sông Cầu Khánh Vĩnh Khánh Hòa",
+        # --- Huyện Hòa Vang (11 xã) ---
+        "Huyện Hòa Vang Đà Nẵng", "Hòa Vang Đà Nẵng",
+        "xã Hòa Bắc Hòa Vang Đà Nẵng", "xã Hòa Châu Hòa Vang Đà Nẵng",
+        "xã Hòa Khương Hòa Vang Đà Nẵng", "xã Hòa Liên Hòa Vang Đà Nẵng",
+        "xã Hòa Nhơn Hòa Vang Đà Nẵng", "xã Hòa Ninh Hòa Vang Đà Nẵng",
+        "xã Hòa Phong Hòa Vang Đà Nẵng", "xã Hòa Phú Hòa Vang Đà Nẵng",
+        "xã Hòa Phước Hòa Vang Đà Nẵng", "xã Hòa Sơn Hòa Vang Đà Nẵng",
+        "xã Hòa Tiến Hòa Vang Đà Nẵng",
 
-        # --- Huyện đảo Trường Sa (1 thị trấn, 2 xã) ---
-        "Huyện đảo Trường Sa Khánh Hòa",
-        "thị trấn Trường Sa Khánh Hòa", "xã Sinh Tồn Trường Sa Khánh Hòa", "xã Song Tử Tây Trường Sa Khánh Hòa",
-
-        # --- Huyện Vạn Ninh (1 thị trấn, 12 xã) ---
-        "Huyện Vạn Ninh Khánh Hòa", "Vạn Ninh Khánh Hòa",
-        "thị trấn Vạn Giã Vạn Ninh Khánh Hòa",
-        "xã Đại Lãnh Vạn Ninh Khánh Hòa", "xã Vạn Bình Vạn Ninh Khánh Hòa",
-        "xã Vạn Hưng Vạn Ninh Khánh Hòa", "xã Vạn Khánh Vạn Ninh Khánh Hòa",
-        "xã Vạn Long Vạn Ninh Khánh Hòa", "xã Vạn Lương Vạn Ninh Khánh Hòa",
-        "xã Vạn Phú Vạn Ninh Khánh Hòa", "xã Vạn Phước Vạn Ninh Khánh Hòa",
-        "xã Vạn Thắng Vạn Ninh Khánh Hòa", "xã Vạn Thạnh Vạn Ninh Khánh Hòa",
-        "xã Vạn Thọ Vạn Ninh Khánh Hòa", "xã Xuân Sơn Vạn Ninh Khánh Hòa"
+        # --- Huyện Hoàng Sa (Không phân chia) ---
+        "Huyện Hoàng Sa Đà Nẵng", "Hoàng Sa Đà Nẵng"
     ]
 
-    # ==================== 2. KHU VỰC TỈNH NINH THUẬN ====================
-    ninhthuan_areas = [
-        # --- Địa danh tổng quan, vịnh biển & di tích nổi tiếng Ninh Thuận ---
-        "Ninh Thuận", "Tỉnh Ninh Thuận", "Phan Rang", "TP Phan Rang Tháp Chàm Ninh Thuận",
-        "Vịnh Vĩnh Hy Ninh Thuận", "Hang Rái Ninh Thuận", "Biển Ninh Chữ Ninh Thuận",
-        "Biển Cà Ná Ninh Thuận", "Biển Bình Tiên Ninh Thuận", "Tháp Po Klong Garai Ninh Thuận",
-        "Đồi cát Nam Cương Ninh Thuận", "Mũi Dinh Ninh Thuận", "Vườn quốc gia Núi Chúa Ninh Thuận",
-        "Vườn nho Ba Mọi Ninh Thuận", "Làng gốm Bàu Trúc Ninh Thuận",
+    # ==================== 2. KHU VỰC TỈNH QUẢNG NAM ====================
+    quangnam_areas = [
+        # --- Địa danh tổng quan, du lịch & di sản nổi tiếng Quảng Nam ---
+        "Quảng Nam", "Tỉnh Quảng Nam", "Phố cổ Hội An Quảng Nam", "Hội An", "Tam Kỳ",
+        "Thánh địa Mỹ Sơn Quảng Nam", "Cù Lao Chàm Hội An", "Biển An Bàng Hội An",
+        "Biển Cửa Đại Hội An", "Biển Hà My Điện Bàn Quảng Nam", "Biển Tam Thanh Tam Kỳ",
+        "Rừng dừa Bảy Mẫu Hội An", "Làng gốm Thanh Hà Hội An", "Làng rau Trà Quế Hội An",
+        "Làng bích họa Tam Thanh Tam Kỳ", "Hồ Phú Ninh Quảng Nam", "Sân bay Chu Lai Quảng Nam",
 
-        # --- Thành phố Phan Rang – Tháp Chàm (12 phường, 1 xã) ---
-        "Thành phố Phan Rang Tháp Chàm Ninh Thuận", "Phan Rang Tháp Chàm Ninh Thuận",
-        "phường Bảo An Phan Rang Ninh Thuận", "phường Đài Sơn Phan Rang Ninh Thuận",
-        "phường Đạo Long Phan Rang Ninh Thuận", "phường Đô Vinh Phan Rang Ninh Thuận",
-        "phường Đông Hải Phan Rang Ninh Thuận", "phường Kinh Dinh Phan Rang Ninh Thuận",
-        "phường Mỹ Bình Phan Rang Ninh Thuận", "phường Mỹ Đông Phan Rang Ninh Thuận",
-        "phường Mỹ Hải Phan Rang Ninh Thuận", "phường Mỹ Hương Phan Rang Ninh Thuận",
-        "phường Phủ Hà Phan Rang Ninh Thuận", "phường Phước Mỹ Phan Rang Ninh Thuận",
-        "phường Tấn Tài Phan Rang Ninh Thuận", "phường Thanh Sơn Phan Rang Ninh Thuận",
-        "xã Thành Hải Phan Rang Ninh Thuận",
+        # --- Thị xã Điện Bàn (12 phường, 8 xã) ---
+        "Thị xã Điện Bàn Quảng Nam", "TX Điện Bàn Quảng Nam", "Điện Bàn Quảng Nam",
+        "phường Điện An Điện Bàn Quảng Nam", "phường Điện Dương Điện Bàn Quảng Nam",
+        "phường Điện Minh Điện Bàn Quảng Nam", "phường Điện Nam Bắc Điện Bàn Quảng Nam",
+        "phường Điện Nam Đông Điện Bàn Quảng Nam", "phường Điện Nam Trung Điện Bàn Quảng Nam",
+        "phường Điện Ngọc Điện Bàn Quảng Nam", "phường Điện Phương Điện Bàn Quảng Nam",
+        "phường Điện Thắng Bắc Điện Bàn Quảng Nam", "phường Điện Thắng Nam Điện Bàn Quảng Nam",
+        "phường Điện Thắng Trung Điện Bàn Quảng Nam", "phường Vĩnh Điện Điện Bàn Quảng Nam",
+        "xã Điện Hòa Điện Bàn Quảng Nam", "xã Điện Hồng Điện Bàn Quảng Nam",
+        "xã Điện Phong Điện Bàn Quảng Nam", "xã Điện Phước Điện Bàn Quảng Nam",
+        "xã Điện Quang Điện Bàn Quảng Nam", "xã Điện Thọ Điện Bàn Quảng Nam",
+        "xã Điện Tiến Điện Bàn Quảng Nam", "xã Điện Trung Điện Bàn Quảng Nam",
 
-        # --- Huyện Ninh Phước (1 thị trấn, 8 xã) ---
-        "Huyện Ninh Phước Ninh Thuận", "Ninh Phước Ninh Thuận",
-        "thị trấn Phước Dân Ninh Phước Ninh Thuận",
-        "xã An Hải Ninh Phước Ninh Thuận", "xã Phước Hải Ninh Phước Ninh Thuận",
-        "xã Phước Hậu Ninh Phước Ninh Thuận", "xã Phước Hữu Ninh Phước Ninh Thuận",
-        "xã Phước Nam Ninh Phước Ninh Thuận", "xã Phước Sơn Ninh Phước Ninh Thuận",
-        "xã Phước Thái Ninh Phước Ninh Thuận", "xã Phước Thuận Ninh Phước Ninh Thuận",
-        "xã Phước Vinh Ninh Phước Ninh Thuận",
+        # --- Huyện Thăng Bình (1 thị trấn, 19 xã) ---
+        "Huyện Thăng Bình Quảng Nam", "Thăng Bình Quảng Nam",
+        "thị trấn Hà Lam Thăng Bình Quảng Nam",
+        "xã Bình An Thăng Bình Quảng Nam", "xã Bình Đào Thăng Bình Quảng Nam",
+        "xã Bình Định Thăng Bình Quảng Nam", "xã Bình Dương Thăng Bình Quảng Nam",
+        "xã Bình Giang Thăng Bình Quảng Nam", "xã Bình Hải Thăng Bình Quảng Nam",
+        "xã Bình Lãnh Thăng Bình Quảng Nam", "xã Bình Minh Thăng Bình Quảng Nam",
+        "xã Bình Nam Thăng Bình Quảng Nam", "xã Bình Nguyên Thăng Bình Quảng Nam",
+        "xã Bình Phú Thăng Bình Quảng Nam", "xã Bình Phục Thăng Bình Quảng Nam",
+        "xã Bình Quế Thăng Bình Quảng Nam", "xã Bình Quý Thăng Bình Quảng Nam",
+        "xã Bình Sa Thăng Bình Quảng Nam", "xã Bình Trị Thăng Bình Quảng Nam",
+        "xã Bình Triều Thăng Bình Quảng Nam", "xã Bình Trung Thăng Bình Quảng Nam",
+        "xã Bình Tú Thăng Bình Quảng Nam",
 
-        # --- Huyện Ninh Hải (1 thị trấn, 8 xã) ---
-        "Huyện Ninh Hải Ninh Thuận", "Ninh Hải Ninh Thuận",
-        "thị trấn Khánh Hải Ninh Hải Ninh Thuận",
-        "xã Hộ Hải Ninh Hải Ninh Thuận", "xã Nhơn Hải Ninh Hải Ninh Thuận",
-        "xã Phương Hải Ninh Hải Ninh Thuận", "xã Tân Hải Ninh Hải Ninh Thuận",
-        "xã Thanh Hải Ninh Hải Ninh Thuận", "xã Tri Hải Ninh Hải Ninh Thuận",
-        "xã Vĩnh Hải Ninh Hải Ninh Thuận", "xã Xuân Hải Ninh Hải Ninh Thuận",
+        # --- Huyện Núi Thành (1 thị trấn, 16 xã) ---
+        "Huyện Núi Thành Quảng Nam", "Núi Thành Quảng Nam",
+        "thị trấn Núi Thành Núi Thành Quảng Nam",
+        "xã Tam Anh Bắc Núi Thành Quảng Nam", "xã Tam Anh Nam Núi Thành Quảng Nam",
+        "xã Tam Giang Núi Thành Quảng Nam", "xã Tam Hải Núi Thành Quảng Nam",
+        "xã Tam Hiệp Núi Thành Quảng Nam", "xã Tam Hòa Núi Thành Quảng Nam",
+        "xã Tam Mỹ Đông Núi Thành Quảng Nam", "xã Tam Mỹ Tây Núi Thành Quảng Nam",
+        "xã Tam Nghĩa Núi Thành Quảng Nam", "xã Tam Quang Núi Thành Quảng Nam",
+        "xã Tam Sơn Núi Thành Quảng Nam", "xã Tam Thạnh Núi Thành Quảng Nam",
+        "xã Tam Tiến Núi Thành Quảng Nam", "xã Tam Trà Núi Thành Quảng Nam",
+        "xã Tam Xuân I Núi Thành Quảng Nam", "xã Tam Xuân II Núi Thành Quảng Nam",
 
-        # --- Huyện Ninh Sơn (1 thị trấn, 7 xã) ---
-        "Huyện Ninh Sơn Ninh Thuận", "Ninh Sơn Ninh Thuận",
-        "thị trấn Tân Sơn Ninh Sơn Ninh Thuận",
-        "xã Hòa Sơn Ninh Sơn Ninh Thuận", "xã Lâm Sơn Ninh Sơn Ninh Thuận",
-        "xã Lương Sơn Ninh Sơn Ninh Thuận", "xã Ma Nới Ninh Sơn Ninh Thuận",
-        "xã Mỹ Sơn Ninh Sơn Ninh Thuận", "xã Nhơn Sơn Ninh Sơn Ninh Thuận",
-        "xã Quảng Sơn Ninh Sơn Ninh Thuận",
+        # --- Huyện Đại Lộc (1 thị trấn, 17 xã) ---
+        "Huyện Đại Lộc Quảng Nam", "Đại Lộc Quảng Nam",
+        "thị trấn Ái Nghĩa Đại Lộc Quảng Nam",
+        "xã Đại An Đại Lộc Quảng Nam", "xã Đại Chánh Đại Lộc Quảng Nam",
+        "xã Đại Cường Đại Lộc Quảng Nam", "xã Đại Đồng Đại Lộc Quảng Nam",
+        "xã Đại Hiệp Đại Lộc Quảng Nam", "xã Đại Hòa Đại Lộc Quảng Nam",
+        "xã Đại Hồng Đại Lộc Quảng Nam", "xã Đại Hưng Đại Lộc Quảng Nam",
+        "xã Đại Lãnh Đại Lộc Quảng Nam", "xã Đại Minh Đại Lộc Quảng Nam",
+        "xã Đại Nghĩa Đại Lộc Quảng Nam", "xã Đại Phong Đại Lộc Quảng Nam",
+        "xã Đại Quang Đại Lộc Quảng Nam", "xã Đại Sơn Đại Lộc Quảng Nam",
+        "xã Đại Tân Đại Lộc Quảng Nam", "xã Đại Thạnh Đại Lộc Quảng Nam",
+        "xã Đại Thắng Đại Lộc Quảng Nam",
 
-        # --- Huyện Thuận Nam (8 xã) ---
-        "Huyện Thuận Nam Ninh Thuận", "Thuận Nam Ninh Thuận",
-        "xã Cà Ná Thuận Nam Ninh Thuận", "xã Phước Diêm Thuận Nam Ninh Thuận",
-        "xã Phước Dinh Thuận Nam Ninh Thuận", "xã Phước Hà Thuận Nam Ninh Thuận",
-        "xã Phước Minh Thuận Nam Ninh Thuận", "xã Phước Nam Thuận Nam Ninh Thuận",
-        "xã Phước Ninh Thuận Nam Ninh Thuận", "xã Phước Chiến Thuận Nam Ninh Thuận",
+        # --- Huyện Duy Xuyên (1 thị trấn, 12 xã) ---
+        "Huyện Duy Xuyên Quảng Nam", "Duy Xuyên Quảng Nam",
+        "thị trấn Nam Phước Duy Xuyên Quảng Nam",
+        "xã Duy Châu Duy Xuyên Quảng Nam", "xã Duy Hải Duy Xuyên Quảng Nam",
+        "xã Duy Hòa Duy Xuyên Quảng Nam", "xã Duy Nghĩa Duy Xuyên Quảng Nam",
+        "xã Duy Phú Duy Xuyên Quảng Nam", "xã Duy Phước Duy Xuyên Quảng Nam",
+        "xã Duy Sơn Duy Xuyên Quảng Nam", "xã Duy Tân Duy Xuyên Quảng Nam",
+        "xã Duy Thành Duy Xuyên Quảng Nam", "xã Duy Trinh Duy Xuyên Quảng Nam",
+        "xã Duy Trung Duy Xuyên Quảng Nam", "xã Duy Vinh Duy Xuyên Quảng Nam",
 
-        # --- Huyện Thuận Bắc (6 xã) ---
-        "Huyện Thuận Bắc Ninh Thuận", "Thuận Bắc Ninh Thuận",
-        "xã Bắc Phong Thuận Bắc Ninh Thuận", "xã Bắc Sơn Thuận Bắc Ninh Thuận",
-        "xã Công Hải Thuận Bắc Ninh Thuận", "xã Lợi Hải Thuận Bắc Ninh Thuận",
-        "xã Phước Chiến Thuận Bắc Ninh Thuận", "xã Phước Kháng Thuận Bắc Ninh Thuận",
+        # --- Thành phố Tam Kỳ (8 phường, 4 xã) ---
+        "Thành phố Tam Kỳ Quảng Nam", "TP Tam Kỳ Quảng Nam", "Tam Kỳ Quảng Nam",
+        "phường An Mỹ Tam Kỳ Quảng Nam", "phường An Phú Tam Kỳ Quảng Nam",
+        "phường An Sơn Tam Kỳ Quảng Nam", "phường An Xuân Tam Kỳ Quảng Nam",
+        "phường Hòa Hương Tam Kỳ Quảng Nam", "phường Hòa Thuận Tam Kỳ Quảng Nam",
+        "phường Tân Thạnh Tam Kỳ Quảng Nam", "phường Trường Xuân Tam Kỳ Quảng Nam",
+        "xã Tam Ngọc Tam Kỳ Quảng Nam", "xã Tam Phú Tam Kỳ Quảng Nam",
+        "xã Tam Thanh Tam Kỳ Quảng Nam", "xã Tam Thăng Tam Kỳ Quảng Nam",
 
-        # --- Huyện Bác Ái (9 xã) ---
-        "Huyện Bác Ái Ninh Thuận", "Bác Ái Ninh Thuận",
-        "xã Phước Bình Bác Ái Ninh Thuận", "xã Phước Chính Bác Ái Ninh Thuận",
-        "xã Phước Đại Bác Ái Ninh Thuận", "xã Phước Hòa Bác Ái Ninh Thuận",
-        "xã Phước Tân Bác Ái Ninh Thuận", "xã Phước Thắng Bác Ái Ninh Thuận",
-        "xã Phước Thành Bác Ái Ninh Thuận", "xã Phước Tiến Bác Ái Ninh Thuận",
-        "xã Phước Trung Bác Ái Ninh Thuận"
+        # --- Huyện Quế Sơn (3 thị trấn, 15 xã) ---
+        "Huyện Quế Sơn Quảng Nam", "Quế Sơn Quảng Nam",
+        "thị trấn Đông Phú Quế Sơn Quảng Nam", "thị trấn Hương An Quế Sơn Quảng Nam",
+        "thị trấn Trung Phước Quế Sơn Quảng Nam",
+        "xã Ninh Phước Quế Sơn Quảng Nam", "xã Phước Ninh Quế Sơn Quảng Nam",
+        "xã Quế An Quế Sơn Quảng Nam", "xã Quế Châu Quế Sơn Quảng Nam",
+        "xã Quế Hiệp Quế Sơn Quảng Nam", "xã Quế Lâm Quế Sơn Quảng Nam",
+        "xã Quế Long Quế Sơn Quảng Nam", "xã Quế Lộc Quế Sơn Quảng Nam",
+        "xã Quế Minh Quế Sơn Quảng Nam", "xã Quế Mỹ Quế Sơn Quảng Nam",
+        "xã Quế Phong Quế Sơn Quảng Nam", "xã Quế Phú Quế Sơn Quảng Nam",
+        "xã Quế Thuận Quế Sơn Quảng Nam", "xã Quế Xuân 1 Quế Sơn Quảng Nam",
+        "xã Quế Xuân 2 Quế Sơn Quảng Nam",
+
+        # --- Thành phố Hội An (9 phường, 4 xã) ---
+        "Thành phố Hội An Quảng Nam", "TP Hội An Quảng Nam", "Hội An Quảng Nam",
+        "phường Cẩm An Hội An Quảng Nam", "phường Cẩm Châu Hội An Quảng Nam",
+        "phường Cẩm Nam Hội An Quảng Nam", "phường Cẩm Phô Hội An Quảng Nam",
+        "phường Cửa Đại Hội An Quảng Nam", "phường Minh An Hội An Quảng Nam",
+        "phường Sơn Phong Hội An Quảng Nam", "phường Tân An Hội An Quảng Nam",
+        "phường Thanh Hà Hội An Quảng Nam",
+        "xã Cẩm Hà Hội An Quảng Nam", "xã Cẩm Kim Hội An Quảng Nam",
+        "xã Cẩm Thanh Hội An Quảng Nam", "xã Tân Hiệp Hội An Quảng Nam",
+
+        # --- Huyện Phú Ninh (1 thị trấn, 9 xã) ---
+        "Huyện Phú Ninh Quảng Nam", "Phú Ninh Quảng Nam",
+        "thị trấn Phú Thịnh Phú Ninh Quảng Nam",
+        "xã Tam An Phú Ninh Quảng Nam", "xã Tam Đại Phú Ninh Quảng Nam",
+        "xã Tam Dân Phú Ninh Quảng Nam", "xã Tam Đàn Phú Ninh Quảng Nam",
+        "xã Tam Lãnh Phú Ninh Quảng Nam", "xã Tam Lộc Phú Ninh Quảng Nam",
+        "xã Tam Phước Phú Ninh Quảng Nam", "xã Tam Thái Phú Ninh Quảng Nam",
+        "xã Tam Thành Phú Ninh Quảng Nam",
+
+        # --- Huyện Tiên Phước (1 thị trấn, 13 xã) ---
+        "Huyện Tiên Phước Quảng Nam", "Tiên Phước Quảng Nam",
+        "thị trấn Tiên Kỳ Tiên Phước Quảng Nam",
+        "xã Tiên An Tiên Phước Quảng Nam", "xã Tiên Cảnh Tiên Phước Quảng Nam",
+        "xã Tiên Châu Tiên Phước Quảng Nam", "xã Tiên Hà Tiên Phước Quảng Nam",
+        "xã Tiên Hiệp Tiên Phước Quảng Nam", "xã Tiên Lãnh Tiên Phước Quảng Nam",
+        "xã Tiên Lập Tiên Phước Quảng Nam", "xã Tiên Lộc Tiên Phước Quảng Nam",
+        "xã Tiên Mỹ Tiên Phước Quảng Nam", "xã Tiên Ngọc Tiên Phước Quảng Nam",
+        "xã Tiên Phong Tiên Phước Quảng Nam", "xã Tiên Sơn Tiên Phước Quảng Nam",
+        "xã Tiên Thọ Tiên Phước Quảng Nam",
+
+        # --- Huyện Bắc Trà My (1 thị trấn, 12 xã) ---
+        "Huyện Bắc Trà My Quảng Nam", "Bắc Trà My Quảng Nam",
+        "thị trấn Trà My Bắc Trà My Quảng Nam",
+        "xã Trà Bui Bắc Trà My Quảng Nam", "xã Trà Đốc Bắc Trà My Quảng Nam",
+        "xã Trà Đông Bắc Trà My Quảng Nam", "xã Trà Dương Bắc Trà My Quảng Nam",
+        "xã Trà Giác Bắc Trà My Quảng Nam", "xã Trà Giang Bắc Trà My Quảng Nam",
+        "xã Trà Giáp Bắc Trà My Quảng Nam", "xã Trà Ka Bắc Trà My Quảng Nam",
+        "xã Trà Kót Bắc Trà My Quảng Nam", "xã Trà Nú Bắc Trà My Quảng Nam",
+        "xã Trà Sơn Bắc Trà My Quảng Nam", "xã Trà Tân Bắc Trà My Quảng Nam",
+
+        # --- Huyện Hiệp Đức (1 thị trấn, 9 xã) ---
+        "Huyện Hiệp Đức Quảng Nam", "Hiệp Đức Quảng Nam",
+        "thị trấn Tân Bình Hiệp Đức Quảng Nam",
+        "xã Bình Lâm Hiệp Đức Quảng Nam", "xã Bình Sơn Hiệp Đức Quảng Nam",
+        "xã Phước Gia Hiệp Đức Quảng Nam", "xã Phước Trà Hiệp Đức Quảng Nam",
+        "xã Quế Lưu Hiệp Đức Quảng Nam", "xã Quế Tân Hiệp Đức Quảng Nam",
+        "xã Quế Thọ Hiệp Đức Quảng Nam", "xã Sông Trà Hiệp Đức Quảng Nam",
+        "xã Thăng Phước Hiệp Đức Quảng Nam",
+
+        # --- Huyện Nam Trà My (10 xã) ---
+        "Huyện Nam Trà My Quảng Nam", "Nam Trà My Quảng Nam",
+        "xã Trà Cang Nam Trà My Quảng Nam", "xã Trà Don Nam Trà My Quảng Nam",
+        "xã Trà Dơn Nam Trà My Quảng Nam", "xã Trà Leng Nam Trà My Quảng Nam",
+        "xã Trà Linh Nam Trà My Quảng Nam", "xã Trà Mai Nam Trà My Quảng Nam",
+        "xã Trà Nam Nam Trà My Quảng Nam", "xã Trà Tập Nam Trà My Quảng Nam",
+        "xã Trà Vân Nam Trà My Quảng Nam", "xã Trà Vinh Nam Trà My Quảng Nam",
+
+        # --- Huyện Phước Sơn (1 thị trấn, 11 xã) ---
+        "Huyện Phước Sơn Quảng Nam", "Phước Sơn Quảng Nam",
+        "thị trấn Khâm Đức Phước Sơn Quảng Nam",
+        "xã Phước Chánh Phước Sơn Quảng Nam", "xã Phước Công Phước Sơn Quảng Nam",
+        "xã Phước Đức Phước Sơn Quảng Nam", "xã Phước Hiệp Phước Sơn Quảng Nam",
+        "xã Phước Hòa Phước Sơn Quảng Nam", "xã Phước Kim Phước Sơn Quảng Nam",
+        "xã Phước Lộc Phước Sơn Quảng Nam", "xã Phước Mỹ Phước Sơn Quảng Nam",
+        "xã Phước Năng Phước Sơn Quảng Nam", "xã Phước Thành Phước Sơn Quảng Nam",
+        "xã Phước Xuân Phước Sơn Quảng Nam",
+
+        # --- Huyện Nam Giang (1 thị trấn, 11 xã) ---
+        "Huyện Nam Giang Quảng Nam", "Nam Giang Quảng Nam",
+        "thị trấn Thạnh Mỹ Nam Giang Quảng Nam",
+        "xã Cà Dy Nam Giang Quảng Nam", "xã Chà Vàl Nam Giang Quảng Nam",
+        "xã Chơ Chun Nam Giang Quảng Nam", "xã Đắc Pre Nam Giang Quảng Nam",
+        "xã Đắc Pring Nam Giang Quảng Nam", "xã Đắc Tôi Nam Giang Quảng Nam",
+        "xã La Dêê Nam Giang Quảng Nam", "xã La Êê Nam Giang Quảng Nam",
+        "xã Tà Bhing Nam Giang Quảng Nam", "xã Tà Pơơ Nam Giang Quảng Nam",
+        "xã Zuôih Nam Giang Quảng Nam",
+
+        # --- Huyện Đông Giang (1 thị trấn, 10 xã) ---
+        "Huyện Đông Giang Quảng Nam", "Đông Giang Quảng Nam",
+        "thị trấn Prao Đông Giang Quảng Nam",
+        "xã A Rooi Đông Giang Quảng Nam", "xã A Ting Đông Giang Quảng Nam",
+        "xã Ba Đông Giang Quảng Nam", "xã Jơ Ngây Đông Giang Quảng Nam",
+        "xã Kà Dăng Đông Giang Quảng Nam", "xã Mà Cooih Đông Giang Quảng Nam",
+        "xã Sông Kôn Đông Giang Quảng Nam", "xã Tà Lu Đông Giang Quảng Nam",
+        "xã Tư Đông Giang Quảng Nam", "xã Zà Hung Đông Giang Quảng Nam",
+
+        # --- Huyện Tây Giang (10 xã) ---
+        "Huyện Tây Giang Quảng Nam", "Tây Giang Quảng Nam",
+        "xã A Tiêng Tây Giang Quảng Nam", "xã A Vương Tây Giang Quảng Nam",
+        "xã A Xan Tây Giang Quảng Nam", "xã Anông Tây Giang Quảng Nam",
+        "xã Bha Lêê Tây Giang Quảng Nam", "xã Ch'ơm Tây Giang Quảng Nam",
+        "xã Dang Tây Giang Quảng Nam", "xã Gari Tây Giang Quảng Nam",
+        "xã Lăng Tây Giang Quảng Nam", "xã Tr'Hy Tây Giang Quảng Nam"
     ]
 
     queries = []
-    fnb_target_areas = khanhhoa_areas + ninhthuan_areas
+    fnb_target_areas = danang_areas + quangnam_areas
 
     for area in fnb_target_areas:
         if area not in exclude_areas:
