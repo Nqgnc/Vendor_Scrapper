@@ -1,4 +1,4 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0Huy_HotelScraper_new"
+cd /d "%~dp0"
 call MENU_CHAY.bat
