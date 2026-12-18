@@ -19,8 +19,13 @@ from playwright.sync_api import sync_playwright
 
 # ==================== CẤU HÌNH TRÌNH DUYỆT ĐĂNG NHẬP ====================
 USE_MY_CHROME_PROFILE = False  # Đổi thành True để dùng Chrome thật đã đăng nhập của bạn (Lưu ý: Phải đóng Chrome trước khi chạy)
-USER_PROFILE = os.environ.get('USERPROFILE', os.path.expanduser('~'))
-CHROME_PROFILE_PATH = os.path.join(USER_PROFILE, r"AppData\Local\Google\Chrome\User Data")
+if sys.platform == "darwin":
+    CHROME_PROFILE_PATH = os.path.expanduser("~/Library/Application Support/Google/Chrome")
+elif sys.platform.startswith("win"):
+    USER_PROFILE = os.environ.get('USERPROFILE', os.path.expanduser('~'))
+    CHROME_PROFILE_PATH = os.path.join(USER_PROFILE, r"AppData\Local\Google\Chrome\User Data")
+else:
+    CHROME_PROFILE_PATH = os.path.expanduser("~/.config/google-chrome")
 
 # Profile Chromium riêng đã kích hoạt qua login_account.py
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

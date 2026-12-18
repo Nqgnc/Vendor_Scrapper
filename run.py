@@ -25,6 +25,37 @@ DEFAULT_RESTAURANT_SCRIPT = "map_scraper_restaurant.py"
 EMAIL_HARVESTER_SCRIPT = "email_harvester_v3.py"
 LOCK_WAIT_TIMEOUT = 300      # tối đa 5 phút chờ lock được nhả trước khi bỏ cuộc
 LOCK_POLL_INTERVAL = 5
+LOGS_DIR = "logs"
+
+
+def spawn_worker_process(cmd, log_filename=None):
+    """Khởi chạy tiến trình worker tương thích Windows (console riêng) và macOS/Linux (session riêng + ghi log)."""
+    if sys.platform == "win32":
+        return subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE), None
+
+    log_fh = None
+    if log_filename:
+        os.makedirs(LOGS_DIR, exist_ok=True)
+        log_path = os.path.join(LOGS_DIR, log_filename)
+        log_fh = open(log_path, "w", encoding="utf-8")
+        proc = subprocess.Popen(
+            cmd,
+            stdout=log_fh,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    else:
+        proc = subprocess.Popen(cmd, start_new_session=True)
+    return proc, log_fh
+
+
+def close_worker_logs(log_handles):
+    for fh in log_handles:
+        if fh:
+            try:
+                fh.close()
+            except Exception:
+                pass
 
 
 # ==================== KHÓA GHI DỮ LIỆU AN TOÀN ====================
@@ -284,6 +315,7 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         query_parts = [[] for _ in range(num_workers)]
 
     processes = []
+    log_handles = []
     worker_files = []
 
     # Tạo thư mục output cho worker data
@@ -366,12 +398,16 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         if show_browser:
             cmd.append("--show-browser")
 
-        p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
+        worker_log_name = f"scrape_{target_type}_worker_{idx + 1}.log"
+        p, log_fh = spawn_worker_process(cmd, worker_log_name)
         processes.append(p)
+        log_handles.append(log_fh)
         if step_mode == 1:
             print(f"    - Worker {idx + 1} [Bước 1 - Cào Links] query: {queries_file} -> links_workers/")
         else:
             print(f"    - Worker {idx + 1} [Bước 2 - Cào Chi Tiết] -> {output_file}")
+        if sys.platform != "win32":
+            print(f"      (Log macOS/Linux: {os.path.join(LOGS_DIR, worker_log_name)})")
         time.sleep(2)
 
     if step_mode == 1:
@@ -420,6 +456,7 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         time.sleep(0.5)
 
     # Dọn file tín hiệu dừng mềm (0 byte) ngay sau khi các worker đã tắt hoàn toàn
+    close_worker_logs(log_handles)
     if os.path.exists(stop_signal_file):
         try:
             os.remove(stop_signal_file)
@@ -575,6 +612,7 @@ def run_harvest(target_type, num_workers, show_browser, custom_output=None):
     # Chia dữ liệu cho các worker
     partitions = split_list(missing, num_workers)
     processes = []
+    log_handles = []
     worker_files = []
 
     print(f"[*] Đang khởi chạy {num_workers} luồng trình duyệt song song cào email...")
@@ -604,8 +642,9 @@ def run_harvest(target_type, num_workers, show_browser, custom_output=None):
         if show_browser:
             cmd.append("--show-browser")
 
-        p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
+        p, log_fh = spawn_worker_process(cmd, f"harvest_{target_type}_worker_{idx + 1}.log")
         processes.append(p)
+        log_handles.append(log_fh)
         print(f"    - Worker {idx + 1} chạy với tệp: {filename} -> log: {log_name}")
         time.sleep(2)
 
@@ -635,6 +674,7 @@ def run_harvest(target_type, num_workers, show_browser, custom_output=None):
                 pass
 
     # Gộp kết quả cào email
+    close_worker_logs(log_handles)
     merge_harvest_results(worker_files, main_file, extract_key, label)
 
 

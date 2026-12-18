@@ -5,3 +5,25 @@ links_workers/*
 !crawl_data/.gitkeep
 !Flag_Worker/.gitkeep
 !links_workers/.gitkeep
+
+# Môi trường Python, log & profile trình duyệt
+.venv/
+__pycache__/
+*.pyc
+logs/
+chrome_profile_master/
+chrome_profiles/
+
+# Dữ liệu cào, backup, file khóa và Excel đầu ra
+data.json
+data.json.*
+data1.json
+data_restaurants.json
+data_removed_locations.json
+*.xlsx
+*.log
+*.lock
+*.done
+map_queries_*.json
+data_email_worker_*.json
+data_cuisine_worker_*.json

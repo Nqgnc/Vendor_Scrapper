@@ -100,6 +100,7 @@ def run_parallel_backfill(num_workers, show_browser):
     # Chia dữ liệu cho các worker
     partitions = split_list(missing, num_workers)
     processes = []
+    log_handles = []
     worker_files = []
 
     print(f"[*] Đang khởi chạy {num_workers} luồng trình duyệt song song cào bù...")
@@ -127,8 +128,15 @@ def run_parallel_backfill(num_workers, show_browser):
         if show_browser:
             cmd.append("--show-browser")
 
-        p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
+        if sys.platform == "win32":
+            p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE)
+            log_fh = None
+        else:
+            os.makedirs("logs", exist_ok=True)
+            log_fh = open(os.path.join("logs", f"backfill_worker_{idx + 1}.log"), "w", encoding="utf-8")
+            p = subprocess.Popen(cmd, stdout=log_fh, stderr=subprocess.STDOUT, start_new_session=True)
         processes.append(p)
+        log_handles.append(log_fh)
         print(f"    - Worker {idx + 1} chạy với tệp: {filename} -> log: {log_name}")
         time.sleep(2)
 
@@ -156,6 +164,12 @@ def run_parallel_backfill(num_workers, show_browser):
             except Exception: pass
 
     # Gộp kết quả cào cuisineType
+    for fh in log_handles:
+        if fh:
+            try:
+                fh.close()
+            except Exception:
+                pass
     merge_backfill_results(worker_files)
 
 def merge_backfill_results(worker_files):

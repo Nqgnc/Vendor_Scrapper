@@ -17,8 +17,15 @@ from playwright.sync_api import sync_playwright
 
 # ==================== CẤU HÌNH TRÌNH DUYỆT ĐĂNG NHẬP ====================
 USE_MY_CHROME_PROFILE = False  # Đổi thành True để dùng Chrome thật đã đăng nhập của bạn (Lưu ý: Phải đóng Chrome trước khi chạy)
-# NHỚ ĐỔI đường dẫn này thành profile Chrome thật của MÁY ANH (thay "TENUSER" bằng tên user Windows của anh)
-CHROME_PROFILE_PATH = r"C:\Users\TENUSER\AppData\Local\Google\Chrome\User Data"
+if sys.platform == "darwin":
+    CHROME_PROFILE_PATH = os.path.expanduser("~/Library/Application Support/Google/Chrome")
+elif sys.platform.startswith("win"):
+    CHROME_PROFILE_PATH = os.path.join(
+        os.environ.get("USERPROFILE", os.path.expanduser("~")),
+        r"AppData\Local\Google\Chrome\User Data",
+    )
+else:
+    CHROME_PROFILE_PATH = os.path.expanduser("~/.config/google-chrome")
 
 CHECKPOINT_EVERY = 10  # Lưu checkpoint sau mỗi N địa điểm đã quét chi tiết, tránh mất dữ liệu nếu crash giữa chừng
 

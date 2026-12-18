@@ -17,7 +17,15 @@ try:
     from map_scraper_hanoi_spa import USE_MY_CHROME_PROFILE, CHROME_PROFILE_PATH
 except ImportError:
     USE_MY_CHROME_PROFILE = False
-    CHROME_PROFILE_PATH = r"C:\Users\LENOVO\AppData\Local\Google\Chrome\User Data"
+    if sys.platform == "darwin":
+        CHROME_PROFILE_PATH = os.path.expanduser("~/Library/Application Support/Google/Chrome")
+    elif sys.platform.startswith("win"):
+        CHROME_PROFILE_PATH = os.path.join(
+            os.environ.get("USERPROFILE", os.path.expanduser("~")),
+            r"AppData\Local\Google\Chrome\User Data",
+        )
+    else:
+        CHROME_PROFILE_PATH = os.path.expanduser("~/.config/google-chrome")
 
 # ==================== CẤU HÌNH ====================
 TARGET_JSON_FILE = sys.argv[1] if len(sys.argv) > 1 else "data.json"
