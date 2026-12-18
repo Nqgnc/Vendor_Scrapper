@@ -17,8 +17,17 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [1/3] Dang nang cap pip...
-python -m pip install --upgrade pip
+echo [1/3] Dang kiem tra pip...
+python -m pip --version >nul 2>&1
+if errorlevel 1 (
+    echo     pip chua san sang, dang khoi phuc bang ensurepip...
+    python -m ensurepip --upgrade
+    if errorlevel 1 (
+        echo [LOI] Khong the khoi tao pip! Hay thu chay lai voi quyen Administrator.
+        pause
+        exit /b 1
+    )
+)
 
 echo.
 echo [2/3] Dang cai dat cac thu vien trong requirements.txt...
