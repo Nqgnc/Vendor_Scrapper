@@ -36,6 +36,11 @@ FLAGS_FOLDER = "Flag_Worker"
 FLAG_SAVE_EVERY_LINKS = 15  # Lưu cờ và checkpoint mỗi N links đã xử lý ở Bước 2
 STOP_SIGNAL_FILE = os.path.join(CRAWL_FOLDER, ".stop_signal")  # File tín hiệu dừng mềm từ run.py
 
+# Mã thoát chuẩn hóa để Terminal chính (run.py) phân biệt rạch ròi giữa Xả RAM và Người dùng dừng
+EXIT_CODE_COMPLETED = 0
+EXIT_CODE_CYCLE_RESET = 10
+EXIT_CODE_USER_STOP = 130
+
 # ==================== CẤU HÌNH GIỚI HẠN & DỌN CACHE TRÌNH DUYỆT (PHƯƠNG THỨC 1 + 3) ====================
 DISK_CACHE_LIMIT_BYTES = 10 * 1024 * 1024   # Giới hạn trần ổ đĩa Cache của Chromium tối đa 10 MB
 MEDIA_CACHE_LIMIT_BYTES = 1 * 1024 * 1024   # Giới hạn trần Media Cache tối đa 1 MB
@@ -832,6 +837,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     with sync_playwright() as p:
         browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile)
         queries_since_restart = 0
+        cycle_reset_triggered = False
 
         # ==================== BƯỚC 1: THU THẬP LINKS THEO QUERY ====================
         if step_mode != 2 and not step_1_completed:
@@ -947,24 +953,21 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 step_1_info["total_links_collected"] = len(place_urls)
                 save_worker_flag(flag_data, flag_file)
 
-                # Phương thức 3 (Bước 1): Định kỳ đóng trình duyệt -> dọn rác -> mở lại để giải phóng RAM & Code Cache
+                # Phương thức 3 (Bước 1): Định kỳ thoát tiến trình (Exit:10) để Terminal chính xả sạch RAM (Python + Chrome) & dọn Cache rồi tự chạy tiếp
                 queries_since_restart += 1
                 if not is_stop_requested() and queries_since_restart >= BROWSER_RESTART_EVERY_QUERIES and q_index < len(queries) - 1:
                     if place_urls:
                         save_links_atomic(place_urls, links_file)
-                    print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
-                    close_browser_context(context, browser, using_persistent_context)
-                    if active_auth_profile:
-                        clean_profile_cache(active_auth_profile)
-                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
-                    queries_since_restart = 0
+                    print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Tự thoát (Exit:{EXIT_CODE_CYCLE_RESET}) để xả RAM & dọn Cache rồi chạy tiếp...")
+                    cycle_reset_triggered = True
+                    break
 
-            # Lưu links lần cuối trước khi crawl chi tiết
+            # Lưu links lần cuối trước khi thoát hoặc sang bước tiếp
             if place_urls:
                 save_links_atomic(place_urls, links_file)
                 print(f"  [Lưu] Đã lưu toàn bộ {len(place_urls)} links vào '{links_file}'")
 
-            if not is_stop_requested() and (start_q_index >= len(queries) - 1 or len(place_urls) >= target_new_results_count or q_index >= len(queries) - 1):
+            if not is_stop_requested() and not cycle_reset_triggered and (start_q_index >= len(queries) - 1 or len(place_urls) >= target_new_results_count or q_index >= len(queries) - 1):
                 step_1_info["completed"] = True
                 flag_data["current_step"] = "step_1_completed" if step_mode == 1 else "step_2_crawl_details"
                 flag_data["processed_keys"] = list(processed_keys_set)
@@ -975,7 +978,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                     print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links). Chuyển sang Bước 2!")
 
             # Phương thức 3 (Chuyển giao Bước 1 -> Bước 2): Dọn sạch 100% cache Bước 1 trước khi sang Bước 2
-            if step_mode != 1 and not is_stop_requested() and queries_since_restart > 0 and len(place_urls) > 0:
+            if step_mode != 1 and not is_stop_requested() and not cycle_reset_triggered and queries_since_restart > 0 and len(place_urls) > 0:
                 print(f"  [Cycle] 🔄 Chuyển giao Bước 1 -> Bước 2: Đang làm sạch trình duyệt & RAM...")
                 close_browser_context(context, browser, using_persistent_context)
                 if active_auth_profile:
@@ -984,7 +987,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 queries_since_restart = 0
 
         # ==================== BƯỚC 2: CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM ====================
-        if step_mode != 1:
+        if step_mode != 1 and not is_stop_requested() and not cycle_reset_triggered:
             start_link_index = max(0, step_2_info.get("last_link_index", -1) + 1)
             # Nếu Bước 1 vừa gom thêm link mới vượt qua vị trí đã cào của Bước 2 -> tự động mở khóa để cào tiếp
             if start_link_index < len(place_urls):
@@ -1024,19 +1027,16 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                     step_2_info["last_link_url"] = url
                     continue
 
-                # Phương thức 3 (Bước 2): Định kỳ đóng trình duyệt -> dọn rác -> mở lại sau mỗi N links
+                # Phương thức 3 (Bước 2): Định kỳ thoát tiến trình (Exit:10) để Terminal chính xả sạch RAM, gộp dữ liệu & dọn Cache rồi tự chạy tiếp
                 if links_since_restart >= BROWSER_RESTART_EVERY_LINKS:
                     flag_data["processed_keys"] = list(processed_keys_set)
                     step_2_info["total_links"] = len(place_urls)
                     step_2_info["total_saved_records"] = len(existing_records) + len(results)
                     save_worker_flag(flag_data, flag_file)
                     atomic_save(existing_records + results, output_file)
-                    print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
-                    close_browser_context(context, browser, using_persistent_context)
-                    if active_auth_profile:
-                        clean_profile_cache(active_auth_profile)
-                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
-                    links_since_restart = 0
+                    print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Tự thoát (Exit:{EXIT_CODE_CYCLE_RESET}) để xả RAM, gộp dữ liệu & dọn Cache rồi chạy tiếp...")
+                    cycle_reset_triggered = True
+                    break
                 links_since_restart += 1
 
                 try:
@@ -1255,13 +1255,20 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
         print(f"\n{'='*60}")
         if is_stop_requested():
             print(f"  [!] ĐÃ TẠM DỪNG BƯỚC 1 - ĐÃ LƯU VỊ TRÍ QUERY!")
+        elif cycle_reset_triggered:
+            print(f"  [Cycle] 🔄 TẠM NGHỈ XẢ RAM & CACHE BƯỚC 1 (Sẽ tự động chạy tiếp!)")
         else:
             print(f"  ✅ HOÀN TẤT BƯỚC 1 (CÀO LINKS)!")
         print(f"  Query gần nhất: #{step_1_info.get('last_query_index', -1) + 1}/{len(queries)} ('{step_1_info.get('last_query_text', '')}')")
         print(f"  Tổng links đã lưu tại '{links_file}': {len(place_urls)}")
         print(f"  Cờ tiến trình lưu tại: '{flag_file}'")
         print(f"{'='*60}")
-        return
+        signal.signal(signal.SIGINT, old_signal_handler)
+        if is_stop_requested():
+            return EXIT_CODE_USER_STOP
+        if cycle_reset_triggered:
+            return EXIT_CODE_CYCLE_RESET
+        return EXIT_CODE_COMPLETED
 
     all_results = existing_records + results
 
@@ -1290,7 +1297,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     flag_data["processed_keys"] = list(processed_keys_set)
     step_2_info["total_links"] = len(place_urls)
     step_2_info["total_saved_records"] = len(all_results)
-    if not is_stop_requested():
+    if not is_stop_requested() and not cycle_reset_triggered:
         step_2_info["completed"] = True
         flag_data["current_step"] = "completed"
     save_worker_flag(flag_data, flag_file)
@@ -1304,6 +1311,12 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
         print(f"  Links còn lại: {len(place_urls)} (lưu tại '{links_file}')")
         print(f"  ➜ Chạy lại để tiếp tục từ vị trí cờ đã lưu!")
         print(f"{'='*60}")
+    elif cycle_reset_triggered:
+        print(f"\n{'='*60}")
+        print(f"  [Cycle] 🔄 TẠM NGHỈ XẢ RAM & CACHE BƯỚC 2 (Sẽ tự động chạy tiếp!)")
+        print(f"  Vị trí link hiện tại: #{step_2_info.get('last_link_index', -1) + 1}/{len(place_urls)}")
+        print(f"  Kết quả chu kỳ này: {len(results)} địa điểm")
+        print(f"{'='*60}")
     else:
         print(f"\n{'='*60}")
         print(f"  HOÀN THÀNH CRAWL!")
@@ -1313,8 +1326,8 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
         print(f"  [Lưu ý] File links tạm ở {links_file} vẫn được giữ lại theo yêu cầu.")
         print(f"{'='*60}")
 
-    # Đánh dấu hoàn thành (chỉ khi không bị ngắt)
-    if not is_stop_requested():
+    # Đánh dấu hoàn thành (chỉ khi không bị ngắt và không phải cycle reset)
+    if not is_stop_requested() and not cycle_reset_triggered:
         try:
             with open(output_file + ".done", "w", encoding="utf-8") as f:
                 json.dump({"new_results": len(results), "total": len(all_results)}, f)
@@ -1323,6 +1336,11 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
 
     # Khôi phục signal handler cũ
     signal.signal(signal.SIGINT, old_signal_handler)
+    if is_stop_requested():
+        return EXIT_CODE_USER_STOP
+    if cycle_reset_triggered:
+        return EXIT_CODE_CYCLE_RESET
+    return EXIT_CODE_COMPLETED
 
     return all_results
 
@@ -2252,10 +2270,11 @@ if __name__ == "__main__":
         max_results_arg = 500000
         search_queries = [] if step_mode_arg == 2 else build_full_query_list()
 
-    scrape_google_maps_multi(
+    exit_code = scrape_google_maps_multi(
         search_queries,
         max_results=max_results_arg,
         output_file=output_filename,
         extra_dedupe_files=extra_dedupe_files,
         step_mode=step_mode_arg
     )
+    sys.exit(exit_code)

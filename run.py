@@ -26,6 +26,12 @@ EMAIL_HARVESTER_SCRIPT = "email_harvester_v3.py"
 LOCK_WAIT_TIMEOUT = 300      # tối đa 5 phút chờ lock được nhả trước khi bỏ cuộc
 LOCK_POLL_INTERVAL = 5
 
+# Mã thoát chuẩn hóa để Terminal chính phân biệt rạch ròi giữa Xả RAM và Người dùng dừng
+EXIT_CODE_COMPLETED = 0
+EXIT_CODE_CYCLE_RESET = 10
+EXIT_CODE_USER_STOP = 130
+MAX_CONSECUTIVE_CRASHES = 3
+
 
 # ==================== KHÓA GHI DỮ LIỆU AN TOÀN ====================
 def acquire_file_lock(filepath, wait=True):
@@ -232,6 +238,25 @@ def check_links_exist_for_step2(target_type, num_workers):
     return total_links, found_files
 
 
+def get_worker_flag_progress(target_type, worker_idx, step_mode):
+    """Đọc vị trí tiến độ hiện tại trong Flag_Worker để kiểm tra worker có nhúc nhích sau khi crash hay không."""
+    w_id = worker_idx + 1
+    if target_type == "restaurant":
+        flag_path = os.path.join("Flag_Worker", f"flag_restaurant_worker{w_id}.json")
+    else:
+        flag_path = os.path.join("Flag_Worker", f"flag_worker{w_id}.json")
+    if not os.path.exists(flag_path):
+        return -1
+    try:
+        with open(flag_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if step_mode == 1:
+            return data.get("step_1", {}).get("last_query_index", -1)
+        return data.get("step_2", {}).get("last_link_index", -1)
+    except Exception:
+        return -1
+
+
 def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True, step_mode=None):
     if target_type == "restaurant":
         script_name = DEFAULT_RESTAURANT_SCRIPT
@@ -330,7 +355,8 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
             else:
                 print("[*] Bỏ qua đăng nhập. Tạm thời chạy bằng trình duyệt trắng.")
 
-    print(f"[*] Đang khởi chạy {num_workers} tiến trình cào {label.lower()} song song...")
+    # Chuẩn bị danh sách query & cấu hình cố định cho từng worker trước khi vào vòng lặp tự động
+    all_worker_configs = []
     for idx, queries in enumerate(query_parts):
         output_file = os.path.join(crawl_data_folder, f"data-scraper-{target_type}-{idx + 1}.json")
         if step_mode == 1:
@@ -343,110 +369,220 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         else:
             queries_file = ""
 
-        # Xóa file .done cũ của worker này nếu có
-        done_marker = output_file + ".done"
-        if os.path.exists(done_marker):
-            try:
-                os.remove(done_marker)
-            except Exception:
-                pass
-
-        worker_files.append((output_file, queries_file))
-
-        # Command khởi chạy worker
-        cmd = [sys.executable, script_name, output_file, queries_file, main_file, str(max_results), f"--step={step_mode}"]
+        worker_profile_dir = None
         if auth_active:
             if num_workers == 1:
                 worker_profile_dir = os.path.join(os.getcwd(), MASTER_PROFILE_DIR)
             else:
                 worker_profile_dir = prepare_worker_profile(idx + 1)
-            cmd.append(f"--profile-dir={worker_profile_dir}")
-        elif not use_auth and target_type == "restaurant":
-            cmd.append("--no-auth")
-        if show_browser:
-            cmd.append("--show-browser")
 
-        p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
-        processes.append(p)
-        if step_mode == 1:
-            print(f"    - Worker {idx + 1} [Bước 1 - Cào Links] query: {queries_file} -> links_workers/")
-        else:
-            print(f"    - Worker {idx + 1} [Bước 2 - Cào Chi Tiết] -> {output_file}")
-        time.sleep(2)
+        all_worker_configs.append({
+            "idx": idx,
+            "output_file": output_file,
+            "queries_file": queries_file,
+            "profile_dir": worker_profile_dir,
+        })
 
-    if step_mode == 1:
-        print(f"\n[*] Đang giám sát các worker CÀO LINKS {label.lower()}... (Nhấn Ctrl+C để dừng và lưu cờ)")
-    else:
-        print(f"\n[*] Đang giám sát các worker CÀO CHI TIẾT {label.lower()}... (Nhấn Ctrl+C để dừng và gộp ngay)")
-    try:
-        while True:
-            all_done = True
-            status_strs = []
-            for idx, p in enumerate(processes):
-                poll = p.poll()
-                if poll is None:
-                    all_done = False
-                    status_strs.append(f"Worker {idx+1}: Đang chạy")
-                else:
-                    status_strs.append(f"Worker {idx+1}: Xong (Exit:{poll})")
+    active_indices = list(range(num_workers))
+    crash_streaks = {idx: 0 for idx in range(num_workers)}
+    user_stopped = False
+    cycle_num = 1
 
-            print(f"[{time.strftime('%H:%M:%S')}] " + " | ".join(status_strs))
-            if all_done:
-                break
-            time.sleep(15)
-    except KeyboardInterrupt:
-        print("\n[!] Dừng cào sớm theo yêu cầu. Đang gửi tín hiệu DỪNG MỀM để các worker lưu hết dữ liệu & cờ...")
-        try:
-            with open(stop_signal_file, "w", encoding="utf-8"):
-                pass
-        except Exception:
-            pass
-
-        # Đợi tối đa 12 giây cho các worker tự lưu dữ liệu, cờ và thoát êm đẹp
-        wait_deadline = time.time() + 12.0
-        while time.time() < wait_deadline:
-            if all(p.poll() is not None for p in processes):
-                break
-            time.sleep(0.5)
-
-        # Nếu vẫn còn worker nào bị treo chưa tự thoát -> mới ép dừng
-        for p in processes:
-            if p.poll() is None:
-                try:
-                    p.terminate()
-                    p.wait(timeout=2)
-                except Exception:
-                    pass
-        time.sleep(0.5)
-
-    # Dọn file tín hiệu dừng mềm (0 byte) ngay sau khi các worker đã tắt hoàn toàn
-    if os.path.exists(stop_signal_file):
-        try:
-            os.remove(stop_signal_file)
-        except Exception:
-            pass
-
-    if step_mode == 1:
-        # Bước 1 chỉ gom links vào links_workers/, KHÔNG gộp vào data_restaurants.json
-        for _, queries_file in worker_files:
+    while active_indices and not user_stopped:
+        # Dọn tín hiệu dừng mềm cũ trước khi bắt đầu chu kỳ mới
+        if os.path.exists(stop_signal_file):
             try:
-                if queries_file and os.path.exists(queries_file):
-                    os.remove(queries_file)
+                os.remove(stop_signal_file)
             except Exception:
                 pass
-        total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
-        print("\n" + "=" * 60)
-        print(f"✅ HOÀN TẤT / TẠM DỪNG BƯỚC 1 (CÀO LINKS {label})!")
-        for lf, cnt in found_files:
-            print(f"   - {lf}: {cnt} links đã lưu")
-        print(f"   - Tổng cộng links hiện có: {total_links} (sẵn sàng cho Bước 2)")
-        print("=" * 60)
-    else:
-        # Bước 2: Gộp kết quả cào chi tiết Maps vào file tổng
-        merge_scraper_results(worker_files, main_file, extract_key, label)
 
-    # Tự động dọn sạch Cache của toàn bộ worker sau khi phiên chạy kết thúc (kể cả khi dừng bằng Ctrl+C)
-    clean_all_worker_caches()
+        processes = []
+        cycle_worker_files = []
+        cycle_prev_progress = {}
+
+        print(f"\n[*] === CHU KỲ #{cycle_num}: Đang khởi chạy {len(active_indices)} worker(s) cào {label.lower()} ===")
+        for idx in active_indices:
+            cfg = all_worker_configs[idx]
+            output_file = cfg["output_file"]
+            queries_file = cfg["queries_file"]
+            worker_profile_dir = cfg["profile_dir"]
+            cycle_prev_progress[idx] = get_worker_flag_progress(target_type, idx, step_mode)
+
+            done_marker = output_file + ".done"
+            if os.path.exists(done_marker):
+                try:
+                    os.remove(done_marker)
+                except Exception:
+                    pass
+
+            cycle_worker_files.append((output_file, queries_file))
+
+            cmd = [sys.executable, script_name, output_file, queries_file, main_file, str(max_results), f"--step={step_mode}"]
+            if auth_active and worker_profile_dir:
+                cmd.append(f"--profile-dir={worker_profile_dir}")
+            elif not use_auth and target_type == "restaurant":
+                cmd.append("--no-auth")
+            if show_browser:
+                cmd.append("--show-browser")
+
+            p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_CONSOLE if sys.platform == 'win32' else 0)
+            processes.append((idx, p))
+            if step_mode == 1:
+                print(f"    - Worker {idx + 1} [Bước 1 - Cào Links] query: {queries_file} -> links_workers/")
+            else:
+                print(f"    - Worker {idx + 1} [Bước 2 - Cào Chi Tiết] -> {output_file}")
+            time.sleep(2)
+
+        if step_mode == 1:
+            print(f"\n[*] [Chu kỳ #{cycle_num}] Đang giám sát các worker CÀO LINKS... (Nhấn Ctrl+C để dừng hẳn)")
+        else:
+            print(f"\n[*] [Chu kỳ #{cycle_num}] Đang giám sát các worker CÀO CHI TIẾT... (Nhấn Ctrl+C để dừng hẳn)")
+
+        exit_codes = {}
+        try:
+            while True:
+                all_done = True
+                status_strs = []
+                for idx, p in processes:
+                    poll = p.poll()
+                    if poll is None:
+                        all_done = False
+                        status_strs.append(f"Worker {idx+1}: Đang chạy")
+                    else:
+                        exit_codes[idx] = poll
+                        if poll == EXIT_CODE_CYCLE_RESET:
+                            status_strs.append(f"Worker {idx+1}: Xả RAM (Exit:{poll})")
+                        elif poll == EXIT_CODE_USER_STOP:
+                            status_strs.append(f"Worker {idx+1}: Người dùng dừng (Exit:{poll})")
+                        else:
+                            status_strs.append(f"Worker {idx+1}: Xong (Exit:{poll})")
+
+                print(f"[{time.strftime('%H:%M:%S')}] " + " | ".join(status_strs))
+
+                # Nếu có bất kỳ worker nào bị người dùng bấm Ctrl+C trực tiếp ở cửa sổ con -> dừng mềm toàn bộ
+                if any(code == EXIT_CODE_USER_STOP for code in exit_codes.values()):
+                    user_stopped = True
+                    print("\n[!] Phát hiện người dùng bấm Ctrl+C ở cửa sổ Worker -> Dừng toàn bộ hệ thống...")
+                    try:
+                        with open(stop_signal_file, "w", encoding="utf-8"):
+                            pass
+                    except Exception:
+                        pass
+                    wait_deadline = time.time() + 12.0
+                    while time.time() < wait_deadline:
+                        if all(p.poll() is not None for _, p in processes):
+                            break
+                        time.sleep(0.5)
+                    for idx, p in processes:
+                        if p.poll() is None:
+                            try:
+                                p.terminate()
+                                p.wait(timeout=2)
+                            except Exception:
+                                pass
+                        exit_codes[idx] = p.poll()
+                    break
+
+                if all_done:
+                    break
+                time.sleep(15)
+        except KeyboardInterrupt:
+            user_stopped = True
+            print("\n[!] Người dùng nhấn Ctrl+C! Đang gửi tín hiệu DỪNG MỀM để lưu hết dữ liệu & cờ...")
+            try:
+                with open(stop_signal_file, "w", encoding="utf-8"):
+                    pass
+            except Exception:
+                pass
+
+            wait_deadline = time.time() + 12.0
+            while time.time() < wait_deadline:
+                if all(p.poll() is not None for _, p in processes):
+                    break
+                time.sleep(0.5)
+
+            for idx, p in processes:
+                if p.poll() is None:
+                    try:
+                        p.terminate()
+                        p.wait(timeout=2)
+                    except Exception:
+                        pass
+                exit_codes[idx] = p.poll()
+            time.sleep(0.5)
+
+        if os.path.exists(stop_signal_file):
+            try:
+                os.remove(stop_signal_file)
+            except Exception:
+                pass
+
+        if step_mode == 1:
+            total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
+            print("\n" + "=" * 60)
+            print(f"📊 TỔNG KẾT CHU KỲ #{cycle_num} - BƯỚC 1 (CÀO LINKS {label}):")
+            for lf, cnt in found_files:
+                print(f"   - {lf}: {cnt} links đã lưu")
+            print(f"   - Tổng cộng links hiện có: {total_links}")
+            print("=" * 60)
+        else:
+            # Bước 2: Gộp ngay dữ liệu vừa cào được sau mỗi chu kỳ (giải phóng file tạm & đồng bộ data tổng)
+            merge_scraper_results(cycle_worker_files, main_file, extract_key, label)
+
+        # Tự động dọn sạch Cache của toàn bộ worker sau mỗi chu kỳ
+        clean_all_worker_caches()
+
+        if user_stopped:
+            print("\n[!] Đã dừng hoàn toàn theo yêu cầu của người dùng (Ctrl+C). Không tự chạy lại.")
+            break
+
+        # Kiểm tra từng worker để quyết định chạy tiếp hay đã xong
+        next_indices = []
+        for idx, _ in processes:
+            code = exit_codes.get(idx, 1)
+            if code == EXIT_CODE_COMPLETED:
+                print(f"  [✔] Worker {idx + 1} đã hoàn tất 100% danh sách được giao.")
+            elif code == EXIT_CODE_CYCLE_RESET:
+                crash_streaks[idx] = 0
+                next_indices.append(idx)
+            elif code == EXIT_CODE_USER_STOP:
+                user_stopped = True
+            else:
+                # Worker bị crash giữa chừng (vd Exit:1)
+                new_pos = get_worker_flag_progress(target_type, idx, step_mode)
+                if new_pos > cycle_prev_progress[idx]:
+                    crash_streaks[idx] = 0
+                    print(f"  [!] Worker {idx + 1} thoát bất thường (Exit:{code}) nhưng có tiến triển -> Tự động chạy tiếp!")
+                    next_indices.append(idx)
+                else:
+                    crash_streaks[idx] += 1
+                    if crash_streaks[idx] < MAX_CONSECUTIVE_CRASHES:
+                        print(f"  [!] Worker {idx + 1} thoát bất thường (Exit:{code}, lần {crash_streaks[idx]}/{MAX_CONSECUTIVE_CRASHES}) -> Thử chạy lại...")
+                        next_indices.append(idx)
+                    else:
+                        print(f"  [✖] Worker {idx + 1} bị lỗi liên tiếp {MAX_CONSECUTIVE_CRASHES} lần không tiến triển -> Tạm dừng worker này để tránh lặp vô hạn!")
+
+        if user_stopped or not next_indices:
+            if not user_stopped and not next_indices:
+                print("\n" + "=" * 60)
+                print(f"🎉 TẤT CẢ WORKER ĐÃ HOÀN THÀNH 100% QUY TRÌNH {step_label}!")
+                print("=" * 60)
+            break
+
+        active_indices = next_indices
+        cycle_num += 1
+        print(f"\n[*] 🔄 Hệ thống vừa xả RAM & dọn Cache xong. Tự động chạy tiếp Chu kỳ #{cycle_num} sau 3 giây...")
+        time.sleep(3)
+
+    # Dọn dẹp các file map_queries tạm khi Bước 1 đã hoàn tất 100% (không giữ rác nếu đã xong hết)
+    if step_mode == 1 and not user_stopped and not active_indices:
+        for cfg in all_worker_configs:
+            qf = cfg["queries_file"]
+            try:
+                if qf and os.path.exists(qf):
+                    os.remove(qf)
+            except Exception:
+                pass
 
 
 def merge_scraper_results(worker_files, main_file, extract_key, label="ĐỊA ĐIỂM"):
