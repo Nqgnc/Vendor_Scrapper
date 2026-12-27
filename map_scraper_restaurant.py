@@ -614,6 +614,44 @@ def close_browser_context(context, browser, using_persistent_context):
     time.sleep(0.5)
 
 
+def set_ram_cleanup_marker(output_file, active, phase_label=""):
+    """Tạo/xóa file cờ .ram_clean để terminal chính (run.py) nhận biết worker đang xả RAM."""
+    if not output_file:
+        return
+    marker_path = output_file + ".ram_clean"
+    try:
+        if active:
+            os.makedirs(os.path.dirname(marker_path) or ".", exist_ok=True)
+            with open(marker_path, "w", encoding="utf-8") as f:
+                f.write(phase_label or "Đang xả RAM")
+        elif os.path.exists(marker_path):
+            os.remove(marker_path)
+    except Exception:
+        pass
+
+
+def restart_browser_for_ram_cleanup(
+    p,
+    context,
+    browser,
+    using_persistent_context,
+    active_auth_profile,
+    headless_mode,
+    show_browser,
+    output_file,
+    phase_label,
+):
+    """Đóng trình duyệt, dọn cache và mở lại trình duyệt mới, đồng thời báo trạng thái về run.py."""
+    set_ram_cleanup_marker(output_file, True, phase_label)
+    try:
+        close_browser_context(context, browser, using_persistent_context)
+        if active_auth_profile:
+            clean_profile_cache(active_auth_profile)
+        return launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
+    finally:
+        set_ram_cleanup_marker(output_file, False)
+
+
 def get_links_file_path(output_file):
     """Lấy đường dẫn file lưu links dựa trên tên file output."""
     os.makedirs(LINKS_FOLDER, exist_ok=True)
@@ -696,7 +734,76 @@ def save_worker_flag(flag_data, flag_file):
     os.replace(tmp, flag_file)
 
 
-def scrape_google_maps_multi(queries, max_results=500000, output_file="data_restaurants.json", extra_dedupe_files=None, step_mode=None):
+def auto_merge_into_main(records_to_merge, main_file, worker_id="", lock_timeout=180):
+    """Gộp an toàn dữ liệu của worker vào file tổng (vd data_restaurants.json) dùng cơ chế .lock."""
+    if not main_file or not records_to_merge:
+        return 0
+    lock_file = main_file + ".lock"
+    waited = 0
+    while os.path.exists(lock_file):
+        if waited >= lock_timeout:
+            print(f"  [Auto-Merge] [!] Hết thời gian chờ khóa '{lock_file}', tạm hoãn gộp vòng này (dữ liệu vẫn an toàn ở file worker).")
+            return 0
+        time.sleep(2)
+        waited += 2
+
+    try:
+        with open(lock_file, "w", encoding="utf-8") as lf:
+            lf.write(str(os.getpid()))
+    except Exception as e:
+        print(f"  [Auto-Merge] [!] Không tạo được khóa '{lock_file}': {e}")
+        return 0
+
+    try:
+        main_records = []
+        if os.path.exists(main_file):
+            try:
+                with open(main_file, "r", encoding="utf-8") as f:
+                    main_records = json.load(f)
+            except Exception as e:
+                print(f"  [Auto-Merge] [!] Lỗi đọc '{main_file}': {e}")
+
+        existing_keys = set()
+        for r in main_records:
+            k = extract_unique_key(r.get("url", ""))
+            if k:
+                existing_keys.add(k)
+
+        added = 0
+        for item in records_to_merge:
+            k = extract_unique_key(item.get("url", ""))
+            if k and k in existing_keys:
+                continue
+            merged_item = dict(item)
+            for field in ("cuisineType", "email", "facebook", "instagram", "source"):
+                merged_item.setdefault(field, "")
+            main_records.append(merged_item)
+            if k:
+                existing_keys.add(k)
+            added += 1
+
+        if added > 0 or not os.path.exists(main_file):
+            for idx, it in enumerate(main_records):
+                it["stt"] = idx + 1
+            tmp = main_file + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(main_records, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, main_file)
+
+        print(f"  [Auto-Merge] ✅ Worker {worker_id}: Đã gộp +{added} nhà hàng mới vào '{main_file}' (Tổng hiện có: {len(main_records)}).")
+        return added
+    except Exception as e:
+        print(f"  [Auto-Merge] [!] Lỗi khi gộp vào '{main_file}': {e}")
+        return 0
+    finally:
+        try:
+            if os.path.exists(lock_file):
+                os.remove(lock_file)
+        except Exception:
+            pass
+
+
+def scrape_google_maps_multi(queries, max_results=500000, output_file="data_restaurants.json", extra_dedupe_files=None, step_mode=None, start_step=1, merge_target_file=None):
     results = []
     place_urls = []
     session_keys = set()  # khóa định danh của các link đã thu thập TRONG LẦN CHẠY NÀY, chống trùng giữa các khu vực khác nhau
@@ -790,7 +897,12 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
         flag_data["processed_keys"] = list(processed_keys_set)
         save_worker_flag(flag_data, flag_file)
 
-    mode_desc = "CÀO LINKS (BƯỚC 1)" if step_mode == 1 else ("CÀO CHI TIẾT TỪ LINKS (BƯỚC 2)" if step_mode == 2 else "CHẠY ĐẦY ĐỦ (BƯỚC 1 -> 2)")
+    mode_desc = (
+        "CÀO LINKS (BƯỚC 1)" if step_mode == 1 else
+        "CÀO CHI TIẾT TỪ LINKS (BƯỚC 2)" if step_mode == 2 else
+        f"CƠ CHẾ 3 - LUÂN PHIÊN BƯỚC 1 <-> BƯỚC 2 (Bắt đầu từ Bước {start_step})" if step_mode == 3 else
+        "CHẠY ĐẦY ĐỦ (BƯỚC 1 -> 2)"
+    )
     print(f"\n{'='*60}")
     print(f"  BẮT ĐẦU QUY TRÌNH SCRAPER (Worker {worker_id}) | Chế độ: {mode_desc}")
     if step_mode != 2:
@@ -834,416 +946,477 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
 
     using_persistent_context = USE_MY_CHROME_PROFILE or (active_auth_profile is not None)
 
+    set_ram_cleanup_marker(output_file, False)
+    cycle_phase = start_step if step_mode == 3 else None
+    cycle_round = 0
+
     with sync_playwright() as p:
         browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile)
         queries_since_restart = 0
 
-        # ==================== BƯỚC 1: THU THẬP LINKS THEO QUERY ====================
-        if step_mode != 2 and not step_1_completed:
-            flag_data["current_step"] = "step_1_collect_links"
-            save_worker_flag(flag_data, flag_file)
-            for q_index in range(start_q_index, len(queries)):
-                if is_stop_requested():
-                    break
-                query = queries[q_index]
+        while not is_stop_requested():
+            cycle_round += 1
+            if step_mode == 3 and cycle_phase == 1 and step_1_completed:
+                print(f"\n  [Cơ chế 3] Worker {worker_id}: Bước 1 đã hoàn tất toàn bộ queries -> chuyển sang kiểm tra Bước 2.")
+                cycle_phase = 2
 
+            # ==================== BƯỚC 1: THU THẬP LINKS THEO QUERY ====================
+            if step_mode != 2 and not step_1_completed and (step_mode != 3 or cycle_phase == 1):
+                flag_data["current_step"] = "step_1_collect_links"
+                save_worker_flag(flag_data, flag_file)
+                batch_end_q = min(len(queries), start_q_index + BROWSER_RESTART_EVERY_QUERIES) if step_mode == 3 else len(queries)
+                last_ran_q = start_q_index - 1
                 target_new_results_count = max_results - len(results)
-                if target_new_results_count <= 0 or len(place_urls) >= target_new_results_count:
-                    step_1_info["completed"] = True
-                    flag_data["current_step"] = "step_2_crawl_details"
-                    flag_data["processed_keys"] = list(processed_keys_set)
-                    save_worker_flag(flag_data, flag_file)
-                    break
-
-                print(f"\n  [{q_index + 1}/{len(queries)}] Đang quét: {query}")
-                search_url = f"https://www.google.com/maps/search/{query.replace(' ', '+')}"
-                goto_success = False
-                for retry in range(3):
+                for q_index in range(start_q_index, batch_end_q):
                     if is_stop_requested():
                         break
-                    try:
-                        page.goto(search_url, wait_until="domcontentloaded", timeout=20000)
-                        goto_success = True
-                        break
-                    except Exception as goto_q_err:
-                        if retry < 2:
-                            print(f"  [!] ⚠️ Timeout/lỗi tải query '{query}' (20s), đang thử lại ({retry + 2}/3)...")
-                            time.sleep(2)
-                        else:
-                            print(f"  [!] ⚠️ Timeout tải trang tìm kiếm query '{query}' sau 3 lần thử (20s): {goto_q_err}")
-                if not goto_success:
-                    step_1_info["last_query_index"] = q_index
-                    step_1_info["last_query_text"] = query
-                    step_1_info["total_queries"] = len(queries)
-                    step_1_info["total_links_collected"] = len(place_urls)
-                    save_worker_flag(flag_data, flag_file)
-                    continue
-                time.sleep(2)
+                    query = queries[q_index]
 
-                try:
-                    page.wait_for_selector('div[role="feed"]', timeout=8000)
-                except Exception:
-                    pass
-
-                no_change_count = 0
-                last_count = len(place_urls)
-
-                while len(place_urls) < target_new_results_count:
-                    if is_stop_requested():
-                        break
-                    links = page.locator('a[href*="/maps/place/"]').all()
-                    for link in links:
-                        try:
-                            href = link.get_attribute('href')
-                            if not href:
-                                continue
-                            key = extract_unique_key(href)
-                            if key and (key in existing_keys or key in session_keys or key in processed_keys_set):
-                                continue
-                            # Lọc sớm nếu tên trên URL đã chứa từ khóa bị cấm (B2B, cung ứng, vật tư, máy móc, lưu trú...)
-                            url_title = extract_title_from_url(href).lower()
-                            if url_title and any(ex in url_title for ex in EXCLUDED_FNB_KEYWORDS):
-                                continue
-                            if href not in place_urls:
-                                place_urls.append(href)
-                                if key:
-                                    session_keys.add(key)
-                        except Exception:
-                            continue
-
-                    current_count = len(place_urls)
-                    print(f"  Số liên kết mới: {current_count}/{target_new_results_count}")
-
-                    # Lưu links định kỳ mỗi LINKS_SAVE_EVERY links mới để phòng crash
-                    if current_count - last_links_saved_count >= LINKS_SAVE_EVERY:
-                        save_links_atomic(place_urls, links_file)
-                        last_links_saved_count = current_count
-                        print(f"  [Lưu] Đã lưu {current_count} links vào '{links_file}'")
-
-                    if current_count >= target_new_results_count:
-                        place_urls = place_urls[:target_new_results_count]
+                    target_new_results_count = max_results - len(results)
+                    if target_new_results_count <= 0 or len(place_urls) >= target_new_results_count:
+                        step_1_completed = True
+                        step_1_info["completed"] = True
+                        flag_data["current_step"] = "step_2_crawl_details"
+                        flag_data["processed_keys"] = list(processed_keys_set)
+                        save_worker_flag(flag_data, flag_file)
                         break
 
-                    if current_count == last_count:
-                        no_change_count += 1
-                        if no_change_count >= 4:
-                            print("Khu vực này có vẻ đã hết kết quả.")
-                            break
-                    else:
-                        no_change_count = 0
-                        last_count = current_count
-
-                    feed_locator = page.locator('div[role="feed"]').first
-                    if feed_locator.count() > 0:
-                        try:
-                            page.evaluate('(el) => el.scrollTop = el.scrollHeight', feed_locator.element_handle())
-                        except Exception:
-                            page.keyboard.press('End')
-                    else:
-                        page.keyboard.press('End')
-
-                    page.evaluate("window.scrollBy(0, 3000)")
-                    time.sleep(1.2)
-
-                # Cập nhật cờ sau khi hoàn thành query này
-                step_1_info["last_query_index"] = q_index
-                step_1_info["last_query_text"] = query
-                step_1_info["total_queries"] = len(queries)
-                step_1_info["total_links_collected"] = len(place_urls)
-                save_worker_flag(flag_data, flag_file)
-
-                # Phương thức 3 (Bước 1): Định kỳ đóng trình duyệt -> dọn rác -> mở lại để giải phóng RAM & Code Cache
-                queries_since_restart += 1
-                if not is_stop_requested() and queries_since_restart >= BROWSER_RESTART_EVERY_QUERIES and q_index < len(queries) - 1:
-                    if place_urls:
-                        save_links_atomic(place_urls, links_file)
-                    print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
-                    close_browser_context(context, browser, using_persistent_context)
-                    if active_auth_profile:
-                        clean_profile_cache(active_auth_profile)
-                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
-                    queries_since_restart = 0
-
-            # Lưu links lần cuối trước khi crawl chi tiết
-            if place_urls:
-                save_links_atomic(place_urls, links_file)
-                print(f"  [Lưu] Đã lưu toàn bộ {len(place_urls)} links vào '{links_file}'")
-
-            if not is_stop_requested() and (start_q_index >= len(queries) - 1 or len(place_urls) >= target_new_results_count or q_index >= len(queries) - 1):
-                step_1_info["completed"] = True
-                flag_data["current_step"] = "step_1_completed" if step_mode == 1 else "step_2_crawl_details"
-                flag_data["processed_keys"] = list(processed_keys_set)
-                save_worker_flag(flag_data, flag_file)
-                if step_mode == 1:
-                    print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links đã lưu vào '{links_file}').")
-                else:
-                    print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links). Chuyển sang Bước 2!")
-
-            # Phương thức 3 (Chuyển giao Bước 1 -> Bước 2): Dọn sạch 100% cache Bước 1 trước khi sang Bước 2
-            if step_mode != 1 and not is_stop_requested() and queries_since_restart > 0 and len(place_urls) > 0:
-                print(f"  [Cycle] 🔄 Chuyển giao Bước 1 -> Bước 2: Đang làm sạch trình duyệt & RAM...")
-                close_browser_context(context, browser, using_persistent_context)
-                if active_auth_profile:
-                    clean_profile_cache(active_auth_profile)
-                browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
-                queries_since_restart = 0
-
-        # ==================== BƯỚC 2: CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM ====================
-        if step_mode != 1:
-            start_link_index = max(0, step_2_info.get("last_link_index", -1) + 1)
-            # Nếu Bước 1 vừa gom thêm link mới vượt qua vị trí đã cào của Bước 2 -> tự động mở khóa để cào tiếp
-            if start_link_index < len(place_urls):
-                step_2_info["completed"] = False
-            step_2_info["total_links"] = len(place_urls)
-            flag_data["current_step"] = "step_2_crawl_details"
-            flag_data["processed_keys"] = list(processed_keys_set)
-            save_worker_flag(flag_data, flag_file)
-
-            print(f"\n{'='*60}")
-            print(f"  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker {worker_id})")
-            print(f"  Tổng links: {len(place_urls)} | Bắt đầu từ link: #{start_link_index + 1}")
-            print(f"  Đã ghi nhận: {len(processed_keys_set)} keys đã xử lý | Đã lưu: {len(existing_records)} nhà hàng")
-            print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links")
-            print(f"  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media")
-            print(f"{'='*60}")
-
-            if len(place_urls) == 0:
-                print(f"  [!] Không có link nào trong '{links_file}' để cào chi tiết!")
-            elif start_link_index >= len(place_urls):
-                print(f"  [Flag_Worker] ✅ Worker {worker_id}: Đã cào chi tiết hết {len(place_urls)}/{len(place_urls)} links hiện có!")
-            elif start_link_index > 0:
-                print(f"  [Flag_Worker] 🚩 Cờ Worker {worker_id}: Phục hồi Bước 2 từ link #{start_link_index + 1}/{len(place_urls)} (Bỏ qua {start_link_index} links trước đó)")
-
-            links_processed_since_flag = 0
-            links_since_restart = 0
-
-            for i in range(start_link_index, len(place_urls)):
-                if is_stop_requested():
-                    print(f"\n  [!] Dừng crawl theo yêu cầu. Đã thu thập {len(results)} kết quả.")
-                    break
-
-                url = place_urls[i]
-                key = extract_unique_key(url)
-                if key and (key in existing_keys or key in processed_keys_set):
-                    step_2_info["last_link_index"] = i
-                    step_2_info["last_link_url"] = url
-                    continue
-
-                # Phương thức 3 (Bước 2): Định kỳ đóng trình duyệt -> dọn rác -> mở lại sau mỗi N links
-                if links_since_restart >= BROWSER_RESTART_EVERY_LINKS:
-                    flag_data["processed_keys"] = list(processed_keys_set)
-                    step_2_info["total_links"] = len(place_urls)
-                    step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                    save_worker_flag(flag_data, flag_file)
-                    atomic_save(existing_records + results, output_file)
-                    print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
-                    close_browser_context(context, browser, using_persistent_context)
-                    if active_auth_profile:
-                        clean_profile_cache(active_auth_profile)
-                    browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile, quiet=True)
-                    links_since_restart = 0
-                links_since_restart += 1
-
-                try:
-                    print(f"  [{i+1}/{len(place_urls)}] Đang crawl: {url[:80]}...")
+                    print(f"\n  [{q_index + 1}/{len(queries)}] Đang quét: {query}")
+                    search_url = f"https://www.google.com/maps/search/{query.replace(' ', '+')}"
                     goto_success = False
                     for retry in range(3):
                         if is_stop_requested():
                             break
                         try:
-                            page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                            page.goto(search_url, wait_until="domcontentloaded", timeout=20000)
                             goto_success = True
                             break
-                        except Exception as goto_err:
+                        except Exception as goto_q_err:
                             if retry < 2:
-                                print(f"  [{i+1}/{len(place_urls)}] ⚠️ Timeout tải trang (20s), đang thử lại ({retry + 2}/3)...")
-                                time.sleep(1.5)
+                                print(f"  [!] ⚠️ Timeout/lỗi tải query '{query}' (20s), đang thử lại ({retry + 2}/3)...")
+                                time.sleep(2)
                             else:
-                                print(f"  [{i+1}/{len(place_urls)}] ⚠️ Lỗi/Timeout tải trang sau 3 lần thử (20s), bỏ qua...")
-
+                                print(f"  [!] ⚠️ Timeout tải trang tìm kiếm query '{query}' sau 3 lần thử (20s): {goto_q_err}")
                     if not goto_success:
-                        if key:
-                            processed_keys_set.add(key)
-                        links_processed_since_flag += 1
-                        step_2_info["last_link_index"] = i
-                        step_2_info["last_link_url"] = url
-                        if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                            flag_data["processed_keys"] = list(processed_keys_set)
-                            step_2_info["total_links"] = len(place_urls)
-                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                            save_worker_flag(flag_data, flag_file)
-                            atomic_save(existing_records + results, output_file)
-                            links_processed_since_flag = 0
-                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                        step_1_info["last_query_index"] = q_index
+                        step_1_info["last_query_text"] = query
+                        step_1_info["total_queries"] = len(queries)
+                        step_1_info["total_links_collected"] = len(place_urls)
+                        save_worker_flag(flag_data, flag_file)
                         continue
+                    time.sleep(2)
 
                     try:
-                        page.wait_for_selector('h1, .DUwDvf', timeout=4000)
+                        page.wait_for_selector('div[role="feed"]', timeout=8000)
                     except Exception:
                         pass
-                    time.sleep(0.3)
 
-                    # Lấy tên địa điểm với 4 lớp dự phòng (Multi-layer Fallback để không bị N/A do nghẽn mạng)
-                    title = ""
-                    for sel in ['h1.DUwDvf', 'h1', 'div.DUwDvf', '.DUwDvf']:
-                        try:
-                            if page.locator(sel).count() > 0:
-                                t = clean_text(page.locator(sel).first.inner_text())
-                                if t and t.upper() != "N/A":
-                                    title = t
-                                    break
-                        except Exception:
-                            pass
+                    no_change_count = 0
+                    last_count = len(place_urls)
 
-                    # Dự phòng 1: Lấy từ tiêu đề trang trình duyệt (page.title)
-                    if not title or title.upper() == "N/A":
-                        try:
-                            p_title = clean_text(page.title())
-                            if p_title:
-                                p_title = re.sub(r'\s*-\s*Google Maps.*$', '', p_title, flags=re.IGNORECASE).strip()
-                                if p_title and p_title.upper() != "N/A":
-                                    title = p_title
-                        except Exception:
-                            pass
+                    while len(place_urls) < target_new_results_count:
+                        if is_stop_requested():
+                            break
+                        links = page.locator('a[href*="/maps/place/"]').all()
+                        for link in links:
+                            try:
+                                href = link.get_attribute('href')
+                                if not href:
+                                    continue
+                                key = extract_unique_key(href)
+                                if key and (key in existing_keys or key in session_keys or key in processed_keys_set):
+                                    continue
+                                # Lọc sớm nếu tên trên URL đã chứa từ khóa bị cấm (B2B, cung ứng, vật tư, máy móc, lưu trú...)
+                                url_title = extract_title_from_url(href).lower()
+                                if url_title and any(ex in url_title for ex in EXCLUDED_FNB_KEYWORDS):
+                                    continue
+                                if href not in place_urls:
+                                    place_urls.append(href)
+                                    if key:
+                                        session_keys.add(key)
+                            except Exception:
+                                continue
 
-                    # Dự phòng 2: Giải mã trực tiếp từ đường dẫn Google Maps URL
-                    if not title or title.upper() == "N/A":
-                        title = extract_title_from_url(url)
+                        current_count = len(place_urls)
+                        print(f"  Số liên kết mới: {current_count}/{target_new_results_count}")
 
-                    address_elements = page.locator('button[data-item-id^="address"]').all()
-                    address_raw = address_elements[0].inner_text() if address_elements else "N/A"
-                    address = clean_text(address_raw)
+                        # Lưu links định kỳ mỗi LINKS_SAVE_EVERY links mới để phòng crash
+                        if current_count - last_links_saved_count >= LINKS_SAVE_EVERY:
+                            save_links_atomic(place_urls, links_file)
+                            last_links_saved_count = current_count
+                            print(f"  [Lưu] Đã lưu {current_count} links vào '{links_file}'")
 
-                    # Lấy SĐT: hỗ trợ nhiều số điện thoại và tách bằng ' - '
-                    phone_elements = page.locator('button[data-item-id^="phone"]').all()
-                    phone = ""
-                    if phone_elements:
-                        phone_raw = phone_elements[0].inner_text()
-                        phone_parts = re.split(r'[\n,;/|]', phone_raw)
-                        cleaned_phones = []
-                        for part in phone_parts:
-                            p = re.sub(r'[^0-9+]', '', part.strip())
-                            if p and 9 <= len(p) <= 15:
-                                if p not in cleaned_phones:
-                                    cleaned_phones.append(p)
-                        phone = " - ".join(cleaned_phones)
+                        if current_count >= target_new_results_count:
+                            place_urls = place_urls[:target_new_results_count]
+                            break
 
-                    website_elements = page.locator(
-                        'a[data-item-id="authority"], a[aria-label*="Website"], a[aria-label*="Trang web"], '
-                        'a[aria-label*="website"], a[aria-label*="trang web"]'
-                    ).all()
-                    website = website_elements[0].get_attribute('href') if website_elements else ""
+                        if current_count == last_count:
+                            no_change_count += 1
+                            if no_change_count >= 4:
+                                print("Khu vực này có vẻ đã hết kết quả.")
+                                break
+                        else:
+                            no_change_count = 0
+                            last_count = current_count
 
-                    # Category/loại hình
-                    category = extract_category(page)
+                        feed_locator = page.locator('div[role="feed"]').first
+                        if feed_locator.count() > 0:
+                            try:
+                                page.evaluate('(el) => el.scrollTop = el.scrollHeight', feed_locator.element_handle())
+                            except Exception:
+                                page.keyboard.press('End')
+                        else:
+                            page.keyboard.press('End')
 
-                    # Lọc: chỉ lấy các địa điểm nhà hàng hợp lệ
-                    if not is_restaurant(title, category):
-                        print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (không phải nhà hàng hợp lệ): {title} ({category})")
-                        if key:
-                            processed_keys_set.add(key)
-                        links_processed_since_flag += 1
+                        page.evaluate("window.scrollBy(0, 3000)")
+                        time.sleep(1.2)
+
+                    # Cập nhật cờ sau khi hoàn thành query này
+                    step_1_info["last_query_index"] = q_index
+                    step_1_info["last_query_text"] = query
+                    step_1_info["total_queries"] = len(queries)
+                    step_1_info["total_links_collected"] = len(place_urls)
+                    save_worker_flag(flag_data, flag_file)
+
+                    # Phương thức 3 (Bước 1): Định kỳ đóng trình duyệt -> dọn rác -> mở lại để giải phóng RAM & Code Cache
+                    last_ran_q = q_index
+                    queries_since_restart += 1
+                    if step_mode != 3 and not is_stop_requested() and queries_since_restart >= BROWSER_RESTART_EVERY_QUERIES and q_index < len(queries) - 1:
+                        if place_urls:
+                            save_links_atomic(place_urls, links_file)
+                        print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
+                        browser, context, page = restart_browser_for_ram_cleanup(
+                            p, context, browser, using_persistent_context,
+                            active_auth_profile, headless_mode, show_browser,
+                            output_file, f"Bước 1 ({queries_since_restart} queries)",
+                        )
+                        queries_since_restart = 0
+
+                if last_ran_q >= start_q_index:
+                    start_q_index = last_ran_q + 1
+
+                # Lưu links lần cuối trước khi crawl chi tiết
+                if place_urls:
+                    save_links_atomic(place_urls, links_file)
+                    print(f"  [Lưu] Đã lưu toàn bộ {len(place_urls)} links vào '{links_file}'")
+
+                if not is_stop_requested() and (start_q_index >= len(queries) or len(place_urls) >= target_new_results_count):
+                    step_1_completed = True
+                    step_1_info["completed"] = True
+                    flag_data["current_step"] = "step_1_completed" if step_mode == 1 else "step_2_crawl_details"
+                    flag_data["processed_keys"] = list(processed_keys_set)
+                    save_worker_flag(flag_data, flag_file)
+                    if step_mode == 1:
+                        print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links đã lưu vào '{links_file}').")
+                    else:
+                        print(f"\n  [Flag_Worker] ✅ Worker {worker_id}: Đã hoàn tất Bước 1 ({len(place_urls)} links). Chuyển sang Bước 2!")
+
+                # Phương thức 3 (Chuyển giao Bước 1 -> Bước 2): Dọn sạch 100% cache Bước 1 trước khi sang Bước 2
+                if step_mode == 3 and not is_stop_requested():
+                    print(f"\n  [Cơ chế 3] 🔄 Worker {worker_id}: Đã xong lô {queries_since_restart} queries Bước 1 -> Xả RAM & chuyển sang Bước 2...")
+                    browser, context, page = restart_browser_for_ram_cleanup(
+                        p, context, browser, using_persistent_context,
+                        active_auth_profile, headless_mode, show_browser,
+                        output_file, f"Cơ chế 3: Bước 1 ({queries_since_restart} queries) -> Bước 2",
+                    )
+                    queries_since_restart = 0
+                    cycle_phase = 2
+                elif step_mode != 1 and not is_stop_requested() and queries_since_restart > 0 and len(place_urls) > 0:
+                    print(f"  [Cycle] 🔄 Chuyển giao Bước 1 -> Bước 2: Đang làm sạch trình duyệt & RAM...")
+                    browser, context, page = restart_browser_for_ram_cleanup(
+                        p, context, browser, using_persistent_context,
+                        active_auth_profile, headless_mode, show_browser,
+                        output_file, "Chuyển giao Bước 1 -> Bước 2",
+                    )
+                    queries_since_restart = 0
+
+            # ==================== BƯỚC 2: CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM ====================
+            if step_mode != 1 and (step_mode != 3 or cycle_phase == 2) and not is_stop_requested():
+                start_link_index = max(0, step_2_info.get("last_link_index", -1) + 1)
+                # Nếu Bước 1 vừa gom thêm link mới vượt qua vị trí đã cào của Bước 2 -> tự động mở khóa để cào tiếp
+                if start_link_index < len(place_urls):
+                    step_2_info["completed"] = False
+                step_2_info["total_links"] = len(place_urls)
+                flag_data["current_step"] = "step_2_crawl_details"
+                flag_data["processed_keys"] = list(processed_keys_set)
+                save_worker_flag(flag_data, flag_file)
+
+                print(f"\n{'='*60}")
+                print(f"  BƯỚC 2 - CRAWL CHI TIẾT TỪNG ĐỊA ĐIỂM (Worker {worker_id})")
+                print(f"  Tổng links: {len(place_urls)} | Bắt đầu từ link: #{start_link_index + 1}")
+                print(f"  Đã ghi nhận: {len(processed_keys_set)} keys đã xử lý | Đã lưu: {len(existing_records)} nhà hàng")
+                print(f"  Tự động lưu cờ và checkpoint mỗi {FLAG_SAVE_EVERY_LINKS} links")
+                print(f"  Chế độ tối ưu: chỉ tải DOM, bỏ qua ảnh/font/media")
+                print(f"{'='*60}")
+
+                if len(place_urls) == 0:
+                    print(f"  [!] Không có link nào trong '{links_file}' để cào chi tiết!")
+                elif start_link_index >= len(place_urls):
+                    print(f"  [Flag_Worker] ✅ Worker {worker_id}: Đã cào chi tiết hết {len(place_urls)}/{len(place_urls)} links hiện có!")
+                elif start_link_index > 0:
+                    print(f"  [Flag_Worker] 🚩 Cờ Worker {worker_id}: Phục hồi Bước 2 từ link #{start_link_index + 1}/{len(place_urls)} (Bỏ qua {start_link_index} links trước đó)")
+
+                links_processed_since_flag = 0
+                links_since_restart = 0
+
+                for i in range(start_link_index, len(place_urls)):
+                    if is_stop_requested():
+                        print(f"\n  [!] Dừng crawl theo yêu cầu. Đã thu thập {len(results)} kết quả.")
+                        break
+
+                    url = place_urls[i]
+                    key = extract_unique_key(url)
+                    if key and (key in existing_keys or key in processed_keys_set):
                         step_2_info["last_link_index"] = i
                         step_2_info["last_link_url"] = url
-                        if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                            flag_data["processed_keys"] = list(processed_keys_set)
-                            step_2_info["total_links"] = len(place_urls)
-                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                            save_worker_flag(flag_data, flag_file)
-                            atomic_save(existing_records + results, output_file)
-                            links_processed_since_flag = 0
-                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
                         continue
 
-                    rating_text = (
-                        page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]')
-                        .first.get_attribute('aria-label')
-                        if page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]').count() > 0
-                        else ""
-                    )
-                    rating_match = re.search(r'(\d+[\.,]\d+|\d+)', rating_text)
-                    if rating_match:
-                        rating_val = rating_match.group(1).replace(',', '.')
-                        rating = f"{float(rating_val):.1f}"
-                    else:
-                        rating = ""
+                    # Phương thức 3 (Bước 2): Định kỳ đóng trình duyệt -> dọn rác -> mở lại sau mỗi N links
+                    if links_since_restart >= BROWSER_RESTART_EVERY_LINKS:
+                        flag_data["processed_keys"] = list(processed_keys_set)
+                        step_2_info["total_links"] = len(place_urls)
+                        step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                        save_worker_flag(flag_data, flag_file)
+                        atomic_save(existing_records + results, output_file)
+                        print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
+                        browser, context, page = restart_browser_for_ram_cleanup(
+                            p, context, browser, using_persistent_context,
+                            active_auth_profile, headless_mode, show_browser,
+                            output_file, f"Bước 2 ({links_since_restart} links)",
+                        )
+                        links_since_restart = 0
+                    links_since_restart += 1
 
-                    place_id = extract_place_id(url)
-                    item_url = f"https://www.google.com/maps/search/?api=1&query={title.replace(' ', '%20')}&query_place_id={place_id}" if place_id else url
+                    try:
+                        print(f"  [{i+1}/{len(place_urls)}] Đang crawl: {url[:80]}...")
+                        goto_success = False
+                        for retry in range(3):
+                            if is_stop_requested():
+                                break
+                            try:
+                                page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                                goto_success = True
+                                break
+                            except Exception as goto_err:
+                                if retry < 2:
+                                    print(f"  [{i+1}/{len(place_urls)}] ⚠️ Timeout tải trang (20s), đang thử lại ({retry + 2}/3)...")
+                                    time.sleep(1.5)
+                                else:
+                                    print(f"  [{i+1}/{len(place_urls)}] ⚠️ Lỗi/Timeout tải trang sau 3 lần thử (20s), bỏ qua...")
 
-                    final_key = extract_unique_key(item_url)
-                    if final_key and (final_key in existing_keys or final_key in processed_keys_set):
-                        print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (trùng URL): {item_url[:80]}...")
+                        if not goto_success:
+                            if key:
+                                processed_keys_set.add(key)
+                            links_processed_since_flag += 1
+                            step_2_info["last_link_index"] = i
+                            step_2_info["last_link_url"] = url
+                            if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                                flag_data["processed_keys"] = list(processed_keys_set)
+                                step_2_info["total_links"] = len(place_urls)
+                                step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                                save_worker_flag(flag_data, flag_file)
+                                atomic_save(existing_records + results, output_file)
+                                links_processed_since_flag = 0
+                                print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                            continue
+
+                        try:
+                            page.wait_for_selector('h1, .DUwDvf', timeout=4000)
+                        except Exception:
+                            pass
+                        time.sleep(0.3)
+
+                        # Lấy tên địa điểm với 4 lớp dự phòng (Multi-layer Fallback để không bị N/A do nghẽn mạng)
+                        title = ""
+                        for sel in ['h1.DUwDvf', 'h1', 'div.DUwDvf', '.DUwDvf']:
+                            try:
+                                if page.locator(sel).count() > 0:
+                                    t = clean_text(page.locator(sel).first.inner_text())
+                                    if t and t.upper() != "N/A":
+                                        title = t
+                                        break
+                            except Exception:
+                                pass
+
+                        # Dự phòng 1: Lấy từ tiêu đề trang trình duyệt (page.title)
+                        if not title or title.upper() == "N/A":
+                            try:
+                                p_title = clean_text(page.title())
+                                if p_title:
+                                    p_title = re.sub(r'\s*-\s*Google Maps.*$', '', p_title, flags=re.IGNORECASE).strip()
+                                    if p_title and p_title.upper() != "N/A":
+                                        title = p_title
+                            except Exception:
+                                pass
+
+                        # Dự phòng 2: Giải mã trực tiếp từ đường dẫn Google Maps URL
+                        if not title or title.upper() == "N/A":
+                            title = extract_title_from_url(url)
+
+                        address_elements = page.locator('button[data-item-id^="address"]').all()
+                        address_raw = address_elements[0].inner_text() if address_elements else "N/A"
+                        address = clean_text(address_raw)
+
+                        # Lấy SĐT: hỗ trợ nhiều số điện thoại và tách bằng ' - '
+                        phone_elements = page.locator('button[data-item-id^="phone"]').all()
+                        phone = ""
+                        if phone_elements:
+                            phone_raw = phone_elements[0].inner_text()
+                            phone_parts = re.split(r'[\n,;/|]', phone_raw)
+                            cleaned_phones = []
+                            for part in phone_parts:
+                                p = re.sub(r'[^0-9+]', '', part.strip())
+                                if p and 9 <= len(p) <= 15:
+                                    if p not in cleaned_phones:
+                                        cleaned_phones.append(p)
+                            phone = " - ".join(cleaned_phones)
+
+                        website_elements = page.locator(
+                            'a[data-item-id="authority"], a[aria-label*="Website"], a[aria-label*="Trang web"], '
+                            'a[aria-label*="website"], a[aria-label*="trang web"]'
+                        ).all()
+                        website = website_elements[0].get_attribute('href') if website_elements else ""
+
+                        # Category/loại hình
+                        category = extract_category(page)
+
+                        # Lọc: chỉ lấy các địa điểm nhà hàng hợp lệ
+                        if not is_restaurant(title, category):
+                            print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (không phải nhà hàng hợp lệ): {title} ({category})")
+                            if key:
+                                processed_keys_set.add(key)
+                            links_processed_since_flag += 1
+                            step_2_info["last_link_index"] = i
+                            step_2_info["last_link_url"] = url
+                            if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                                flag_data["processed_keys"] = list(processed_keys_set)
+                                step_2_info["total_links"] = len(place_urls)
+                                step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                                save_worker_flag(flag_data, flag_file)
+                                atomic_save(existing_records + results, output_file)
+                                links_processed_since_flag = 0
+                                print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                            continue
+
+                        rating_text = (
+                            page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]')
+                            .first.get_attribute('aria-label')
+                            if page.locator('div[role="img"][aria-label*="stars"], div[role="img"][aria-label*="sao"]').count() > 0
+                            else ""
+                        )
+                        rating_match = re.search(r'(\d+[\.,]\d+|\d+)', rating_text)
+                        if rating_match:
+                            rating_val = rating_match.group(1).replace(',', '.')
+                            rating = f"{float(rating_val):.1f}"
+                        else:
+                            rating = ""
+
+                        place_id = extract_place_id(url)
+                        item_url = f"https://www.google.com/maps/search/?api=1&query={title.replace(' ', '%20')}&query_place_id={place_id}" if place_id else url
+
+                        final_key = extract_unique_key(item_url)
+                        if final_key and (final_key in existing_keys or final_key in processed_keys_set):
+                            print(f"  [{i+1}/{len(place_urls)}] Bỏ qua (trùng URL): {item_url[:80]}...")
+                            if key:
+                                processed_keys_set.add(key)
+                            if final_key:
+                                processed_keys_set.add(final_key)
+                            links_processed_since_flag += 1
+                            step_2_info["last_link_index"] = i
+                            step_2_info["last_link_url"] = url
+                            if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
+                                flag_data["processed_keys"] = list(processed_keys_set)
+                                step_2_info["total_links"] = len(place_urls)
+                                step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                                save_worker_flag(flag_data, flag_file)
+                                atomic_save(existing_records + results, output_file)
+                                links_processed_since_flag = 0
+                                print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                            continue
+
+                        item = {
+                            "stt": len(existing_records) + len(results) + 1,
+                            "title": title,
+                            "cuisineType": category,   # loại hình, lấy trực tiếp từ Google Maps
+                            "email": "",
+                            "phone": phone,
+                            "address": address,
+                            "url": item_url,
+                            "totalScore": rating,
+                            "website": website,
+                            "facebook": "",
+                            "instagram": "",
+                            "source": "",
+                        }
+
+                        results.append(item)
                         if key:
                             processed_keys_set.add(key)
                         if final_key:
+                            existing_keys.add(final_key)
                             processed_keys_set.add(final_key)
+
+                        cat_str = f" [{category}]" if category else " [N/A]"
+                        phone_str = f" - {phone}" if phone else ""
+                        print(f"  [{i+1}/{len(place_urls)}] #{len(results)}: {title}{cat_str}{phone_str}")
+
                         links_processed_since_flag += 1
                         step_2_info["last_link_index"] = i
                         step_2_info["last_link_url"] = url
+
+                        # Lưu cờ và checkpoint mỗi FLAG_SAVE_EVERY_LINKS
                         if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                            flag_data["processed_keys"] = list(processed_keys_set)
-                            step_2_info["total_links"] = len(place_urls)
-                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                            save_worker_flag(flag_data, flag_file)
-                            atomic_save(existing_records + results, output_file)
-                            links_processed_since_flag = 0
-                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                            try:
+                                atomic_save(existing_records + results, output_file)
+                                flag_data["processed_keys"] = list(processed_keys_set)
+                                step_2_info["total_links"] = len(place_urls)
+                                step_2_info["total_saved_records"] = len(existing_records) + len(results)
+                                save_worker_flag(flag_data, flag_file)
+                                links_processed_since_flag = 0
+                                print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
+                            except Exception as save_err:
+                                print(f"[!] Lỗi khi lưu checkpoint/cờ: {save_err}")
+
+                    except Exception as e:
+                        print(f"Lỗi khi crawl #{i+1}: {e}")
+                        if key:
+                            processed_keys_set.add(key)
+                        links_processed_since_flag += 1
+                        step_2_info["last_link_index"] = i
+                        step_2_info["last_link_url"] = url
                         continue
 
-                    item = {
-                        "stt": len(existing_records) + len(results) + 1,
-                        "title": title,
-                        "cuisineType": category,   # loại hình, lấy trực tiếp từ Google Maps
-                        "email": "",
-                        "phone": phone,
-                        "address": address,
-                        "url": item_url,
-                        "totalScore": rating,
-                        "website": website,
-                        "facebook": "",
-                        "instagram": "",
-                        "source": "",
-                    }
+            if step_mode == 3 and not is_stop_requested():
+                all_round_records = existing_records + results
+                atomic_save(all_round_records, output_file)
+                flag_data["processed_keys"] = list(processed_keys_set)
+                step_2_info["total_links"] = len(place_urls)
+                step_2_info["total_saved_records"] = len(all_round_records)
+                if merge_target_file:
+                    auto_merge_into_main(all_round_records, merge_target_file, worker_id=worker_id)
 
-                    results.append(item)
-                    if key:
-                        processed_keys_set.add(key)
-                    if final_key:
-                        existing_keys.add(final_key)
-                        processed_keys_set.add(final_key)
-
-                    cat_str = f" [{category}]" if category else " [N/A]"
-                    phone_str = f" - {phone}" if phone else ""
-                    print(f"  [{i+1}/{len(place_urls)}] #{len(results)}: {title}{cat_str}{phone_str}")
-
-                    links_processed_since_flag += 1
-                    step_2_info["last_link_index"] = i
-                    step_2_info["last_link_url"] = url
-
-                    # Lưu cờ và checkpoint mỗi FLAG_SAVE_EVERY_LINKS
-                    if links_processed_since_flag >= FLAG_SAVE_EVERY_LINKS:
-                        try:
-                            atomic_save(existing_records + results, output_file)
-                            flag_data["processed_keys"] = list(processed_keys_set)
-                            step_2_info["total_links"] = len(place_urls)
-                            step_2_info["total_saved_records"] = len(existing_records) + len(results)
-                            save_worker_flag(flag_data, flag_file)
-                            links_processed_since_flag = 0
-                            print(f"\n  [Flag_Worker] 🚩 Đã lưu cờ Worker {worker_id}: Vị trí link {i+1}/{len(place_urls)} | Đã lưu {len(existing_records) + len(results)} địa điểm hợp lệ\n")
-                        except Exception as save_err:
-                            print(f"[!] Lỗi khi lưu checkpoint/cờ: {save_err}")
-
-                except Exception as e:
-                    print(f"Lỗi khi crawl #{i+1}: {e}")
-                    if key:
-                        processed_keys_set.add(key)
-                    links_processed_since_flag += 1
-                    step_2_info["last_link_index"] = i
-                    step_2_info["last_link_url"] = url
+                if step_1_completed:
+                    step_2_info["completed"] = True
+                    flag_data["current_step"] = "completed"
+                    save_worker_flag(flag_data, flag_file)
+                    print(f"\n  [Cơ chế 3] ✅ Worker {worker_id}: Đã hoàn tất 100% cả Bước 1 ({len(queries)} queries) và Bước 2 ({len(place_urls)} links)!")
+                    break
+                else:
+                    print(f"\n  [Cơ chế 3] 🔄 Worker {worker_id}: Đã cào hết {len(place_urls)} links ở Bước 2 -> Xả RAM & quay lại Bước 1...")
+                    browser, context, page = restart_browser_for_ram_cleanup(
+                        p, context, browser, using_persistent_context,
+                        active_auth_profile, headless_mode, show_browser,
+                        output_file, f"Cơ chế 3 (Vòng {cycle_round}): Xong Bước 2 -> Bước 1",
+                    )
+                    cycle_phase = 1
+                    flag_data["current_step"] = "step_1_collect_links"
+                    save_worker_flag(flag_data, flag_file)
                     continue
+            else:
+                break
 
         close_browser_context(context, browser, using_persistent_context)
+    set_ram_cleanup_marker(output_file, False)
 
     # Phương thức 3 (Kết thúc phiên): Dọn sạch rác Cache lần cuối sau khi trình duyệt đã đóng hoàn toàn
     if active_auth_profile:
@@ -2226,13 +2399,21 @@ if __name__ == "__main__":
     #        python map_scraper_restaurant.py crawl_data1.json queries_worker1.json data_restaurants.json
     pos_args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
     step_mode_arg = None
+    start_step_arg = 1
+    merge_target_arg = None
     for arg in sys.argv[1:]:
         if arg.startswith("--profile-dir="):
             AUTH_PROFILE_PATH = arg.split("=", 1)[1].strip('"').strip("'")
         elif arg.startswith("--step="):
             val = arg.split("=", 1)[1].strip()
-            if val in ("1", "2"):
+            if val in ("1", "2", "3"):
                 step_mode_arg = int(val)
+        elif arg.startswith("--start-step="):
+            val = arg.split("=", 1)[1].strip()
+            if val in ("1", "2"):
+                start_step_arg = int(val)
+        elif arg.startswith("--merge-target="):
+            merge_target_arg = arg.split("=", 1)[1].strip('"').strip("'")
 
     if pos_args:
         output_filename = pos_args[0]
@@ -2262,5 +2443,7 @@ if __name__ == "__main__":
         max_results=max_results_arg,
         output_file=output_filename,
         extra_dedupe_files=extra_dedupe_files,
-        step_mode=step_mode_arg
+        step_mode=step_mode_arg,
+        start_step=start_step_arg,
+        merge_target_file=merge_target_arg,
     )

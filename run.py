@@ -140,12 +140,34 @@ def prompt_target_type(action_name="cào Maps"):
         return "hotel"
 
 
-def prompt_scrape_step():
-    """Hiển thị menu chọn quy trình cào Maps độc lập (Bước 1: Cào Links | Bước 2: Cào Thông tin chi tiết)."""
+def prompt_scrape_step(target_type="restaurant"):
+    """Hiển thị menu chọn quy trình cào Maps (Bước 1: Cào Links | Bước 2: Cào Chi tiết | Cơ chế 3: Luân phiên)."""
     print("\n" + "=" * 60)
     print("  BẠN MUỐN THỰC HIỆN QUY TRÌNH NÀO?")
     print("  [1] Cào Links địa điểm theo Query từ Google Maps (Bước 1)")
     print("  [2] Cào Thông tin chi tiết từ bộ Links đã có (Bước 2)")
+    if target_type == "restaurant":
+        print("  [3] Cơ chế 3: Tự động luân phiên Bước 1 (300 queries) <-> Bước 2 (cào hết links)")
+    print("=" * 60)
+    try:
+        prompt_range = "1, 2 hoặc 3" if target_type == "restaurant" else "1 hoặc 2"
+        choice = input(f"Nhập lựa chọn [{prompt_range}] (mặc định 1): ").strip()
+        if choice == "3" and target_type == "restaurant":
+            return 3
+        if choice == "2":
+            return 2
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print("\n[!] Mặc định chọn [1] Cào Links.")
+        return 1
+
+
+def prompt_cycle_start_step():
+    """Hỏi người dùng muốn bắt đầu/tiếp tục Cơ chế 3 ở Bước 1 hay Bước 2."""
+    print("\n" + "=" * 60)
+    print("  CƠ CHẾ 3 - BẠN MUỐN BẮT ĐẦU / TIẾP TỤC Ở BƯỚC NÀO?")
+    print("  [1] Bắt đầu / tiếp tục từ Bước 1 (Cào Links theo Query)")
+    print("  [2] Bắt đầu / tiếp tục từ Bước 2 (Cào Chi tiết từ Links đã có)")
     print("=" * 60)
     try:
         choice = input("Nhập lựa chọn [1 hoặc 2] (mặc định 1): ").strip()
@@ -153,7 +175,7 @@ def prompt_scrape_step():
             return 2
         return 1
     except (KeyboardInterrupt, EOFError):
-        print("\n[!] Mặc định chọn [1] Cào Links.")
+        print("\n[!] Mặc định bắt đầu từ Bước 1.")
         return 1
 
 
@@ -263,7 +285,7 @@ def check_links_exist_for_step2(target_type, num_workers):
     return total_links, found_files
 
 
-def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True, step_mode=None):
+def run_scrape(target_type, num_workers, show_browser, max_results=500000, custom_output=None, use_auth=True, step_mode=None, start_step=None):
     if target_type == "restaurant":
         script_name = DEFAULT_RESTAURANT_SCRIPT
         main_file = custom_output or DEFAULT_RESTAURANT_FILE
@@ -273,31 +295,44 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         main_file = custom_output or DEFAULT_HOTEL_FILE
         label = "KHÁCH SẠN"
 
-    if step_mode not in (1, 2):
-        step_mode = prompt_scrape_step()
+    valid_steps = (1, 2, 3) if target_type == "restaurant" else (1, 2)
+    if step_mode not in valid_steps:
+        step_mode = prompt_scrape_step(target_type)
 
-    step_label = "BƯỚC 1 - CÀO LINKS TỪ QUERY" if step_mode == 1 else "BƯỚC 2 - CÀO THÔNG TIN CHI TIẾT TỪ LINKS"
+    if step_mode == 3:
+        if start_step not in (1, 2):
+            start_step = prompt_cycle_start_step()
+        step_label = f"CƠ CHẾ 3 - TỰ ĐỘNG LUÂN PHIÊN BƯỚC 1 <-> BƯỚC 2 (Bắt đầu từ Bước {start_step})"
+    elif step_mode == 1:
+        step_label = "BƯỚC 1 - CÀO LINKS TỪ QUERY"
+    else:
+        step_label = "BƯỚC 2 - CÀO THÔNG TIN CHI TIẾT TỪ LINKS"
 
     print("=" * 60)
     print(f"  BẮT ĐẦU QUÉT {label} TỪ GOOGLE MAPS")
     print(f"  Quy trình: {step_label}")
     print(f"  Script sử dụng: '{script_name}'")
-    if step_mode == 2:
+    if step_mode in (2, 3):
         print(f"  Tệp dữ liệu đích: '{main_file}'")
     print("=" * 60)
 
-    if step_mode == 2:
+    if step_mode == 2 or (step_mode == 3 and start_step == 2):
         total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
         if total_links == 0:
-            print("\n" + "=" * 60)
-            print("  [!] KHÔNG THỂ THỰC HIỆN BƯỚC 2 (CÀO THÔNG TIN CHI TIẾT)")
-            print("  Lý do: Chưa có bộ links nào trong thư mục 'links_workers/' (hoặc file rỗng).")
-            print("  ➜ Vui lòng chạy quy trình [1] (Cào Links) trước để thu thập links!")
-            print("=" * 60)
-            return
-        print(f"[*] Đã tìm thấy tổng cộng {total_links} links sẵn sàng cào chi tiết:")
-        for lf, cnt in found_files:
-            print(f"    - {lf}: {cnt} links")
+            if step_mode == 3:
+                print("\n[!] Chưa có bộ links nào trong 'links_workers/'. Cơ chế 3 sẽ tự chuyển sang bắt đầu từ Bước 1!")
+                start_step = 1
+            else:
+                print("\n" + "=" * 60)
+                print("  [!] KHÔNG THỂ THỰC HIỆN BƯỚC 2 (CÀO THÔNG TIN CHI TIẾT)")
+                print("  Lý do: Chưa có bộ links nào trong thư mục 'links_workers/' (hoặc file rỗng).")
+                print("  ➜ Vui lòng chạy quy trình [1] (Cào Links) trước để thu thập links!")
+                print("=" * 60)
+                return
+        else:
+            print(f"[*] Đã tìm thấy tổng cộng {total_links} links sẵn sàng cào chi tiết:")
+            for lf, cnt in found_files:
+                print(f"    - {lf}: {cnt} links")
 
     scraper_mod = load_maps_scraper_module(script_name)
     if not scraper_mod:
@@ -306,8 +341,8 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
 
     extract_key = get_extract_key_func(scraper_mod)
 
-    if step_mode == 1:
-        # Lấy toàn bộ danh sách query cho Bước 1
+    if step_mode in (1, 3):
+        # Lấy toàn bộ danh sách query cho Bước 1 (và Cơ chế 3)
         all_queries = scraper_mod.build_full_query_list()
         print(f"[*] Tổng số search queries {label.lower()}: {len(all_queries)}")
         query_parts = split_list(all_queries, num_workers)
@@ -365,7 +400,7 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
     print(f"[*] Đang khởi chạy {num_workers} tiến trình cào {label.lower()} song song...")
     for idx, queries in enumerate(query_parts):
         output_file = os.path.join(crawl_data_folder, f"data-scraper-{target_type}-{idx + 1}.json")
-        if step_mode == 1:
+        if step_mode in (1, 3):
             # Đảo ngược thứ tự cho các worker lẻ để quét xen kẽ ngược-xuôi
             if idx % 2 == 1:
                 queries = queries[::-1]
@@ -375,18 +410,22 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         else:
             queries_file = ""
 
-        # Xóa file .done cũ của worker này nếu có
-        done_marker = output_file + ".done"
-        if os.path.exists(done_marker):
-            try:
-                os.remove(done_marker)
-            except Exception:
-                pass
+        # Xóa file .done / .ram_clean cũ của worker này nếu có
+        for stale_ext in (".done", ".ram_clean"):
+            stale_marker = output_file + stale_ext
+            if os.path.exists(stale_marker):
+                try:
+                    os.remove(stale_marker)
+                except Exception:
+                    pass
 
         worker_files.append((output_file, queries_file))
 
         # Command khởi chạy worker
         cmd = [sys.executable, script_name, output_file, queries_file, main_file, str(max_results), f"--step={step_mode}"]
+        if step_mode == 3:
+            cmd.append(f"--start-step={start_step}")
+            cmd.append(f"--merge-target={main_file}")
         if auth_active:
             if num_workers == 1:
                 worker_profile_dir = os.path.join(os.getcwd(), MASTER_PROFILE_DIR)
@@ -404,6 +443,8 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         log_handles.append(log_fh)
         if step_mode == 1:
             print(f"    - Worker {idx + 1} [Bước 1 - Cào Links] query: {queries_file} -> links_workers/")
+        elif step_mode == 3:
+            print(f"    - Worker {idx + 1} [Cơ chế 3 - Bắt đầu Bước {start_step}] query: {queries_file} | chi tiết -> {output_file}")
         else:
             print(f"    - Worker {idx + 1} [Bước 2 - Cào Chi Tiết] -> {output_file}")
         if sys.platform != "win32":
@@ -412,24 +453,61 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
 
     if step_mode == 1:
         print(f"\n[*] Đang giám sát các worker CÀO LINKS {label.lower()}... (Nhấn Ctrl+C để dừng và lưu cờ)")
+    elif step_mode == 3:
+        print(f"\n[*] Đang giám sát các worker CƠ CHẾ 3 {label.lower()} (tự động luân phiên & xả RAM)... (Nhấn Ctrl+C để dừng và gộp)")
     else:
         print(f"\n[*] Đang giám sát các worker CÀO CHI TIẾT {label.lower()}... (Nhấn Ctrl+C để dừng và gộp ngay)")
+    ram_cleaning_state = {idx: None for idx in range(len(processes))}
+
+    def _read_ram_clean(out_file):
+        marker = out_file + ".ram_clean"
+        if not os.path.exists(marker):
+            return None
+        try:
+            with open(marker, "r", encoding="utf-8") as mf:
+                text = mf.read().strip()
+            return text or "Đang xả RAM"
+        except Exception:
+            return "Đang xả RAM"
+
+    def _poll_ram_transitions():
+        for idx, p in enumerate(processes):
+            if p.poll() is not None:
+                ram_cleaning_state[idx] = None
+                continue
+            cur_state = _read_ram_clean(worker_files[idx][0])
+            prev_state = ram_cleaning_state.get(idx)
+            if cur_state and not prev_state:
+                print(f"[{time.strftime('%H:%M:%S')}] [Cycle] 🔄 Worker {idx + 1} BẮT ĐẦU XẢ RAM & DỌN CACHE ({cur_state})...")
+            elif prev_state and not cur_state:
+                print(f"[{time.strftime('%H:%M:%S')}] [Cycle] ✅ Worker {idx + 1} đã xả RAM xong, tiếp tục cào.")
+            ram_cleaning_state[idx] = cur_state
+
     try:
         while True:
+            _poll_ram_transitions()
             all_done = True
             status_strs = []
             for idx, p in enumerate(processes):
                 poll = p.poll()
                 if poll is None:
                     all_done = False
-                    status_strs.append(f"Worker {idx+1}: Đang chạy")
+                    ram_phase = ram_cleaning_state.get(idx)
+                    if ram_phase:
+                        status_strs.append(f"Worker {idx+1}: Đang xả RAM ({ram_phase})")
+                    else:
+                        status_strs.append(f"Worker {idx+1}: Đang chạy")
                 else:
                     status_strs.append(f"Worker {idx+1}: Xong (Exit:{poll})")
 
             print(f"[{time.strftime('%H:%M:%S')}] " + " | ".join(status_strs))
             if all_done:
                 break
-            time.sleep(15)
+            for _ in range(15):
+                time.sleep(1)
+                _poll_ram_transitions()
+                if all(p.poll() is not None for p in processes):
+                    break
     except KeyboardInterrupt:
         print("\n[!] Dừng cào sớm theo yêu cầu. Đang gửi tín hiệu DỪNG MỀM để các worker lưu hết dữ liệu & cờ...")
         try:
@@ -455,22 +533,31 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
                     pass
         time.sleep(0.5)
 
-    # Dọn file tín hiệu dừng mềm (0 byte) ngay sau khi các worker đã tắt hoàn toàn
+    # Dọn file tín hiệu dừng mềm (0 byte) và marker .ram_clean ngay sau khi các worker đã tắt hoàn toàn
     close_worker_logs(log_handles)
+    for out_file, _ in worker_files:
+        ram_marker = out_file + ".ram_clean"
+        if os.path.exists(ram_marker):
+            try:
+                os.remove(ram_marker)
+            except Exception:
+                pass
     if os.path.exists(stop_signal_file):
         try:
             os.remove(stop_signal_file)
         except Exception:
             pass
 
-    if step_mode == 1:
-        # Bước 1 chỉ gom links vào links_workers/, KHÔNG gộp vào data_restaurants.json
+    if step_mode in (1, 3):
         for _, queries_file in worker_files:
             try:
                 if queries_file and os.path.exists(queries_file):
                     os.remove(queries_file)
             except Exception:
                 pass
+
+    if step_mode == 1:
+        # Bước 1 chỉ gom links vào links_workers/, KHÔNG gộp vào data_restaurants.json
         total_links, found_files = check_links_exist_for_step2(target_type, num_workers)
         print("\n" + "=" * 60)
         print(f"✅ HOÀN TẤT / TẠM DỪNG BƯỚC 1 (CÀO LINKS {label})!")
@@ -479,7 +566,7 @@ def run_scrape(target_type, num_workers, show_browser, max_results=500000, custo
         print(f"   - Tổng cộng links hiện có: {total_links} (sẵn sàng cho Bước 2)")
         print("=" * 60)
     else:
-        # Bước 2: Gộp kết quả cào chi tiết Maps vào file tổng
+        # Bước 2 & Cơ chế 3: Gộp kết quả cào chi tiết Maps vào file tổng
         merge_scraper_results(worker_files, main_file, extract_key, label)
 
     # Tự động dọn sạch Cache của toàn bộ worker sau khi phiên chạy kết thúc (kể cả khi dừng bằng Ctrl+C)
@@ -778,7 +865,8 @@ def main():
     parser.add_argument("--no-auth", action="store_true", help="Chạy trình duyệt trắng, bỏ qua tài khoản Google đã kích hoạt")
     parser.add_argument("--max-results", type=int, default=500000, help="Số lượng địa điểm tối đa mỗi worker cần thu thập (Mặc định: 500000)")
     parser.add_argument("--output", type=str, default=None, help="Tùy chỉnh file dữ liệu chính (mặc định: data.json cho hotel, data_restaurants.json cho restaurant)")
-    parser.add_argument("--step", type=int, choices=[1, 2], default=None, help="Chọn bước cào Maps: 1 (Cào Links) hoặc 2 (Cào Thông tin chi tiết)")
+    parser.add_argument("--step", type=int, choices=[1, 2, 3], default=None, help="Chọn bước cào Maps: 1 (Cào Links), 2 (Cào Chi tiết), hoặc 3 (Cơ chế 3: Luân phiên)")
+    parser.add_argument("--start-step", type=int, choices=[1, 2], default=None, help="Bước bắt đầu khi chạy Cơ chế 3 (--step=3): 1 hoặc 2")
 
     args = parser.parse_args()
 
@@ -823,7 +911,7 @@ def main():
 
     # Thực thi hành động
     if is_scrape:
-        run_scrape(target_type, args.workers, args.show, args.max_results, args.output, use_auth=not args.no_auth, step_mode=args.step)
+        run_scrape(target_type, args.workers, args.show, args.max_results, args.output, use_auth=not args.no_auth, step_mode=args.step, start_step=args.start_step)
     else:
         run_harvest(target_type, args.workers, args.show, args.output)
 
