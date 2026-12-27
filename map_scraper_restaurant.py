@@ -127,264 +127,123 @@ def extract_title_from_url(url):
 
 
 # ==================== BỘ LỌC F&B TOÀN DIỆN & LOẠI TRỪ B2B ====================
-# 1. Danh sách Category bị loại trừ triệt để (B2B, Wholesaler, Cung ứng, Phi F&B)
-EXCLUDE_FNB_CATEGORIES = [
-    # A. B2B, bán buôn, cung ứng, sản xuất
-    "seafood wholesaler", "catering food and drink supplier", "dried seafood store",
-    "food manufacturer", "food products supplier", "food manufacturing supply",
-    "food processing company", "food producer", "wholesaler", "wholesale food store",
-    "frozen food manufacturer", "seafood farm", "staple food package", "caterer",
-    # B. Bán lẻ nguyên liệu thô / Chợ thực phẩm / Cửa hàng bán lẻ phi F&B
-    "health food store", "organic food store", "frozen food store", "food store",
-    "meat products store", "grocery store", "fresh food market", "convenience store",
-    "general store", "department store", "clothing store", "hardware store", "market",
-    # C. Phi F&B, thiết bị, dịch vụ, nội thất, viễn thông, mua sắm
-    "restaurant supply store", "bar restaurant furniture store", "food processing equipment",
-    "kitchen supply store", "kitchen remodeler", "grill store", "building materials supplier",
-    "cell phone store", "cell phone accessory store", "phone repair", "electronics store",
-    "telecommunications service provider", "luggage store", "shopping mall",
-    "food and beverage consultant", "business development service", "recruiter",
-    "taxi service", "transportation service", "transit station", "car rental agency", "car dealer",
-    "train station", "train yard", "suburban train line", "subway station", "metro station", "railway station", "railroad station",
-    "bus station", "bus stop", "bus company", "bus depot", "bus charter", "car inspection station",
-    "electric vehicle charging station", "second hand store",
-    "ga tàu", "ga tàu hỏa", "ga xe lửa", "nhà ga", "bến xe", "bến xe khách", "trạm xe buýt",
-    # D. Cơ quan công quyền, công ty, tài chính, cộng đồng
-    "village hall", "city hall", "police station", "police department", "government office",
-    "public safety office", "courthouse", "city courthouse", "post office", "bank", "corporate office", "holding company",
-    "software company", "construction company", "logistics service",
-    "property management company", "community center", "cultural house",
-    # E. Y tế, giáo dục & Thú cưng (Bổ sung từ bộ lọc khách sạn)
+# 1. Danh sách Category bị loại trừ triệt để (Phi du lịch, F&B, Y tế, Giáo dục, Công quyền...)
+EXCLUDE_TRAVEL_CATEGORIES = [
+    # A. Y tế, giáo dục & Thú cưng
     "hospital", "clinic", "medical clinic", "pharmacy", "drugstore", "veterinarian", "animal hospital",
     "community health center", "community health centre", "health center", "health centre",
     "educational institution", "education center", "kindergarten", "preschool", "nursery school",
     "day care", "child care", "school", "primary school", "high school", "university", "college",
     "vocational school", "public school", "public library",
     "pet groomer", "pet sitter", "pet store", "pet supply store",
-    # F. Làm đẹp, Cắt tóc, Tiệm tóc, Giặt ủi & Xe cộ (Khắc phục lỗi Barber shop & Car wash)
+    # B. Cơ quan công quyền, tài chính, bất động sản, công nghiệp
+    "village hall", "city hall", "police station", "police department", "government office",
+    "public safety office", "courthouse", "city courthouse", "post office", "bank",
+    "software company", "construction company", "property management company",
+    "community center", "cultural house",
+    # C. Mua sắm, bán lẻ, sửa chữa, làm đẹp
+    "grocery store", "convenience store", "general store", "department store", "clothing store",
+    "hardware store", "shopping mall", "cell phone store", "phone repair", "electronics store",
     "barber shop", "barber", "hair salon", "hairdresser", "beauty salon",
     "car wash", "auto repair shop", "car repair", "gas station", "garage",
-    # G. Địa điểm sự kiện, lưu trú, giải trí, tôn giáo, cư trú phi F&B (ĐÃ CHO PHÉP WEDDING VENUE / TIỆC CƯỚI)
-    "wedding planner", "wedding service", "wedding store", "wedding photographer", "bridal shop",
-    "event planner", "training center", "bus stop", "tourist attraction",
-    "rv park", "farm", "fishing pond", "barbecue area", "religious institution", "catholic church", "church",
-    "buddhist temple", "temple", "pagoda", "place of worship",
+    # D. Ẩm thực (F&B) & Lưu trú thuần túy
+    "restaurant", "cafe", "coffee shop", "bakery", "bar", "pub", "night club",
+    "hotel", "homestay", "resort hotel", "motel", "hostel", "guest house",
+    # E. Tôn giáo, cư trú, rác giao diện Google Maps
+    "religious institution", "catholic church", "church", "buddhist temple", "temple", "pagoda",
     "housing complex", "condominium complex", "apartment building",
-    "internet cafe", "video game store", "video game rental store", "gaming center", "electrical supply store",
-    "video karaoke", "cabaret club", "night club", "badminton complex", "internet shop",
-    "fishing camp", "fishing lake", "fishing area", "fishing store",
-    "campground", "camping", "glamping", "corporate campus",
-    "children's camp", "children’s camp", "children camp",
-    "children's amusement center", "children’s amusement center", "children amusement center",
-    "children's club", "children’s club", "children's party service", "children’s party service",
-    "indoor playground", "playground", "trại trẻ em", "trại hè thiếu nhi",
-    # H. Rác giao diện Google Maps
-    "add hours", "add a photo"
+    "add hours", "add a photo",
 ]
 
-# 2. Danh sách từ khóa cấm trong Tên và Category (B2B, thiết bị, vật tư, lưu trú, công quyền, y tế, giáo dục)
-EXCLUDED_FNB_KEYWORDS = [
-    # B2B & Chuỗi cung ứng
-    "wholesaler", "supplier", "manufacturer", "processing company",
-    "bán buôn", "ban buon", "đại lý sỉ", "dai ly si", "kho sỉ", "kho si",
-    "tổng kho", "tong kho", "phân phối", "phan phoi",
-    "công ty", "cong ty", "cty", "tnhh", "cổ phần", "co phan", "jsc",
-    "xí nghiệp", "xi nghiep", "tổng công ty", "tong cong ty", "tập đoàn", "tap doan", "văn phòng đại diện",
-    "nhà máy", "nha may",
-    # Cơ quan công quyền, hành chính & Đoàn thể (Bổ sung từ bộ lọc khách sạn)
+# 2. Danh sách từ khóa cấm trong Tên và Category (Phi du lịch, công quyền, y tế, giáo dục, F&B, sửa xe...)
+EXCLUDED_TRAVEL_KEYWORDS = [
+    # Cơ quan công quyền, hành chính & Đoàn thể
     "công an", "cong an", "cảnh sát", "canh sat",
     "ủy ban", "uy ban", "ubnd", "hội đồng nhân dân", "hdnd",
     "chi cục", "chi cuc", "tòa án", "toa an", "viện kiểm sát",
     "trụ sở", "tru so", "ban chỉ huy", "nhà văn hóa", "nha van hoa",
     "tổ dân phố", "to dan pho", "hợp tác xã", "hop tac xa", "htx",
     "trạm điện", "nghĩa trang", "nghia trang",
-    # Y tế & Giáo dục (Bổ sung từ bộ lọc khách sạn)
+    # Y tế & Giáo dục
     "bệnh viện", "benh vien", "phòng khám", "phong kham",
     "trạm y tế", "tram y te", "trung tâm y tế", "trung tam y te", "nhà thuốc", "nha thuoc", "hiệu thuốc", "hieu thuoc",
     "trường học", "truong hoc", "nhà trường", "nha truong", "mầm non", "mam non", "tiểu học", "tieu hoc",
     "thcs", "thpt", "đại học", "dai hoc", "cao đẳng", "cao dang", "học viện", "hoc vien",
-    "giáo dục", "giao duc",
-    # Tài chính, Bưu điện, Dịch vụ cá nhân, Xe cộ & Giặt là (Bổ sung từ bộ lọc khách sạn)
+    # Tài chính, xe cộ, làm đẹp, sửa chữa, vật tư xây dựng
     "ngân hàng", "ngan hang", "bưu điện", "buu dien", "cầm đồ", "cam do",
     "garage", "sửa xe", "sua xe", "rửa xe", "rua xe",
     "cắt tóc", "cat toc", "barber", "hair salon", "tiệm tóc", "tiem toc",
     "tiệm may", "tiem may", "giặt là", "giat la", "giặt ủi", "giat ui",
-    # Trại chăn nuôi (Bổ sung từ bộ lọc khách sạn)
-    "trại gà", "trại heo", "trại lợn", "trại vịt", "trại bò", "trại giống",
-    # Thiết bị, Vật tư & Xưởng phi F&B
-    "vật tư", "vat tu", "thiết bị bếp", "thiet bi bep", "máy chế biến", "may che bien",
-    "nội thất", "noi that", "vật liệu xây dựng", "vat lieu xay dung", "sửa chữa", "sua chua",
-    "nhôm kính", "nhom kinh", "cơ khí", "co khi",
-    "điện máy", "dien may", "điện lạnh", "dien lanh", "điện tử", "dien tu", "điện nước", "dien nuoc",
-    "thiết bị điện", "thiet bi dien", "điện thoại", "dien thoai", "điện", "dien",
-    # Bất động sản, du lịch, lưu trú
-    "bất động sản", "bat dong san", "du lịch", "du lich", "tourist", "tour operator",
-    "khách sạn", "khach san", "hotel", "homestay", "resort", "motel", "nhà nghỉ", "nha nghi",
-    # Dịch vụ khác, Game & Dịch vụ cưới hỏi phi ẩm thực (Studio, váy cưới, chụp ảnh)
-    "game", "quán game", "quan game", "tiệm game", "tiem game", "phòng game", "phong game", "cầu lông", "cau long",
-    "cyber game", "gaming", "game center", "quán net", "quan net", "phòng net", "phong net",
-    "tiệm net", "tiem net", "quán nét", "quan nét", "quán internet",
-    "karaoke", "massage", "thú cưng", "thu cung", "pet shop", "thú y", "thu y",
-    "chụp ảnh", "chup anh", "studio", "áo cưới", "ao cuoi", "váy cưới", "vay cuoi", "nhiếp ảnh", "make up",
-    "bia mộ", "bia mo", "khắc bia", "khac bia", "bia đá", "bia da", "bắn bia", "ban bia", "bida", "bi-a", "billiards",
-    # Hồ câu cá & Dã ngoại
-    "hồ câu cá", "ho cau ca", "câu cá", "cau ca",
-    # Bến bãi, Nhà ga, Trạm tàu xe
-    "ga tàu", "ga tau", "ga xe lửa", "ga xe lua", "bến xe", "ben xe", "trạm xe buýt", "tram xe buyt"
+    "vật liệu xây dựng", "vat lieu xay dung", "nhôm kính", "nhom kinh", "cơ khí", "co khi",
+    "điện máy", "dien may", "điện lạnh", "dien lanh", "nội thất", "noi that",
+    "bất động sản", "bat dong san",
+    # Quán ăn, game, karaoke thuần túy
+    "quán cơm", "quan com", "quán phở", "quan pho", "quán bún", "quan bun", "trà sữa", "tra sua",
+    "karaoke", "quán game", "quan game", "quán net", "quan net", "bida", "billiards",
+    "thú y", "thu y", "pet shop",
+]
+EXCLUDED_FNB_KEYWORDS = EXCLUDED_TRAVEL_KEYWORDS  # Alias để tương thích với phần lọc URL ở Bước 1
+
+# 3. Danh mục Category Du lịch / Lữ hành / Tour / Vé & Visa hợp lệ (Whitelist)
+CATEGORY_TRAVEL_KEYWORDS = [
+    # Nhóm lõi (Core)
+    "travel agency", "tour operator", "tour agency", "sightseeing tour agency",
+    "travel services", "tourism", "tourist information center",
+    "travel agent", "tour guide", "tour guide service", "visitor center",
+    "đại lý du lịch", "công ty du lịch", "nhà điều hành du lịch",
+    "nhà điều hành tour", "nhà điều hành tour du lịch", "điều hành tour",
+    "dịch vụ du lịch", "du lịch", "trung tâm thông tin du lịch", "công ty lữ hành", "lữ hành",
+    "hãng lữ hành", "công ty tổ chức tour", "trung tâm thông tin du khách", "dịch vụ hướng dẫn viên du lịch",
+    # Tour chuyên biệt
+    "boat tour agency", "cruise agency", "bus tour agency", "walking tour agency",
+    "bicycle tour agency", "motorcycle tour agency", "helicopter tour agency",
+    "balloon ride tour agency", "sightseeing boat agency", "whale watching tour agency",
+    "ecotourism agency", "canoe & kayak tour agency", "raft trip outfitter",
+    "scuba tour agency", "sport tour agency",
+    "đại lý tour thuyền", "đại lý du thuyền", "công ty tour xe buýt", "tour đi bộ",
+    "tour xe đạp", "tour xe máy", "tour trực thăng", "tour khinh khí cầu",
+    "dịch vụ tàu tham quan", "du lịch sinh thái",
+    # Vé, đặt chỗ & thủ tục
+    "airline ticket agency", "travel booking service", "train ticket agency",
+    "visa consulting service", "visa and passport office", "passport office",
+    "đại lý vé máy bay", "đại lý bán vé máy bay", "phòng vé máy bay",
+    "dịch vụ đặt tour", "dịch vụ đặt vé du lịch", "dịch vụ tư vấn visa", "dịch vụ visa", "dịch vụ hộ chiếu",
 ]
 
-# 3. Danh mục nhạy cảm & Từ khóa cứu dữ liệu (Context-aware Rescue Rules)
-AMBIGUOUS_CATEGORIES = [
-    "butcher shop", "seafood market", "hotel", "5-star hotel", "event venue", "convention center"
-]
+# 4. Danh mục mở rộng có điều kiện (chỉ giữ khi tên địa điểm chứa từ khóa phù hợp)
+CONDITIONAL_TRAVEL_CATEGORIES = {
+    "adventure sports center": (
+        "tour", "travel", "trekking", "du lịch", "du lich", "lữ hành", "lu hanh"
+    ),
+    "ticketing service": (
+        "vé máy bay", "ve may bay", "flight", "airline", "travel", "tour",
+        "du lịch", "du lich", "booking", "visa"
+    ),
+}
 
-STRONG_DINING_KEYWORDS = [
-    "buffet", "lẩu", "lau", "nướng", "nuong", "bbq", "grill",
-    "nhà hàng", "nha hang", "quán", "quan", "bistro", "ẩm thực", "am thuc",
-    "restaurant", "dining", "rooftop", "bar", "tiệc cưới", "tiec cuoi", "wedding venue", "sảnh tiệc",
-    "cơm tấm", "com tam", "cơm niêu", "com nieu", "quán ốc", "quan oc",
-    "quán nhậu", "quan nhau", "bún đậu", "bun dau", "bún chả", "bun cha",
-    "bia hơi", "bia hoi", "trà sữa", "tra sua"
-]
-
-# 4. Danh mục Category F&B hợp lệ (Whitelist)
-CATEGORY_FNB_KEYWORDS = [
-    # Tiệc cưới & Sự kiện ẩm thực
-    "wedding venue", "banquet hall", "trung tâm tiệc cưới", "nhà hàng tiệc cưới", "tiệc cưới",
-    # Nhà hàng & Ẩm thực (Mọi quốc gia & phân khúc)
-    "restaurant", "nhà hàng", "nha hang", "bistro", "diner", "eatery", "canteen", "cafeteria",
-    "food court", "hawker stall", "deli", "snack bar", "fast food", "takeout", "delivery",
-    "vietnamese", "asian", "korean", "japanese", "chinese", "thai", "indian", "italian",
-    "french", "american", "mexican", "taiwanese", "spanish", "singaporean", "western", "european",
-    # Món ăn & Chuyên đề
-    "seafood", "hải sản", "hai san", "barbecue", "bbq", "grill", "lẩu", "lau", "hot pot",
-    "nướng", "nuong", "pho", "phở", "bún", "bun", "noodle", "mì", "rice", "cơm", "com",
-    "sushi", "ramen", "udon", "dim sum", "dumpling", "steak", "pizza", "burger", "hamburger",
-    "taco", "tapas", "chicken", "gà", "ga", "duck", "vịt", "vit", "fish", "cá", "ca",
-    "porridge", "cháo", "chao", "tofu", "đậu phụ", "yakiniku", "izakaya", "crab", "oyster",
-    "vegetarian", "chay", "vegan",
-    # Cafe, Trà sữa, Đồ uống, Bar, Bia
-    "coffee", "cafe", "cà phê", "ca phe", "tea", "trà", "tra", "bubble tea", "milk tea",
-    "juice", "sinh tố", "smoothie", "bar", "pub", "brewpub", "brewery", "brewing", "beer", "bia", "wine", "cocktail",
-    "gastropub", "lounge", "beer garden", "beer hall", "tea house",
-    # Bánh & Tráng miệng
-    "bakery", "tiệm bánh", "tiem banh", "pastry", "cake", "dessert", "chè", "che",
-    "ice cream", "kem", "gelato", "sweet", "waffle", "pancake", "donut", "ice cream shop", "dessert shop"
-]
-
-# 5. Từ khóa trong Tên địa điểm hợp lệ (Whitelist Title - Ưu tiên 2 khi Category chung chung/thiếu)
-# Đã được làm giàu toàn diện từ tệp tham khảo 9000+ Nhà hàng Hà Nội
-TITLE_FNB_KEYWORDS = [
-    # 1. Cơm & Quán ăn bình dân, cơm văn phòng, xôi
-    "cơm tấm", "com tam", "cơm niêu", "com nieu", "cơm bình dân", "com binh dan",
-    "cơm gà", "com ga", "cơm rang", "com rang", "cơm thố", "com tho", "cơm văn phòng", "com van phong",
-    "cơm sườn", "com suon", "cơm lam", "com lam", "bếp cơm", "bep com", "tiệm cơm", "tiem com",
-    "quán cơm", "quan com", "cơm gia đình", "cơm xuất", "cơm đảo", "com dao", "cơm đĩa", "cơm hộp",
-    "cơm trộn", "xôi", "xoi", "xôi xéo", "xôi gà", "xôi bắp", "xôi thịt", "xôi xíu", "quán xôi", "tiệm xôi",
-
-    # 2. Quán Nhậu, Bia Hơi, Mồi Nhậu & Đặc sản
-    "quán nhậu", "quan nhau", "nhậu", "nhau", "bia hơi", "bia hoi", "bia tươi", "bia tuoi",
-    "bia cỏ", "bia co", "quán bia", "quan bia", "craft beer", "bia thủ công", "beer club", "beer",
-    "bia ", " bia", "tiệm bia", "tiem bia", "vườn bia", "vuon bia", "trạm bia", "tram bia",
-    "thế giới bia", "the gioi bia", "hội quán bia", "vị bia",
-    "mồi nhậu", "moi nhau", "lòng lợn", "long lon", "tiết canh", "tiet canh", "lòng rán", "lòng nướng",
-    "dồi sụn", "doi sun", "lòng se điếu", "nầm nướng", "nam nuong", "nầm bò", "lai rai",
-    "thịt chó", "thit cho", "thịt cầy", "thit cay", "thịt trâu", "thit trau", "trâu giật", "trau giat",
-    "trâu nhúng mẻ", "dê tươi", "de tuoi", "dê ré", "dê núi", "de nui", "dê chao", "lẩu dê", "nhậu đêm",
-
-    # 3. Quán Ốc, Hải Sản & Đồ Biển
-    "quán ốc", "quan oc", "ốc luộc", "oc luoc", "ốc xào", "oc xao", "ốc hương", "oc huong",
-    "ốc móng tay", "ngao hấp", "ngao hap", "sò huyết", "so huyet", "hàu nướng", "hau nuong",
-    "hàu phô mai", "hải sản", "hai san", "hải sản tươi sống", "vựa hải sản", "tôm nướng",
-    "cua cà mau", "ghẹ hấp", "mực nướng", "bạch tuộc", "seafood", "càng ghẹ", "ốc nóng", "ốc cay", "cháo hải sản",
-
-    # 4. Lẩu, Nướng & Hotpot, BBQ
-    "lẩu nướng", "lau nuong", "lẩu", "lau", "nướng", "nuong", "bbq", "grill", "hotpot", "yakiniku",
-    "lẩu ếch", "lau ech", "lẩu cua đồng", "lau cua dong", "lẩu riêu cua", "lau rieu cua",
-    "lẩu bò", "lau bo", "lẩu thái", "lau thai", "lẩu gà lá é", "lẩu gà", "lẩu nấm", "lau nam",
-    "lẩu dê", "lau de", "lẩu hơi", "lẩu cháo", "bò sốt hàu", "bò nhúng dấm", "nướng ngói",
-    "nướng bơ", "nướng chảo", "nướng vỉa hè", "nướng than hoa", "buffet nướng", "buffet lẩu",
-    "bò né", "bò tơ", "bo to", "bò tơ quán mộc", "bò tơ tây ninh", "bò tơ củ chi",
-
-    # 5. Món Nước, Sợi Truyền Thống & Quốc Tế (Phở, Bún, Mì, Noodle, Bánh Canh, Hủ Tiếu, Cháo)
-    "noodle", "noodles", "tiệm mì", "tiem mi", "quán mì", "quan mi", "mì cay", "my cay", "mì quảng",
-    "mì vằn thắn", "mỳ vằn thắn", "mì trộn", "mi tron", "mì xào", "mi xao", "mì kéo", "mi keo",
-    "mì gà tần", "mì vịt tiềm", "mì ramen", "ramen", "udon", "soba", "pasta", "spaghetti",
-    "phở", "pho", "phở bò", "phở gà", "phở cuốn", "phở xào", "phở tái lăn", "phở sốt vang", "phở bát đá",
-    "phở lý quốc sư", "phở thìn", "bún", "bun", "bún chả", "bun cha", "bún đậu", "bun dau", "mắm tôm", "mam tom",
-    "bún cá", "bun ca", "bún riêu", "bun rieu", "bún bò huế", "bun bo hue", "bún bò", "bun bo",
-    "bún hải sản", "bún ốc", "bun oc", "bún ngan", "bun ngan", "ngan cháy tỏi", "bún vịt", "bún thang", "bún mọc",
-    "bún cá cay", "bún đậu mẹt", "bánh cuốn", "banh cuon", "bánh đa cua", "banh da cua", "bánh canh", "banh canh",
-    "bánh canh ghẹ", "hủ tiếu", "hu tieu", "sủi cảo", "sui cao", "dimsum", "dim sum", "cháo lòng", "cháo sườn",
-    "cháo ếch", "cháo trai", "cháo gà", "cháo vịt", "bánh mì chảo", "bánh mì cay", "bánh xèo", "banh xeo", "bánh tôm",
-
-    # 6. Trà Sữa, Cafe, Trà Chanh, Tea & Đồ Uống
-    "tea", "milk tea", "bubble tea", "boba", "matcha", "tiệm trà", "tiem tra", "quán trà", "quan tra",
-    "trà sữa", "tra sua", "trà chanh", "tra chanh", "trà tắc", "tra tac", "trà đào", "tra dao",
-    "trà mãng cầu", "trà hoa quả", "trà trái cây", "trà ô long", "nước mía", "dừa dầm", "nước dừa",
-    "cà phê", "ca phe", "cafe", "coffee", "cà phê muối", "ca phe muoi", "cà phê trứng", "ca phe trung",
-    "cà phê cốt dừa", "bạc xỉu", "bac xiu", "cafe cóc", "espresso", "latte", "cappuccino", "cold brew",
-    "nước ép", "nuoc ep", "sinh tố", "sinh to", "juice", "smoothie",
-
-    # 7. Bánh Ngọt, Kem, Chè & Tráng Miệng
-    "tiệm bánh", "tiem banh", "bánh ngọt", "bakery", "pastry", "bánh sinh nhật", "bánh kem",
-    "quán chè", "quan che", "tiệm chè", "chè ", "che ", "chè bưởi", "chè sầu", "chè thái", "chè khúc bạch", "tào phớ", "tao pho",
-    "sữa chua trân châu", "sua chua tran chau", "sữa chua dẻo", "tiệm kem", "tiem kem", "kem bơ", "kem dừa",
-    "kem xôi", "ice cream", "gelato", "bingsu",
-
-    # 8. Đồ Ăn Vặt & Món Đường Phố
-    "ăn vặt", "an vat", "nem nướng", "nem nuong", "nem chua rán", "nem chua ran", "nem lụi",
-    "chân gà sả ớt", "chân gà nướng", "chân gà sốt thái", "nộm bò khô", "cút lộn xào me",
-    "bánh tráng nướng", "bánh tráng trộn", "bánh tráng cuộn", "phô mai que", "xiên que", "xiên bẩn",
-    "bánh mì", "banh mi", "bánh bao", "bánh gối", "bánh rán",
-
-    # 9. Chuyên Đề Gà, Vịt, Thịt & Đặc Sản
-    "gà tươi", "ga tuoi", "gà ta", "gà đồi", "gà nướng lu", "gà tần", "gà ủ muối", "gà rán", "gà mẹt",
-    "chicken", "gà không lối thoát", "cơm gà xối mỡ", "vịt ", "vit ", "vịt cỏ", "vit co", "vịt quay", "vit quay",
-    "vịt nướng", "vịt om sấu", "quán vịt", "tiệm vịt", "heo quay", "thịt nướng", "chả cá lã vọng",
-    "chả cá", "cha ca", "chả mực", "lợn mán", "thắng cố", "cá tầm", "cá hồi", "cá chép giòn",
-
-    # 10. Đồ Chay & Thực Dưỡng
-    "chay", "quán chay", "quan chay", "cơm chay", "com chay", "lẩu chay", "lau chay", "buffet chay",
-    "chay dưỡng sinh", "chay thực dưỡng", "tâm chay", "chay an lạc", "ẩm thực chay", "vegetarian", "vegan",
-
-    # 11. Chuỗi & Thương hiệu F&B nổi tiếng từ file tham khảo
-    "chang hi", "gogi", "kichi", "manwah", "haidilao", "dookki", "jollibee", "lotteria", "kfc", "texas chicken",
-    "mcdonald", "sumo bbq", "king bbq", "hotpot story", "meat plus", "thai express", "pizza company",
-    "pizza hut", "domino", "marukame", "daruma", "isushi", "yakimono", "kpub", "buk buk", "koi thé",
-    "gong cha", "tocotoco", "ding tea", "phúc long", "highlands", "starbucks", "the coffee house",
-
-    # 12. Ẩm thực Châu Á & Quốc tế
-    "kimbap", "gimbap", "tokbokki", "tobokki", "tteokbokki", "samgyetang", "bibimbap", "bulgogi",
-    "sushi", "sashimi", "dimsum", "dim sum", "há cảo", "sủi cảo", "taco", "tapas", "pizza",
-    "burger", "hamburger", "steak", "bít tết",
-
-    # 13. Tiệc Cưới & Sự Kiện Ẩm Thực
-    "tiệc cưới", "tiec cuoi", "wedding venue", "wedding restaurant", "trung tâm tiệc cưới", "trung tam tiec cuoi",
-    "nhà hàng tiệc cưới", "nha hang tiec cuoi", "trung tâm hội nghị tiệc cưới", "sảnh tiệc", "sanh tiec",
-
-    # 14. Loại hình chung & Quốc tế
-    "nhà hàng", "nha hang", "quán ăn", "quan an", "quán", "quan", "tiệm ăn", "tiem an",
-    "ẩm thực", "am thuc", "bếp", "bep", "buffet", "búp phê", "bistro", "restaurant", "dining", "eatery"
+# 5. Từ khóa trong Tên địa điểm hợp lệ (Whitelist Title - dự phòng khi Google Maps thiếu Category)
+TITLE_TRAVEL_KEYWORDS = [
+    "công ty du lịch", "cong ty du lich", "lữ hành", "lu hanh",
+    "travel agency", "tour operator", "travel", "tours",
+    "điều hành tour", "dịch vụ đặt tour", "đặt tour",
+    "đại lý vé máy bay", "phòng vé máy bay", "vé máy bay",
+    "tư vấn visa", "dịch vụ visa", "du thuyền", "cruise",
 ]
 
 
 def is_restaurant(title, category):
     """
-    Bộ lọc F&B toàn diện (Nhà hàng, Quán ăn, Đồ uống, Cafe, Bánh, Mô hình ngách):
-    1. Kiểm tra Category rác / Blacklist B2B / Phi F&B
-    2. Kiểm tra Blacklist từ khóa cấm trong Tên và Category (loại trừ B2B, vật tư, máy móc...)
-    3. Áp dụng quy tắc ngoại lệ: Cứu các quán có Category nghi vấn (như Butcher shop / Hotel)
-       nếu Tên quán chứa từ khóa ăn uống rõ ràng (như Kong Buffet, Lẩu Nướng...)
-    4. Mức ưu tiên 1: Chấp nhận nếu Category thuộc Whitelist F&B hợp lệ
-    5. Mức ưu tiên 2: Chấp nhận nếu Tên quán (Title) chứa từ khóa F&B hợp lệ
+    Bộ lọc Công ty Du lịch, Lữ hành, Tour, Vé & Visa:
+    1. Loại bỏ tên rác / quá ngắn
+    2. Loại bỏ Category rác & Từ khóa cấm phi du lịch
+    3. Kiểm tra Category có điều kiện ('adventure sports center', 'ticketing service')
+    4. Chấp nhận nếu Category thuộc Whitelist Du lịch hợp lệ
+    5. Dự phòng: Chấp nhận nếu Tên chứa từ khóa Du lịch/Lữ hành/Vé/Visa khi Category trống
     """
     if not title:
         return False
 
     title_clean = title.strip()
-
-    # Chuẩn hóa nháy đơn (curly quotes / typographic apostrophes) về dấu nháy đơn ASCII chuẩn '
     title_lower = re.sub(r"[\u2018\u2019\u201a\u201b\u00b4\`]", "'", title_clean.lower())
     title_lower = re.sub(r'[\u201c\u201d\u201e\u201f]', '"', title_lower)
 
@@ -392,50 +251,39 @@ def is_restaurant(title, category):
     cat_lower = re.sub(r"[\u2018\u2019\u201a\u201b\u00b4\`]", "'", cat_raw.lower())
     cat_lower = re.sub(r'[\u201c\u201d\u201e\u201f]', '"', cat_lower)
 
-
     # 1. Loại bỏ các tiêu đề rác hoặc quá ngắn
     if len(title_clean) <= 2 or title_lower in ["n/a", "add website", "google maps", "xem thêm"]:
         return False
 
-    # 2. Xử lý ngoại lệ cho các Category nhạy cảm (Butcher shop, Hotel, Seafood market...)
-    is_ambiguous = any(ac in cat_lower for ac in AMBIGUOUS_CATEGORIES)
-    has_strong_dining = any(sk in title_lower for sk in STRONG_DINING_KEYWORDS)
-
-    if is_ambiguous:
-        if has_strong_dining:
-            return True
-        else:
-            return False
-
-    # 3. Kiểm tra danh mục bị cấm (B2B, Wholesaler, Nhà sản xuất, Phi F&B)
+    # 2. Kiểm tra Category bị cấm & từ khóa cấm
     if cat_lower == "store":
         return False
 
-    for ex_cat in EXCLUDE_FNB_CATEGORIES:
+    for ex_cat in EXCLUDE_TRAVEL_CATEGORIES:
         if ex_cat in cat_lower:
             return False
 
-    # 4. Kiểm tra từ khóa cấm trong Title hoặc Category
-    for ex_kw in EXCLUDED_FNB_KEYWORDS:
+    for ex_kw in EXCLUDED_TRAVEL_KEYWORDS:
         if ex_kw in title_lower or ex_kw in cat_lower:
-            # Ngoại lệ an toàn: không loại trừ chuỗi Marugame Udon nổi tiếng nếu dính từ cấm "game"
-            if ex_kw == "game" and "marugame" in title_lower:
-                continue
-            # Ngoại lệ an toàn: không loại trừ phố Điện Biên Phủ, Cột Điện Quán, Bốt Điện Quán, Cầu Diễn nếu dính từ cấm "điện"
-            if ex_kw in ["điện", "dien"] and any(safe in title_lower for safe in ["điện biên phủ", "dien bien phu", "cột điện", "cot dien", "bốt điện", "bot dien", "cầu diễn", "cau dien"]):
-                continue
             return False
 
-    # 5. Mức ưu tiên 1: Kiểm tra categoryName
-    if cat_lower and any(kw in cat_lower for kw in CATEGORY_FNB_KEYWORDS):
+    # 3. Kiểm tra Category mở rộng có điều kiện
+    for cond_cat, required_title_kws in CONDITIONAL_TRAVEL_CATEGORIES.items():
+        if cond_cat in cat_lower:
+            return any(kw in title_lower for kw in required_title_kws)
+
+    # 4. Mức ưu tiên 1: Kiểm tra Category Whitelist
+    if cat_lower and any(kw in cat_lower for kw in CATEGORY_TRAVEL_KEYWORDS):
         return True
 
-    # 6. Mức ưu tiên 2: Kiểm tra Title (Tên quán)
-    if title_lower and any(kw in title_lower for kw in TITLE_FNB_KEYWORDS):
+    # 5. Mức ưu tiên 2 (dự phòng khi thiếu Category): Kiểm tra Title Whitelist
+    if title_lower and any(kw in title_lower for kw in TITLE_TRAVEL_KEYWORDS):
         return True
 
     return False
 
+
+is_travel_company = is_restaurant
 
 def extract_category(page):
     """
@@ -1771,692 +1619,58 @@ def build_full_query_list(exclude_areas=None):
     ]
 
     queries = []
-    fnb_target_areas = danang_areas + quangnam_areas
+    travel_target_areas = danang_areas + quangnam_areas
 
-    for area in fnb_target_areas:
-        if area not in exclude_areas:
+    # Khu vực trung tâm / điểm du lịch trọng điểm cho nhóm từ khóa bổ sung
+    core_tourist_areas = [
+        "Đà Nẵng", "Thành phố Đà Nẵng", "TP Đà Nẵng",
+        "Biển Mỹ Khê Đà Nẵng", "Biển Non Nước Đà Nẵng", "Biển Phạm Văn Đồng Đà Nẵng",
+        "Bán đảo Sơn Trà Đà Nẵng", "Bà Nà Hills Đà Nẵng", "Ngũ Hành Sơn Đà Nẵng",
+        "Cầu Rồng Đà Nẵng", "Cầu Sông Hàn Đà Nẵng", "Chợ Hàn Đà Nẵng", "Chợ Cồn Đà Nẵng",
+        "Phố cổ Hải Châu Đà Nẵng", "Làng đá Non Nước Đà Nẵng", "Sân bay Đà Nẵng",
+        "Quận Hải Châu Đà Nẵng", "Hải Châu Đà Nẵng",
+        "Quận Sơn Trà Đà Nẵng", "Sơn Trà Đà Nẵng",
+        "Quận Ngũ Hành Sơn Đà Nẵng", "Ngũ Hành Sơn Đà Nẵng",
+        "Quận Thanh Khê Đà Nẵng", "Thanh Khê Đà Nẵng",
+        "Quận Liên Chiểu Đà Nẵng", "Liên Chiểu Đà Nẵng",
+        "Quận Cẩm Lệ Đà Nẵng", "Cẩm Lệ Đà Nẵng",
+        "Thành phố Hội An Quảng Nam", "TP Hội An Quảng Nam", "Hội An Quảng Nam",
+        "phường Minh An Hội An Quảng Nam", "phường Cẩm Phô Hội An Quảng Nam",
+        "phường Cửa Đại Hội An Quảng Nam", "phường Cẩm An Hội An Quảng Nam",
+        "Thành phố Tam Kỳ Quảng Nam", "TP Tam Kỳ Quảng Nam", "Tam Kỳ Quảng Nam",
+        "Thị xã Điện Bàn Quảng Nam", "Điện Bàn Quảng Nam",
+    ]
+    core_tourist_areas_set = set(core_tourist_areas)
+
+    for area in travel_target_areas:
+        if area in exclude_areas:
+            continue
+
+        # Nhóm chạy hàng loạt (ưu tiên cao - mọi khu vực):
+        queries.extend([
+            f"công ty du lịch {area}",
+            f"công ty cổ phần du lịch {area}",
+            f"lữ hành {area}",
+            f"đại lý du lịch {area}",
+            f"tour du lịch {area}",
+            f"travel agency {area}",
+            f"tour operator {area}",
+        ])
+
+        # Nhóm chạy bổ sung (khu vực trung tâm / điểm du lịch trọng điểm):
+        if area in core_tourist_areas_set:
             queries.extend([
-                f"nhà hàng {area}",
-                f"quán ăn {area}",
-                f"quán cơm {area}",
-                f"quán nhậu {area}",
-                f"quán bia {area}",
-                f"quán bia hơi {area}",
-                f"quán ốc {area}",
-                f"quán lẩu nướng {area}",
-                f"quán bún phở {area}",
-                f"nhà hàng hải sản {area}",
-                f"quán hải sản {area}",
-                f"quán trà sữa {area}",
-                f"quán cafe {area}",
-                f"quán ăn vặt {area}",
-                f"nhà hàng chay {area}",
-                f"nhà hàng tiệc cưới {area}",
-                f"restaurant {area}",
-                f"buffet {area}",
-                f"pizza {area}",
-                f"burger {area}",
-                f"gà rán {area}",
-                f"fast food {area}",
-                f"tiệm bánh mì {area}",
-                f"steak {area}",
-                f"bít tết {area}",
-                f"nhà hàng Ý {area}",
-                f"món Âu {area}",
-                f"western restaurant {area}",
-                f"bistro {area}",
-
-                # Ăn uống hằng ngày
-                f"quán ăn sáng {area}",
-                f"quán ăn khuya {area}",
-                f"quán ăn đêm {area}",
-                f"quán ăn gia đình {area}",
-                f"cơm bình dân {area}",
-                f"cơm trưa văn phòng {area}",
-                f"cơm phần {area}",
-                f"cơm đĩa {area}",
-                f"cơm tấm {area}",
-                f"cơm sườn {area}",
-                f"cơm gà xối mỡ {area}",
-                f"cơm gà Hải Nam {area}",
-                f"cơm gà Tam Kỳ {area}",
-                f"cơm niêu {area}",
-                f"cơm thố {area}",
-                f"cơm chiên {area}",
-                f"cơm rang {area}",
-                f"cơm Bắc {area}",
-                f"cơm nhà {area}",
-                f"cơm tự chọn {area}",
-                f"cơm sinh viên {area}",
-                f"cơm chay {area}",
-                f"cơm gà {area}",
-                f"cơm vịt {area}",
-                f"cơm heo quay {area}",
-                f"cơm xá xíu {area}",
-                f"cơm cháy kho quẹt {area}",
-                f"quán cháo {area}",
-                f"cháo lòng {area}",
-                f"cháo vịt {area}",
-                f"cháo sườn {area}",
-                f"cháo gà {area}",
-                f"cháo dinh dưỡng {area}",
-                f"cháo cá {area}",
-                f"cháo hàu {area}",
-                f"cháo ếch Singapore {area}",
-
-                # Sợi và món nước
-                f"quán phở {area}",
-                f"phở bò {area}",
-                f"phở gà {area}",
-                f"phở khô Gia Lai {area}",
-                f"phở cuốn {area}",
-                f"phở xào {area}",
-                f"phở Bắc {area}",
-                f"phở chua {area}",
-                f"bún bò Huế {area}",
-                f"bún riêu {area}",
-                f"bún thịt nướng {area}",
-                f"bún chả Hà Nội {area}",
-                f"bún đậu mắm tôm {area}",
-                f"bún mắm {area}",
-                f"bún nước lèo {area}",
-                f"bún mọc {area}",
-                f"bún ốc {area}",
-                f"bún ngan {area}",
-                f"bún vịt {area}",
-                f"bún Thái {area}",
-                f"bún quậy {area}",
-                f"bún kèn {area}",
-                f"bún măng vịt {area}",
-                f"bún cá Châu Đốc {area}",
-                f"bún cá Nha Trang {area}",
-                f"bún sứa {area}",
-                f"bún chả cá {area}",
-                f"bún cá dầm {area}",
-                f"quán bánh đa cua {area}",
-                f"quán bún cá cay {area}",
-                f"mì Quảng {area}",
-                f"cao lầu {area}",
-                f"hủ tiếu {area}",
-                f"hủ tiếu Nam Vang {area}",
-                f"hủ tiếu gõ {area}",
-                f"hủ tiếu sa tế {area}",
-                f"hủ tiếu bò kho {area}",
-                f"hủ tiếu mực {area}",
-                f"hủ tiếu Mỹ Tho {area}",
-                f"mì hoành thánh {area}",
-                f"mì vịt tiềm {area}",
-                f"mì gà quay {area}",
-                f"mì trộn {area}",
-                f"mì cay {area}",
-                f"miến gà {area}",
-                f"miến lươn {area}",
-                f"miến cua {area}",
-                f"bánh canh cua {area}",
-                f"bánh canh ghẹ {area}",
-                f"bánh canh Trảng Bàng {area}",
-                f"bánh canh chả cá {area}",
-                f"bánh canh cá lóc {area}",
-                f"bánh canh giò heo {area}",
-                f"bánh canh bột xắt {area}",
-
-                # Bánh và món vùng miền
-                f"bánh mì thịt {area}",
-                f"bánh mì chảo {area}",
-                f"bánh mì que {area}",
-                f"bánh mì chả cá {area}",
-                f"bánh mì heo quay {area}",
-                f"bánh mì phá lấu {area}",
-                f"bánh mì bò kho {area}",
-                f"bánh mì gà xé {area}",
-                f"bánh bao {area}",
-                f"bánh giò {area}",
-                f"bánh cuốn {area}",
-                f"bánh ướt {area}",
-                f"bánh ướt lòng gà {area}",
-                f"bánh hỏi lòng heo {area}",
-                f"bánh xèo {area}",
-                f"bánh xèo mực {area}",
-                f"bánh xèo miền Tây {area}",
-                f"bánh khọt {area}",
-                f"bánh căn {area}",
-                f"bánh căn mực {area}",
-                f"bánh bèo {area}",
-                f"bánh bột lọc {area}",
-                f"bánh nậm {area}",
-                f"bánh đúc {area}",
-                f"bánh tráng cuốn thịt heo {area}",
-                f"nem nướng Ninh Hòa {area}",
-                f"nem lụi {area}",
-                f"gỏi cuốn {area}",
-                f"bò bía {area}",
-                f"xôi mặn {area}",
-                f"xôi gà {area}",
-                f"xôi xéo {area}",
-                f"xôi chè {area}",
-                f"cơm hến {area}",
-                f"quán món Huế {area}",
-                f"quán món Quảng {area}",
-                f"quán miền Tây {area}",
-                f"đặc sản Tây Bắc {area}",
-                f"quán chả rươi {area}",
-                f"chả cá Lã Vọng {area}",
-                f"quán đặc sản đồng quê {area}",
-
-                # Lẩu nướng và nhậu
-                f"quán lẩu {area}",
-                f"quán nướng {area}",
-                f"lẩu bò {area}",
-                f"lẩu dê {area}",
-                f"lẩu gà lá é {area}",
-                f"lẩu gà ớt hiểm {area}",
-                f"lẩu mắm {area}",
-                f"lẩu cá kèo {area}",
-                f"lẩu cá bớp {area}",
-                f"lẩu cá đuối {area}",
-                f"lẩu cá thác lác {area}",
-                f"lẩu hải sản {area}",
-                f"quán lẩu cua đồng {area}",
-                f"lẩu riêu cua {area}",
-                f"lẩu ếch {area}",
-                f"lẩu vịt nấu chao {area}",
-                f"lẩu cù lao {area}",
-                f"lẩu băng chuyền {area}",
-                f"lẩu một người {area}",
-                f"buffet lẩu {area}",
-                f"buffet nướng {area}",
-                f"buffet hải sản {area}",
-                f"buffet chay {area}",
-                f"nướng ngói {area}",
-                f"nướng than hoa {area}",
-                f"bò lá lốt {area}",
-                f"bò né {area}",
-                f"bò kho {area}",
-                f"bò tơ {area}",
-                f"bò nướng {area}",
-                f"bê thui {area}",
-                f"dê núi {area}",
-                f"gà nướng {area}",
-                f"gà hấp muối {area}",
-                f"gà mẹt {area}",
-                f"gà ta {area}",
-                f"vịt quay {area}",
-                f"vịt nướng {area}",
-                f"ngan cháy tỏi {area}",
-                f"heo mẹt {area}",
-                f"quán lòng {area}",
-                f"quán phá lấu {area}",
-                f"quán ốc đêm {area}",
-                f"ốc chảo {area}",
-                f"quán hàu nướng {area}",
-                f"quán cua biển {area}",
-                f"quán cá nướng {area}",
-                f"hải sản bình dân {area}",
-                f"tôm càng xanh nướng {area}",
-                f"quán nhậu sân vườn {area}",
-                f"quán nhậu bờ kè {area}",
-
-                # Cà phê
-                f"quán cà phê {area}",
-                f"tiệm cà phê {area}",
-                f"coffee shop {area}",
-                f"coffee house {area}",
-                f"espresso bar {area}",
-                f"specialty coffee {area}",
-                f"coffee roastery {area}",
-                f"cà phê rang xay tại chỗ {area}",
-                f"cà phê pha máy {area}",
-                f"cà phê phin {area}",
-                f"cà phê vợt {area}",
-                f"cà phê muối {area}",
-                f"cà phê trứng {area}",
-                f"cà phê dừa {area}",
-                f"bạc xỉu {area}",
-                f"cold brew coffee {area}",
-                f"cà phê mang đi {area}",
-                f"cafe take away {area}",
-                f"xe cà phê {area}",
-                f"cà phê cóc {area}",
-                f"cà phê bệt {area}",
-                f"cà phê võng {area}",
-                f"cà phê sân vườn {area}",
-                f"cà phê ven sông {area}",
-                f"cà phê sân thượng {area}",
-                f"cà phê chung cư {area}",
-                f"cà phê hẻm {area}",
-                f"cà phê sách {area}",
-                f"cà phê học bài {area}",
-                f"cà phê làm việc {area}",
-                f"cafe 24h {area}",
-                f"cafe acoustic {area}",
-                f"cafe nhạc sống {area}",
-                f"cafe mèo {area}",
-                f"cafe thú cưng {area}",
-                f"cafe cá koi {area}",
-                f"cafe bóng đá {area}",
-                f"board game cafe {area}",
-                f"kids cafe {area}",
-                f"cafe tô tượng {area}",
-                f"cà phê ăn sáng {area}",
-                f"bakery cafe {area}",
-                f"brunch cafe {area}",
-                f"rooftop cafe {area}",
-
-                # Trà và đồ uống
-                f"tiệm trà sữa {area}",
-                f"trà sữa nhà làm {area}",
-                f"trà sữa Đài Loan {area}",
-                f"trà sữa nướng {area}",
-                f"trà sữa tự chọn {area}",
-                f"trà sữa mang đi {area}",
-                f"trà sữa trân châu {area}",
-                f"sữa tươi trân châu đường đen {area}",
-                f"bubble tea {area}",
-                f"boba tea {area}",
-                f"milk tea shop {area}",
-                f"tiệm trà {area}",
-                f"trà quán {area}",
-                f"trà đạo {area}",
-                f"trà chiều {area}",
-                f"matcha cafe {area}",
-                f"matcha latte {area}",
-                f"trà chanh {area}",
-                f"trà tắc {area}",
-                f"trà đào {area}",
-                f"trà dâu {area}",
-                f"trà mãng cầu {area}",
-                f"trà trái cây {area}",
-                f"trà sen {area}",
-                f"trà ô long {area}",
-                f"trà chanh giã tay {area}",
-                f"trà bí đao {area}",
-                f"quán nước {area}",
-                f"quán giải khát {area}",
-                f"quán nước ép {area}",
-                f"quán sinh tố {area}",
-                f"nước mía {area}",
-                f"nước dừa {area}",
-                f"dừa tắc {area}",
-                f"rau má đậu xanh {area}",
-                f"nước sâm {area}",
-                f"sâm bí đao {area}",
-                f"sữa đậu nành {area}",
-                f"sữa hạt {area}",
-                f"nước ép mang đi {area}",
-                f"juice bar {area}",
-                f"smoothie bar {area}",
-                f"quán cacao {area}",
-                f"tiệm milo dầm {area}",
-
-                # Quầy nhỏ và món ăn vặt
-                f"quán ăn vỉa hè {area}",
-                f"quầy ăn vặt {area}",
-                f"xe đồ ăn {area}",
-                f"food truck {area}",
-                f"street food {area}",
-                f"đồ ăn mang đi {area}",
-                f"quán ăn bán mang về {area}",
-                f"takeout restaurant {area}",
-                f"bếp online {area}",
-                f"quán xôi {area}",
-                f"xe bánh mì {area}",
-                f"xe cá viên chiên {area}",
-                f"xiên que {area}",
-                f"xiên chiên {area}",
-                f"bột chiên {area}",
-                f"nui chiên {area}",
-                f"gỏi khô bò {area}",
-                f"gỏi đu đủ {area}",
-                f"gỏi gà {area}",
-                f"súp cua {area}",
-                f"súp óc heo {area}",
-                f"bánh tráng trộn {area}",
-                f"bánh tráng nướng {area}",
-                f"bánh tráng cuốn {area}",
-                f"bánh tráng chấm {area}",
-                f"bắp xào {area}",
-                f"bắp nướng {area}",
-                f"hột vịt lộn {area}",
-                f"chân gà sả tắc {area}",
-                f"chân gà nướng {area}",
-                f"nem chua rán {area}",
-                f"khoai lang lắc {area}",
-                f"chuối chiên {area}",
-                f"chuối nếp nướng {area}",
-                f"bánh chuối {area}",
-                f"bánh đồng xu {area}",
-                f"bánh cá taiyaki {area}",
-                f"trái cây tô {area}",
-                f"trái cây lắc {area}",
-
-                # Bánh ngọt và tráng miệng
-                f"tiệm bánh {area}",
-                f"lò bánh mì {area}",
-                f"tiệm bánh ngọt {area}",
-                f"tiệm bánh kem {area}",
-                f"tiệm bánh Pháp {area}",
-                f"bakery {area}",
-                f"patisserie {area}",
-                f"tiệm bánh su kem {area}",
-                f"bánh bông lan trứng muối {area}",
-                f"bánh mì bơ tỏi {area}",
-                f"tiệm bánh croissant {area}",
-                f"donut shop {area}",
-                f"cheesecake {area}",
-                f"tiramisu {area}",
-                f"crepe {area}",
-                f"waffle {area}",
-                f"pancake house {area}",
-                f"dessert cafe {area}",
-                f"quán chè {area}",
-                f"chè Thái {area}",
-                f"chè Hoa {area}",
-                f"chè khúc bạch {area}",
-                f"chè bưởi {area}",
-                f"chè mâm {area}",
-                f"chè dưỡng nhan {area}",
-                f"tàu hũ {area}",
-                f"bánh flan {area}",
-                f"quán kem {area}",
-                f"kem bơ {area}",
-                f"kem dừa {area}",
-                f"kem cuộn {area}",
-                f"kem tự chọn {area}",
-                f"gelato {area}",
-                f"ice cream shop {area}",
-                f"frozen yogurt {area}",
-                f"sữa chua trân châu {area}",
-                f"sữa chua nếp cẩm {area}",
-                f"dừa dầm {area}",
-                f"đá bào {area}",
-                f"bingsu {area}",
-
-                # Nhật Bản
-                f"nhà hàng Nhật Bản {area}",
-                f"Japanese restaurant {area}",
-                f"sushi {area}",
-                f"sushi bar {area}",
-                f"sashimi {area}",
-                f"omakase {area}",
-                f"sushi băng chuyền {area}",
-                f"izakaya {area}",
-                f"ramen {area}",
-                f"udon {area}",
-                f"soba {area}",
-                f"yakitori {area}",
-                f"yakiniku {area}",
-                f"shabu shabu {area}",
-                f"sukiyaki {area}",
-                f"tonkatsu {area}",
-                f"tempura {area}",
-                f"donburi {area}",
-                f"cơm cà ri Nhật {area}",
-                f"cơm lươn Nhật {area}",
-                f"okonomiyaki {area}",
-                f"takoyaki {area}",
-                f"gyoza {area}",
-                f"onigiri {area}",
-                f"bento {area}",
-                f"teppanyaki {area}",
-                f"Japanese BBQ {area}",
-                f"日本料理 {area}",
-                f"居酒屋 {area}",
-                f"ラーメン {area}",
-
-                # Hàn Quốc
-                f"nhà hàng Hàn Quốc {area}",
-                f"Korean restaurant {area}",
-                f"Korean BBQ {area}",
-                f"nướng Hàn Quốc {area}",
-                f"gà rán Hàn Quốc {area}",
-                f"Korean fried chicken {area}",
-                f"cơm trộn Hàn Quốc {area}",
-                f"bibimbap {area}",
-                f"kimbap {area}",
-                f"tokbokki {area}",
-                f"tteokbokki {area}",
-                f"mì tương đen {area}",
-                f"mì lạnh Hàn Quốc {area}",
-                f"canh kim chi {area}",
-                f"canh xương bò Hàn Quốc {area}",
-                f"lẩu tokbokki {area}",
-                f"thịt nướng Hàn Quốc {area}",
-                f"gà cay phô mai {area}",
-                f"quán nhậu Hàn Quốc {area}",
-                f"한식당 {area}",
-                f"고깃집 {area}",
-                f"분식집 {area}",
-                f"치킨 {area}",
-
-                # Hoa và Đài Loan
-                f"quán ăn người Hoa {area}",
-                f"nhà hàng Trung Hoa {area}",
-                f"Chinese restaurant {area}",
-                f"nhà hàng Quảng Đông {area}",
-                f"quán món Tiều {area}",
-                f"ẩm thực Hồng Kông {area}",
-                f"nhà hàng Tứ Xuyên {area}",
-                f"quán ăn Đài Loan {area}",
-                f"dimsum {area}",
-                f"dim sum {area}",
-                f"điểm tâm Hong Kong {area}",
-                f"há cảo {area}",
-                f"sủi cảo {area}",
-                f"hoành thánh {area}",
-                f"xíu mại {area}",
-                f"tiểu long bao {area}",
-                f"vịt quay Bắc Kinh {area}",
-                f"tiệm vịt quay {area}",
-                f"tiệm heo quay {area}",
-                f"cơm gà xối mỡ người Hoa {area}",
-                f"cơm tay cầm {area}",
-                f"mì kéo tay {area}",
-                f"mì bò Đài Loan {area}",
-                f"mì cay Tứ Xuyên {area}",
-                f"mì Lan Châu {area}",
-                f"lẩu Tứ Xuyên {area}",
-                f"lẩu Hong Kong {area}",
-                f"lẩu Đài Loan {area}",
-                f"lẩu cháo {area}",
-                f"lẩu bò Triều Châu {area}",
-                f"malatang {area}",
-                f"mala xiang guo {area}",
-                f"cháo Tiều {area}",
-                f"gà rán Đài Loan {area}",
-                f"中餐厅 {area}",
-                f"火锅 {area}",
-                f"川菜 {area}",
-                f"粤菜 {area}",
-
-                # Đông Nam Á
-                f"nhà hàng Thái Lan {area}",
-                f"Thai restaurant {area}",
-                f"lẩu Thái {area}",
-                f"pad Thái {area}",
-                f"tom yum {area}",
-                f"gỏi đu đủ Thái {area}",
-                f"cơm Thái {area}",
-                f"xôi xoài {area}",
-                f"nhà hàng Singapore {area}",
-                f"Singapore chicken rice {area}",
-                f"bak kut teh {area}",
-                f"laksa {area}",
-                f"nhà hàng Malaysia {area}",
-                f"nasi lemak {area}",
-                f"nhà hàng Indonesia {area}",
-                f"nasi goreng {area}",
-                f"satay {area}",
-                f"Filipino restaurant {area}",
-                f"quán ăn Campuchia {area}",
-                f"hủ tiếu Phnom Penh {area}",
-                f"bún num bò chóc {area}",
-                f"quán ăn Lào {area}",
-                f"Myanmar restaurant {area}",
-
-                # Nam Á và Trung Đông
-                f"nhà hàng Ấn Độ {area}",
-                f"Indian restaurant {area}",
-                f"South Indian restaurant {area}",
-                f"Indian vegetarian restaurant {area}",
-                f"cà ri Ấn Độ {area}",
-                f"biryani {area}",
-                f"dosa {area}",
-                f"tandoori {area}",
-                f"butter chicken {area}",
-                f"naan {area}",
-                f"Nepalese restaurant {area}",
-                f"momo dumplings {area}",
-                f"Pakistani restaurant {area}",
-                f"Sri Lankan restaurant {area}",
-                f"halal restaurant {area}",
-                f"quán ăn halal {area}",
-                f"nhà hàng Thổ Nhĩ Kỳ {area}",
-                f"Turkish restaurant {area}",
-                f"doner kebab {area}",
-                f"shawarma {area}",
-                f"falafel {area}",
-                f"hummus {area}",
-                f"Lebanese restaurant {area}",
-                f"Middle Eastern restaurant {area}",
-                f"Persian restaurant {area}",
-                f"nhà hàng Ả Rập {area}",
-
-                # Âu và Địa Trung Hải
-                f"Italian restaurant {area}",
-                f"pizzeria {area}",
-                f"pizza lò củi {area}",
-                f"pizza mang đi {area}",
-                f"mì Ý {area}",
-                f"pasta {area}",
-                f"lasagna {area}",
-                f"risotto {area}",
-                f"nhà hàng Pháp {area}",
-                f"French restaurant {area}",
-                f"brasserie {area}",
-                f"nhà hàng Tây Ban Nha {area}",
-                f"tapas bar {area}",
-                f"paella {area}",
-                f"Greek restaurant {area}",
-                f"nhà hàng Địa Trung Hải {area}",
-                f"Mediterranean restaurant {area}",
-                f"nhà hàng Đức {area}",
-                f"xúc xích Đức {area}",
-                f"German restaurant {area}",
-                f"nhà hàng Nga {area}",
-                f"Russian restaurant {area}",
-                f"nhà hàng Đông Âu {area}",
-                f"Georgian restaurant {area}",
-                f"British pub {area}",
-                f"fish and chips {area}",
-                f"Swiss restaurant {area}",
-                f"European restaurant {area}",
-                f"fusion restaurant {area}",
-
-                # Châu Mỹ và đồ ăn nhanh
-                f"nhà hàng Mỹ {area}",
-                f"American diner {area}",
-                f"steakhouse {area}",
-                f"BBQ restaurant {area}",
-                f"Texas BBQ {area}",
-                f"smokehouse {area}",
-                f"sườn nướng BBQ {area}",
-                f"bò bít tết kiểu Mỹ {area}",
-                f"hamburger {area}",
-                f"smash burger {area}",
-                f"chicken wings {area}",
-                f"fried chicken {area}",
-                f"hot dog {area}",
-                f"sandwich shop {area}",
-                f"bagel shop {area}",
-                f"khoai tây chiên {area}",
-                f"gà lắc {area}",
-                f"bánh mì kebab {area}",
-                f"quán thức ăn nhanh {area}",
-                f"nhà hàng Mexico {area}",
-                f"Mexican restaurant {area}",
-                f"taco {area}",
-                f"burrito {area}",
-                f"quesadilla {area}",
-                f"nachos {area}",
-                f"Tex Mex {area}",
-                f"Brazilian BBQ {area}",
-                f"churrascaria {area}",
-                f"Argentinian steakhouse {area}",
-                f"Peruvian restaurant {area}",
-                f"Hawaiian poke {area}",
-
-                # Ăn chay và thực đơn riêng
-                f"quán chay {area}",
-                f"quán chay bình dân {area}",
-                f"bún chay {area}",
-                f"phở chay {area}",
-                f"hủ tiếu chay {area}",
-                f"bánh mì chay {area}",
-                f"lẩu chay {area}",
-                f"đồ chay mang đi {area}",
-                f"vegan restaurant {area}",
-                f"vegetarian restaurant {area}",
-                f"plant based cafe {area}",
-                f"quán salad {area}",
-                f"salad bar {area}",
-                f"quán poke {area}",
-                f"smoothie bowl {area}",
-                f"acai bowl {area}",
-                f"cơm gạo lứt {area}",
-                f"cơm healthy {area}",
-                f"suất ăn eat clean {area}",
-                f"quán ăn kiêng {area}",
-                f"keto restaurant {area}",
-                f"gluten free bakery {area}",
-
-                # Nhà hàng và quán theo dịch vụ
-                f"Vietnamese restaurant {area}",
-                f"quán điểm tâm {area}",
-                f"breakfast restaurant {area}",
-                f"all day breakfast {area}",
-                f"brunch restaurant {area}",
-                f"buffet sáng {area}",
-                f"nhà hàng ven sông {area}",
-                f"nhà hàng sân vườn {area}",
-                f"nhà hàng sân thượng {area}",
-                f"nhà hàng nổi {area}",
-                f"nhà hàng trên tàu {area}",
-                f"nhà hàng khách sạn {area}",
-                f"nhà hàng có phòng riêng {area}",
-                f"nhà hàng cơm đoàn {area}",
-                f"nhà hàng gia đình {area}",
-                f"nhà hàng đặt tiệc {area}",
-                f"nhà hàng tiệc buffet {area}",
-                f"nhà hàng nướng tại bàn {area}",
-                f"quán ăn 24h {area}",
-                f"căn tin {area}",
-                f"quán ăn tự phục vụ {area}",
-                f"fine dining {area}",
-                f"rooftop restaurant {area}",
-                f"riverside restaurant {area}",
-                f"hotel restaurant {area}",
-                f"dinner cruise {area}",
-
-                # Bia và quán kết hợp ăn uống
-                f"quán bia tươi {area}",
-                f"quán bia thủ công {area}",
-                f"beer club {area}",
-                f"beer garden {area}",
-                f"craft beer {area}",
-                f"brewpub {area}",
-                f"taproom {area}",
-                f"gastropub {area}",
-                f"pub {area}",
-                f"sports bar {area}",
-                f"rooftop bar {area}",
-                f"cocktail bar {area}",
-                f"wine bar {area}",
-                f"bar and grill {area}",
-                f"lounge bar {area}",
-                f"live music bar {area}",
-                f"quán nhậu kiểu Nhật {area}",
-                f"quán nhậu kiểu Thái {area}",
-                f"beer and food {area}",
+                f"dịch vụ du lịch {area}",
+                f"điều hành tour {area}",
+                f"dịch vụ đặt tour {area}",
+                f"du thuyền {area}",
+                f"cruise agency {area}",
+                f"tour tham quan {area}",
+                f"sightseeing tour agency {area}",
+                f"đại lý vé máy bay {area}",
+                f"airline ticket agency {area}",
+                f"dịch vụ visa {area}",
+                f"visa consulting service {area}",
             ])
 
     return queries
