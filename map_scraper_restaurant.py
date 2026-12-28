@@ -798,8 +798,8 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
     cycle_phase = start_step if step_mode == 3 else None
     cycle_round = 0
 
-    with sync_playwright() as p:
-        browser, context, page = launch_browser_context(p, headless_mode, show_browser, active_auth_profile)
+    with sync_playwright() as pw:
+        browser, context, page = launch_browser_context(pw, headless_mode, show_browser, active_auth_profile)
         queries_since_restart = 0
 
         while not is_stop_requested():
@@ -934,7 +934,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                             save_links_atomic(place_urls, links_file)
                         print(f"\n  [Cycle] 🔄 Đã quét {queries_since_restart} queries -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
                         browser, context, page = restart_browser_for_ram_cleanup(
-                            p, context, browser, using_persistent_context,
+                            pw, context, browser, using_persistent_context,
                             active_auth_profile, headless_mode, show_browser,
                             output_file, f"Bước 1 ({queries_since_restart} queries)",
                         )
@@ -963,7 +963,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 if step_mode == 3 and not is_stop_requested():
                     print(f"\n  [Cơ chế 3] 🔄 Worker {worker_id}: Đã xong lô {queries_since_restart} queries Bước 1 -> Xả RAM & chuyển sang Bước 2...")
                     browser, context, page = restart_browser_for_ram_cleanup(
-                        p, context, browser, using_persistent_context,
+                        pw, context, browser, using_persistent_context,
                         active_auth_profile, headless_mode, show_browser,
                         output_file, f"Cơ chế 3: Bước 1 ({queries_since_restart} queries) -> Bước 2",
                     )
@@ -972,7 +972,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 elif step_mode != 1 and not is_stop_requested() and queries_since_restart > 0 and len(place_urls) > 0:
                     print(f"  [Cycle] 🔄 Chuyển giao Bước 1 -> Bước 2: Đang làm sạch trình duyệt & RAM...")
                     browser, context, page = restart_browser_for_ram_cleanup(
-                        p, context, browser, using_persistent_context,
+                        pw, context, browser, using_persistent_context,
                         active_auth_profile, headless_mode, show_browser,
                         output_file, "Chuyển giao Bước 1 -> Bước 2",
                     )
@@ -1028,7 +1028,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                         atomic_save(existing_records + results, output_file)
                         print(f"\n  [Cycle] 🔄 Đã crawl {links_since_restart} links -> Khởi động lại trình duyệt để dọn Cache & giải phóng RAM...")
                         browser, context, page = restart_browser_for_ram_cleanup(
-                            p, context, browser, using_persistent_context,
+                            pw, context, browser, using_persistent_context,
                             active_auth_profile, headless_mode, show_browser,
                             output_file, f"Bước 2 ({links_since_restart} links)",
                         )
@@ -1113,10 +1113,10 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                             phone_parts = re.split(r'[\n,;/|]', phone_raw)
                             cleaned_phones = []
                             for part in phone_parts:
-                                p = re.sub(r'[^0-9+]', '', part.strip())
-                                if p and 9 <= len(p) <= 15:
-                                    if p not in cleaned_phones:
-                                        cleaned_phones.append(p)
+                                cleaned_phone = re.sub(r'[^0-9+]', '', part.strip())
+                                if cleaned_phone and 9 <= len(cleaned_phone) <= 15:
+                                    if cleaned_phone not in cleaned_phones:
+                                        cleaned_phones.append(cleaned_phone)
                             phone = " - ".join(cleaned_phones)
 
                         website_elements = page.locator(
@@ -1252,7 +1252,7 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
                 else:
                     print(f"\n  [Cơ chế 3] 🔄 Worker {worker_id}: Đã cào hết {len(place_urls)} links ở Bước 2 -> Xả RAM & quay lại Bước 1...")
                     browser, context, page = restart_browser_for_ram_cleanup(
-                        p, context, browser, using_persistent_context,
+                        pw, context, browser, using_persistent_context,
                         active_auth_profile, headless_mode, show_browser,
                         output_file, f"Cơ chế 3 (Vòng {cycle_round}): Xong Bước 2 -> Bước 1",
                     )
