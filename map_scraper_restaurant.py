@@ -744,6 +744,12 @@ def scrape_google_maps_multi(queries, max_results=500000, output_file="data_rest
             flag_data["current_step"] = "step_2_crawl_details"
         flag_data["processed_keys"] = list(processed_keys_set)
         save_worker_flag(flag_data, flag_file)
+    elif step_mode != 2 and len(queries) > 0 and start_q_index < len(queries):
+        # Nếu vẫn còn query chưa chạy (hoặc vừa cập nhật bộ query mới dài hơn), tự động mở khóa Bước 1
+        if step_1_completed:
+            print(f"[*] Phát hiện vẫn còn {len(queries) - start_q_index} queries chưa chạy ở Bước 1 -> Tự động mở khóa Bước 1!")
+        step_1_completed = False
+        step_1_info["completed"] = False
 
     mode_desc = (
         "CÀO LINKS (BƯỚC 1)" if step_mode == 1 else
